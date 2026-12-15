@@ -2,7 +2,7 @@
 
 Checked against official documentation on **2026-12-15**. APIs, fees, countries and rate limits change. Confirm with the broker before you build or make a promise to users. **UNCONFIRMED** means this pass did not confirm the fact from an official source; it does not mean "no".
 
-OpenBroker currently ships connectors only for **Trading 212**, **eToro** and the fake **DEMO** broker. The rest are candidates.
+OpenBroker currently ships connectors only for **Alpaca**, **Trading 212**, **eToro** and the fake **DEMO** broker. The rest are candidates.
 
 ## Qualo's current public broker list
 
@@ -27,7 +27,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 | --- | --- | --- | --- | --- |
 | Trading 212 | [docs.trading212.com](https://docs.trading212.com/api/introduction) | Yes | Read-only or trade scopes | Yes |
 | eToro | [api-portal.etoro.com](https://api-portal.etoro.com/) | Yes | Read or write per key | Yes |
-| Alpaca | [docs.alpaca.markets](https://docs.alpaca.markets/reference) | Yes | Trade with dashboard keys; OAuth scopes for apps | Not named publicly |
+| Alpaca | [docs.alpaca.markets](https://docs.alpaca.markets/reference) | Yes | Dashboard keys are full-account; connector is read-only by code. OAuth scopes for apps | Not named publicly |
 | Interactive Brokers | [Web API docs](https://www.interactivebrokers.com/docs/web-api/introduction) | Yes, for funded IBKR Pro clients | Read-only data or trading via session | Yes |
 | Lightyear | [lightyear.com/docs/mcp](https://lightyear.com/docs/mcp) | OAuth consent, no static key | Read; draft orders only | Not named publicly |
 | Tradier | [docs.tradier.com](https://docs.tradier.com/overview) | Yes, with brokerage account | Personal token is full access; partner OAuth can scope | Not named publicly |
@@ -75,6 +75,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Rate limits:** Trading API 200 requests/min per account. Market data: 200 calls/min on Basic and 10,000/min on Algo Trader Plus.
 - **Cost:** Trading API and Basic market data are free. Algo Trader Plus market data is $99/month.
 - **In Qualo's public list?** Not named publicly. SnapTrade lists Alpaca as requiring an integrator application. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, live or paper account).
 
 ## 4. Interactive Brokers
 
