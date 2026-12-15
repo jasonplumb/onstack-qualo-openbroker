@@ -10,18 +10,27 @@ import {
 import { ConnectorRegistry, normalizeBrokerId } from './registry.js';
 import type { StorageAdapter } from './storage.js';
 import type {
+  Account,
+  AccountHoldings,
+  Balance,
   BrokerId,
   BrokerSyncResult,
   ConnectionSummary,
   Connector,
+  ConnectorContext,
   ConnectorMetadata,
   ConnectResponse,
   Credentials,
   HttpClient,
   OAuthCallback,
   OAuthStart,
+  Order,
+  OrderQuery,
+  Position,
   SyncAccountResult,
   SyncResult,
+  Transaction,
+  TransactionQuery,
 } from './types.js';
 
 export interface SyncDefaults {
@@ -265,6 +274,155 @@ export class OpenBroker {
     assertUserId(userId);
     const record = await this.readConnection(userId, brokerId);
     return record === null ? null : assertConnectionSummary(record);
+  }
+
+  /** List public connection metadata for a user, sorted by broker id. */
+  async listConnections(userId: string): Promise<ConnectionSummary[]> {
+    assertUserId(userId);
+    let connections;
+    try {
+      connections = await this.storage.listConnections(userId);
+    } catch (error) {
+      throw new OpenBrokerError('STORAGE_ERROR', 'Could not list stored connections.', {
+        cause: error,
+      });
+    }
+    return [...connections]
+      .sort((a, b) => a.brokerId.localeCompare(b.brokerId))
+      .map(assertConnectionSummary);
+  }
+
+  private async readThroughConnection<T>(
+    userId: string,
+    brokerId: string,
+    read: (connector: Connector, context: ConnectorContext) => Promise<T>,
+  ): Promise<T> {
+    assertUserId(userId);
+    const id = normalizeBrokerId(brokerId);
+    const record = await this.readConnection(userId, id);
+    if (record === null) {
+      throw new OpenBrokerError('NOT_CONNECTED', `No ${id} connection exists for this user.`, {
+        brokerId: id,
+      });
+    }
+    const credentials = decryptCredentials(record.credentials, this.masterKey, userId, id);
+    const connector = this.registry.require(id);
+    return read(connector, {
+      userId,
+      credentials,
+      http: this.http,
+      clock: this.clock,
+    });
+  }
+
+  /** List accounts for one connection, or for all connections when brokerId is omitted. */
+  async listAccounts(userId: string, brokerId?: string): Promise<Account[]> {
+    assertUserId(userId);
+    if (brokerId !== undefined) {
+      return this.readThroughConnection(userId, brokerId, (connector, context) =>
+        connector.listAccounts(context),
+      );
+    }
+    const connections = await this.listConnections(userId);
+    const accounts: Account[] = [];
+    for (const connection of connections) {
+      const brokerAccounts = await this.readThroughConnection(
+        userId,
+        connection.brokerId,
+        (connector, context) => connector.listAccounts(context),
+      );
+      accounts.push(...brokerAccounts);
+    }
+    return accounts;
+  }
+
+  /** Return one normalized account or throw NOT_FOUND. */
+  async getAccount(userId: string, brokerId: string, accountId: string): Promise<Account> {
+    const accounts = await this.listAccounts(userId, brokerId);
+    const account = accounts.find((entry) => entry.id === accountId);
+    if (account === undefined) {
+      throw new OpenBrokerError(
+        'NOT_FOUND',
+        `Account ${accountId} was not found for ${normalizeBrokerId(brokerId)}.`,
+        { brokerId: normalizeBrokerId(brokerId) },
+      );
+    }
+    return account;
+  }
+
+  async getBalances(userId: string, brokerId: string, accountId: string): Promise<Balance[]> {
+    return this.readThroughConnection(userId, brokerId, (connector, context) =>
+      connector.getBalances(context, accountId),
+    );
+  }
+
+  async getPositions(userId: string, brokerId: string, accountId: string): Promise<Position[]> {
+    return this.readThroughConnection(userId, brokerId, (connector, context) =>
+      connector.getPositions(context, accountId),
+    );
+  }
+
+  async getTransactions(
+    userId: string,
+    brokerId: string,
+    accountId: string,
+    query?: TransactionQuery,
+  ): Promise<Transaction[]> {
+    return this.readThroughConnection(userId, brokerId, (connector, context) =>
+      connector.getTransactions(context, accountId, query),
+    );
+  }
+
+  async getOrders(
+    userId: string,
+    brokerId: string,
+    accountId: string,
+    query?: OrderQuery,
+  ): Promise<Order[]> {
+    const id = normalizeBrokerId(brokerId);
+    return this.readThroughConnection(userId, id, (connector, context) => {
+      if (connector.getOrders === undefined) {
+        throw new OpenBrokerError('NOT_SUPPORTED', `${id} does not support order reads.`, {
+          brokerId: id,
+        });
+      }
+      return connector.getOrders(context, accountId, query);
+    });
+  }
+
+  /** Read one order by id from a bounded order list. */
+  async getOrder(
+    userId: string,
+    brokerId: string,
+    accountId: string,
+    orderId: string,
+  ): Promise<Order> {
+    if (typeof orderId !== 'string' || orderId.trim().length === 0) {
+      throw new OpenBrokerError('INVALID_INPUT', 'orderId must be a non-empty string.');
+    }
+    const orders = await this.getOrders(userId, brokerId, accountId, {
+      status: 'all',
+      limit: 500,
+      maxPages: 5,
+    });
+    const order = orders.find((entry) => entry.id === orderId);
+    if (order === undefined) {
+      throw new OpenBrokerError(
+        'NOT_FOUND',
+        `Order ${orderId} was not found for ${normalizeBrokerId(brokerId)} account ${accountId}.`,
+        { brokerId: normalizeBrokerId(brokerId) },
+      );
+    }
+    return order;
+  }
+
+  /** Return balances, positions and orders for one account. */
+  async getHoldings(userId: string, brokerId: string, accountId: string): Promise<AccountHoldings> {
+    const account = await this.getAccount(userId, brokerId, accountId);
+    const balances = await this.getBalances(userId, brokerId, accountId);
+    const positions = await this.getPositions(userId, brokerId, accountId);
+    const orders = await this.getOrders(userId, brokerId, accountId);
+    return { account, balances, positions, orders };
   }
 
   /**
