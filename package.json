@@ -1,0 +1,53 @@
+{
+  "name": "openbroker",
+  "version": "0.1.0",
+  "description": "Reusable read-first broker connector library with normalized accounts, balances, positions and transactions.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/src",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasonplumb/openbroker.git"
+  },
+  "homepage": "https://github.com/jasonplumb/openbroker#readme",
+  "bugs": {
+    "url": "https://github.com/jasonplumb/openbroker/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "example": "npm run build && node dist/examples/demo-sync.js",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "broker",
+    "portfolio",
+    "trading212",
+    "etoro",
+    "openbroker"
+  ],
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
