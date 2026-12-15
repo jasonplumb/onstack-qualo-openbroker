@@ -341,7 +341,7 @@ Do not put free-form secrets, raw response bodies or account numbers in notes.
 ## Step 4: Use only read endpoints
 
 - The connector interface has no write methods. Do not add hidden write calls.
-- Trading 212 and eToro connectors call only GET endpoints. A new read-only connector must do the same.
+- Alpaca, Trading 212 and eToro connectors call only GET endpoints. A new read-only connector must do the same.
 - If the broker has no read-only key mode (for example, some key-based brokers issue a full-access token), say this in the docs and keep the connector read-only by code. Never present it as a broker-enforced read-only key.
 - If the broker's terms require an agreement, partner status, static IP or algo registration, document that before implementing.
 
@@ -357,6 +357,7 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new DemoConnector())
     .register(new Trading212Connector())
     .register(new EtoroConnector())
+    .register(new AlpacaConnector())
     .register(new ExampleConnector());
 }
 ```
