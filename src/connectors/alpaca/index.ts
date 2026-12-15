@@ -19,17 +19,26 @@ import type {
   ConnectResponse,
   Credentials,
   HttpClient,
+  Order,
+  OrderLeg,
+  OrderQuery,
+  OrderSide,
+  OrderStatus,
+  OrderType,
   Position,
+  TimeInForce,
   Transaction,
   TransactionQuery,
   TransactionType,
 } from '../../core/types.js';
 import {
+  filterOrders,
   inRange,
   normalizeLimit,
   normalizeMaxPages,
   notes,
   optionalString,
+  parseOrderQuery,
   parseQueryRange,
   requireString,
   sortTransactionsNewestFirst,
@@ -76,6 +85,32 @@ interface AlpacaPosition {
   unrealized_pl?: string;
   current_price?: string;
   exchange?: string;
+}
+
+interface AlpacaOrder {
+  id?: string;
+  client_order_id?: string;
+  symbol?: string;
+  asset_class?: string;
+  side?: string;
+  type?: string;
+  order_type?: string;
+  status?: string;
+  qty?: string | null;
+  notional?: string | null;
+  filled_qty?: string | null;
+  limit_price?: string | null;
+  stop_price?: string | null;
+  filled_avg_price?: string | null;
+  time_in_force?: string;
+  created_at?: string;
+  updated_at?: string;
+  submitted_at?: string;
+  filled_at?: string | null;
+  canceled_at?: string | null;
+  expires_at?: string | null;
+  expired_at?: string | null;
+  asset_id?: string;
 }
 
 interface AlpacaActivity {
@@ -222,6 +257,208 @@ function assetClassFromAlpaca(assetClass: string | null): AssetClass {
     default:
       return 'other';
   }
+}
+
+function orderStatusFromAlpaca(status: string): OrderStatus {
+  switch (status.toUpperCase()) {
+    case 'NEW':
+    case 'ACCEPTED':
+    case 'PENDING_NEW':
+    case 'PENDING_CANCEL':
+    case 'PENDING_REPLACE':
+    case 'ACCEPTED_FOR_BIDDING':
+    case 'PENDING_REVIEW':
+    case 'CALCULATED':
+    case 'HELD':
+    case 'STOPPED':
+      return 'open';
+    case 'PARTIALLY_FILLED':
+      return 'partially_filled';
+    case 'FILLED':
+      return 'filled';
+    case 'CANCELED':
+    case 'CANCELLED':
+    case 'REPLACED':
+      return 'cancelled';
+    case 'EXPIRED':
+    case 'DONE_FOR_DAY':
+      return 'expired';
+    case 'REJECTED':
+      return 'rejected';
+    default:
+      return 'unknown';
+  }
+}
+
+function orderTypeFromAlpaca(raw: string | null): OrderType {
+  switch (raw?.toLowerCase()) {
+    case 'market':
+      return 'market';
+    case 'limit':
+      return 'limit';
+    case 'stop':
+      return 'stop';
+    case 'stop_limit':
+      return 'stop_limit';
+    case 'trailing_stop':
+      return 'trailing_stop';
+    default:
+      return 'other';
+  }
+}
+
+function timeInForceFromAlpaca(raw: string | null): TimeInForce {
+  switch (raw?.toLowerCase()) {
+    case 'day':
+      return 'day';
+    case 'gtc':
+      return 'gtc';
+    case 'gtd':
+      return 'gtd';
+    case 'opg':
+      return 'opg';
+    case 'cls':
+      return 'cls';
+    case 'ioc':
+      return 'ioc';
+    case 'fok':
+      return 'fok';
+    default:
+      return 'other';
+  }
+}
+
+function optionalTimestamp(value: unknown, field: string): string | null {
+  if (value === undefined || value === null || value === '') return null;
+  return normalizeTimestamp(value, field).iso;
+}
+
+function mapOrder(raw: AlpacaOrder, accountId: string, now: string): Order {
+  if (typeof raw !== 'object' || raw === null) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Alpaca returned an invalid order.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const id = requireString(BROKER_ID, raw.id, 'order.id');
+  const symbol = requireString(BROKER_ID, raw.symbol, 'order.symbol');
+  const sideRaw = requireString(BROKER_ID, raw.side, 'order.side');
+  if (sideRaw !== 'buy' && sideRaw !== 'sell') {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Alpaca order has an invalid side.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const side: OrderSide = sideRaw;
+  const rawStatus = requireString(BROKER_ID, raw.status, 'order.status');
+  const status = orderStatusFromAlpaca(rawStatus);
+  const rawType = optionalString(raw.type) ?? optionalString(raw.order_type);
+  const type = orderTypeFromAlpaca(rawType);
+  const rawTimeInForce = optionalString(raw.time_in_force);
+  const timeInForce = timeInForceFromAlpaca(rawTimeInForce);
+  const rawAssetClass = optionalString(raw.asset_class);
+  const assetClass = assetClassFromAlpaca(rawAssetClass);
+  const quantityRaw = optionalBrokerDecimal(raw.qty, 'order.qty');
+  const filledQuantityRaw = optionalBrokerDecimal(raw.filled_qty, 'order.filled_qty');
+  const quantity = quantityRaw === null ? null : absDecimal(quantityRaw);
+  const filledQuantity = filledQuantityRaw === null ? null : absDecimal(filledQuantityRaw);
+  const limitPrice = optionalBrokerDecimal(raw.limit_price, 'order.limit_price');
+  const stopPrice = optionalBrokerDecimal(raw.stop_price, 'order.stop_price');
+  const averageFillPrice = optionalBrokerDecimal(raw.filled_avg_price, 'order.filled_avg_price');
+  const createdAt = normalizeTimestamp(raw.created_at, 'order.created_at').iso;
+  const updatedAt = optionalTimestamp(raw.updated_at, 'order.updated_at');
+  const submittedAt = optionalTimestamp(raw.submitted_at, 'order.submitted_at');
+  const filledAt = optionalTimestamp(raw.filled_at, 'order.filled_at');
+  const cancelledAt = optionalTimestamp(raw.canceled_at, 'order.canceled_at');
+  const expiresAt = optionalTimestamp(raw.expires_at, 'order.expires_at');
+  const leg: OrderLeg = {
+    symbol,
+    name: null,
+    assetClass,
+    side,
+    quantity,
+    filledQuantity,
+    averageFillPrice,
+    status,
+  };
+
+  return {
+    id,
+    accountId,
+    brokerId: BROKER_ID,
+    symbol,
+    name: null,
+    assetClass,
+    side,
+    type,
+    status,
+    timeInForce,
+    currency: ASSUMED_CURRENCY,
+    quantity,
+    filledQuantity,
+    limitPrice,
+    stopPrice,
+    triggerPrice: null,
+    averageFillPrice,
+    fee: null,
+    createdAt,
+    updatedAt: updatedAt ?? now,
+    submittedAt,
+    filledAt,
+    cancelledAt,
+    expiresAt,
+    description: `Alpaca ${type} ${side} order for ${symbol}`,
+    legs: [leg],
+    fieldNotes: notes({
+      name: 'Alpaca orders do not include an instrument name.',
+      assetClass:
+        rawAssetClass === 'us_equity'
+          ? 'Alpaca reports us_equity; ETF and stock are not distinguished in this response.'
+          : rawAssetClass === null
+            ? 'Alpaca order did not include asset_class.'
+            : assetClass === 'other'
+              ? `Alpaca asset_class ${rawAssetClass} is not mapped to a normalized asset class.`
+              : undefined,
+      currency: 'Alpaca orders do not include a currency; USD is used for the account.',
+      quantity:
+        quantity === null
+          ? 'Alpaca order did not include qty (for example, a notional order).'
+          : 'Reported qty as an absolute value.',
+      filledQuantity:
+        filledQuantity === null
+          ? 'Alpaca order did not include filled_qty.'
+          : 'Reported filled_qty as an absolute value.',
+      limitPrice:
+        limitPrice === null ? 'No limit_price was reported for this order.' : 'Reported limit_price.',
+      stopPrice:
+        stopPrice === null ? 'No stop_price was reported for this order.' : 'Reported stop_price.',
+      triggerPrice: 'Alpaca does not report a separate trigger price; use limitPrice or stopPrice.',
+      averageFillPrice:
+        averageFillPrice === null
+          ? 'Alpaca did not report filled_avg_price.'
+          : 'Reported filled_avg_price per unit.',
+      fee: 'Alpaca order responses do not include a separate fee; fees appear as account activities.',
+      updatedAt:
+        updatedAt === null
+          ? 'Alpaca order did not include updated_at; read time is used.'
+          : 'Reported updated_at.',
+      submittedAt:
+        submittedAt === null ? 'Alpaca order did not include submitted_at.' : 'Reported submitted_at.',
+      filledAt: filledAt === null ? 'Order has no filled_at timestamp.' : 'Reported filled_at.',
+      cancelledAt:
+        cancelledAt === null ? 'Order has no canceled_at timestamp.' : 'Reported canceled_at.',
+      expiresAt:
+        expiresAt === null ? 'Order has no expires_at timestamp.' : 'Reported expires_at.',
+      timeInForce:
+        timeInForce === 'other'
+          ? rawTimeInForce === null
+            ? 'Alpaca order did not include time_in_force.'
+            : `Alpaca time_in_force ${rawTimeInForce} is not mapped to a normalized value.`
+          : undefined,
+      type:
+        type === 'other' && rawType !== null
+          ? `Alpaca order type ${rawType} is not mapped to a more specific order type.`
+          : undefined,
+    }),
+  };
 }
 
 function transactionTypeForActivity(activityType: string): TransactionType {
@@ -679,6 +916,69 @@ export class AlpacaConnector implements Connector {
     return sortTransactionsNewestFirst(
       transactions.filter((transaction) => inRange(transaction.tradeDate, range)),
     ).slice(0, limit);
+  }
+
+  async getOrders(
+    context: ConnectorContext,
+    _accountId: string,
+    query?: OrderQuery,
+  ): Promise<Order[]> {
+    const credentials = normalizeCredentials(context.credentials);
+    const parsed = parseOrderQuery(query, context.clock());
+    const status = parsed.status === 'open' ? 'open' : parsed.status === 'all' ? 'all' : 'closed';
+    const rawOrders: AlpacaOrder[] = [];
+    let beforeOrderId: string | undefined;
+    const seenIds = new Set<string>();
+
+    for (let page = 0; page < parsed.maxPages; page += 1) {
+      const requestQuery: Record<string, string | number | boolean | undefined> = {
+        status,
+        limit: 500,
+        direction: 'desc',
+        nested: false,
+      };
+      if (page === 0) {
+        if (parsed.range.fromMs !== null) {
+          requestQuery.after = new Date(parsed.range.fromMs - 1).toISOString();
+        }
+        if (parsed.range.toMs !== null) {
+          requestQuery.until = new Date(parsed.range.toMs + 1).toISOString();
+        }
+      } else {
+        requestQuery.before_order_id = beforeOrderId;
+      }
+
+      const response = await requestJson<unknown>(
+        context.http,
+        {
+          url: `${baseUrl(credentials)}/v2/orders`,
+          query: requestQuery,
+          headers: authHeaders(credentials),
+        },
+        BROKER_ID,
+        sensitiveValues(credentials),
+      );
+      if (!Array.isArray(response)) {
+        throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Alpaca returned no orders list.', {
+          brokerId: BROKER_ID,
+        });
+      }
+      const batch = response as AlpacaOrder[];
+      rawOrders.push(...batch);
+      if (batch.length < 500) break;
+      const last = batch[batch.length - 1];
+      const lastId = last === undefined ? null : optionalString(last.id);
+      if (lastId === null || seenIds.has(lastId)) break;
+      seenIds.add(lastId);
+      beforeOrderId = lastId;
+    }
+
+    const now = context.clock().toISOString();
+    const accountId = _accountId;
+    return filterOrders(
+      rawOrders.map((raw) => mapOrder(raw, accountId, now)),
+      parsed,
+    );
   }
 
   async disconnect(_context: ConnectorContext): Promise<void> {
