@@ -44,6 +44,7 @@
     "portfolio",
     "trading212",
     "etoro",
+    "alpaca",
     "openbroker"
   ],
   "devDependencies": {

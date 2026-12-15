@@ -8,4 +8,5 @@ export * from './core/registry.js';
 export * from './core/openbroker.js';
 export { Trading212Connector } from './connectors/trading212/index.js';
 export { EtoroConnector } from './connectors/etoro/index.js';
+export { AlpacaConnector } from './connectors/alpaca/index.js';
 export { DemoConnector } from './connectors/demo/index.js';

@@ -12,11 +12,26 @@ async function main(): Promise<void> {
 
   // No broker keys are needed for the DEMO connector.
   await openbroker.connect('DEMO', userId, {});
+  const connectedBrokerIds = ['DEMO'];
+
+  // Optional: set ALPACA_API_KEY and ALPACA_API_SECRET to include a real Alpaca account.
+  // Set ALPACA_ENVIRONMENT=paper for paper keys. Live is the default.
+  const alpacaApiKey = process.env.ALPACA_API_KEY;
+  const alpacaApiSecret = process.env.ALPACA_API_SECRET;
+  if (alpacaApiKey && alpacaApiSecret) {
+    await openbroker.connect('ALPACA', userId, {
+      apiKey: alpacaApiKey,
+      apiSecret: alpacaApiSecret,
+      environment: process.env.ALPACA_ENVIRONMENT === 'paper' ? 'paper' : 'live',
+    });
+    connectedBrokerIds.push('ALPACA');
+  }
 
   // One call syncs every connected broker for the user and returns normalized data.
   const result = await openbroker.sync(userId);
+  const brokers = result.brokers.filter((broker) => connectedBrokerIds.includes(broker.brokerId));
 
-  const demo = result.brokers.find((broker) => broker.brokerId === 'DEMO');
+  const demo = brokers.find((broker) => broker.brokerId === 'DEMO');
   if (demo === undefined || demo.status !== 'ok') {
     throw new Error('Demo sync did not return data.');
   }
@@ -26,18 +41,17 @@ async function main(): Promise<void> {
       {
         userId: result.userId,
         syncedAt: result.syncedAt,
-        brokers: [
-          {
-            brokerId: demo.brokerId,
-            status: demo.status,
-            accounts: demo.accounts.map((entry) => ({
-              account: entry.account,
-              balances: entry.balances,
-              positions: entry.positions,
-              transactions: entry.transactions,
-            })),
-          },
-        ],
+        brokers: brokers.map((broker) => ({
+          brokerId: broker.brokerId,
+          status: broker.status,
+          ...(broker.error === undefined ? {} : { error: broker.error }),
+          accounts: broker.accounts.map((entry) => ({
+            account: entry.account,
+            balances: entry.balances,
+            positions: entry.positions,
+            transactions: entry.transactions,
+          })),
+        })),
       },
       null,
       2,
