@@ -143,6 +143,102 @@ export interface TransactionQuery {
   maxPages?: number;
 }
 
+export type OrderStatus =
+  | 'open'
+  | 'partially_filled'
+  | 'filled'
+  | 'cancelled'
+  | 'expired'
+  | 'rejected'
+  | 'unknown';
+
+export type OrderSide = 'buy' | 'sell';
+
+export type OrderType =
+  | 'market'
+  | 'limit'
+  | 'stop'
+  | 'stop_limit'
+  | 'trailing_stop'
+  | 'other';
+
+export type TimeInForce =
+  | 'day'
+  | 'gtc'
+  | 'gtd'
+  | 'opg'
+  | 'cls'
+  | 'ioc'
+  | 'fok'
+  | 'other';
+
+export interface OrderLeg {
+  symbol: string | null;
+  name: string | null;
+  assetClass: AssetClass;
+  side: OrderSide;
+  quantity: DecimalString | null;
+  filledQuantity: DecimalString | null;
+  averageFillPrice: DecimalString | null;
+  status: OrderStatus;
+}
+
+export interface Order {
+  id: string;
+  accountId: string;
+  brokerId: BrokerId;
+  symbol: string | null;
+  name: string | null;
+  assetClass: AssetClass;
+  side: OrderSide;
+  type: OrderType;
+  status: OrderStatus;
+  timeInForce: TimeInForce;
+  /** Currency of the prices and cash fields on this order. */
+  currency: CurrencyCode | null;
+  /** Absolute requested units. */
+  quantity: DecimalString | null;
+  /** Absolute filled units. */
+  filledQuantity: DecimalString | null;
+  limitPrice: DecimalString | null;
+  stopPrice: DecimalString | null;
+  /** Trigger or reference rate reported by the broker, when separate from limit/stop. */
+  triggerPrice: DecimalString | null;
+  averageFillPrice: DecimalString | null;
+  fee: DecimalString | null;
+  createdAt: ISODateTimeString;
+  updatedAt: ISODateTimeString | null;
+  submittedAt: ISODateTimeString | null;
+  filledAt: ISODateTimeString | null;
+  cancelledAt: ISODateTimeString | null;
+  expiresAt: ISODateTimeString | null;
+  description: string | null;
+  legs: OrderLeg[];
+  fieldNotes?: FieldNotes;
+}
+
+export interface OrderQuery {
+  /** `all` includes open and closed orders. `executed` means filled orders. Defaults to `all`. */
+  status?: 'all' | 'open' | 'closed' | 'executed';
+  /** Inclusive start date or ISO timestamp. Overrides `days` when set. */
+  from?: string;
+  /** Inclusive end date or ISO timestamp. Defaults to now. */
+  to?: string;
+  /** Recent days to read when `from` is not set. Defaults to 30 and is capped at 90. */
+  days?: number;
+  /** Maximum number of orders to return. Defaults to 100. */
+  limit?: number;
+  /** Maximum upstream pages to read per endpoint. Defaults to 5. */
+  maxPages?: number;
+}
+
+export interface AccountHoldings {
+  account: Account;
+  balances: Balance[];
+  positions: Position[];
+  orders: Order[];
+}
+
 export interface SyncAccountResult {
   account: Account;
   balances: Balance[];
@@ -268,5 +364,11 @@ export interface Connector {
     accountId: string,
     query?: TransactionQuery,
   ): Promise<Transaction[]>;
+  /** Optional read extension for brokers that expose orders. */
+  getOrders?(
+    context: ConnectorContext,
+    accountId: string,
+    query?: OrderQuery,
+  ): Promise<Order[]>;
   disconnect(context: ConnectorContext): Promise<void>;
 }

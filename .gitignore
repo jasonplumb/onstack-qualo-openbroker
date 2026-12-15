@@ -4,4 +4,5 @@ coverage/
 *.log
 .env
 .env.*
+.env.live-check
 .DS_Store

@@ -37,6 +37,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/*.test.js",
     "example": "npm run build && node dist/examples/demo-sync.js",
+    "live-check": "npm run build && node dist/src/cli/live-check.js",
     "prepack": "npm run build"
   },
   "keywords": [

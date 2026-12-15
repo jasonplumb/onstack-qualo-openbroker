@@ -1,6 +1,6 @@
 import { OpenBrokerError } from '../core/errors.js';
 import { toDecimal } from '../core/decimal.js';
-import type { FieldNotes, Transaction, TransactionQuery } from '../core/types.js';
+import type { FieldNotes, Order, OrderQuery, Transaction, TransactionQuery } from '../core/types.js';
 
 export function requireString(brokerId: string, value: unknown, field: string): string {
   if (typeof value !== 'string' || value.trim().length === 0) {
@@ -110,4 +110,65 @@ export function sortTransactionsNewestFirst(transactions: Transaction[]): Transa
 
 export function utcDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10);
+}
+
+export interface ParsedOrderQuery {
+  status: 'all' | 'open' | 'closed' | 'executed';
+  range: QueryRange;
+  limit: number;
+  maxPages: number;
+}
+
+/** Parse and bound an order query. Defaults to the last 30 days, like the request shape it mirrors. */
+export function parseOrderQuery(query: OrderQuery | undefined, now: Date): ParsedOrderQuery {
+  const status = query?.status ?? 'all';
+  if (status !== 'all' && status !== 'open' && status !== 'closed' && status !== 'executed') {
+    throw new OpenBrokerError('INVALID_INPUT', 'Order status must be all, open, closed or executed.');
+  }
+  let days: number | undefined;
+  if (query?.days !== undefined) {
+    if (!Number.isFinite(query.days) || query.days < 1) {
+      throw new OpenBrokerError('INVALID_INPUT', 'Order days must be a positive number.');
+    }
+    days = Math.min(Math.floor(query.days), 90);
+  }
+  const range = parseQueryRange({ from: query?.from, to: query?.to });
+  if (query?.from === undefined) {
+    range.fromMs = now.getTime() - (days ?? 30) * 86_400_000;
+  }
+  if (range.toMs === null) range.toMs = now.getTime();
+  return {
+    status,
+    range,
+    limit: normalizeLimit(query?.limit, 100),
+    maxPages: normalizeMaxPages(query?.maxPages, 5),
+  };
+}
+
+function orderMatchesStatus(order: Order, status: ParsedOrderQuery['status']): boolean {
+  if (status === 'all') return true;
+  if (status === 'open') {
+    return order.status === 'open' || order.status === 'partially_filled';
+  }
+  if (status === 'executed') return order.status === 'filled';
+  return (
+    order.status === 'filled' ||
+    order.status === 'cancelled' ||
+    order.status === 'expired' ||
+    order.status === 'rejected'
+  );
+}
+
+/** Apply status, date range, newest-first sort and limit to normalized orders. */
+export function filterOrders(orders: Order[], parsed: ParsedOrderQuery): Order[] {
+  return orders
+    .filter(
+      (order) =>
+        orderMatchesStatus(order, parsed.status) && inRange(order.createdAt, parsed.range),
+    )
+    .sort((a, b) => {
+      const diff = Date.parse(b.createdAt) - Date.parse(a.createdAt);
+      return diff !== 0 ? diff : a.id.localeCompare(b.id);
+    })
+    .slice(0, parsed.limit);
 }
