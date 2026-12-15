@@ -50,7 +50,7 @@ const openbroker = createOpenBroker({
 | `storage` | `StorageAdapter` | Yes | - | Host-owned persistence for encrypted connections and optional snapshots |
 | `encryptionKey` | `string \| Uint8Array` | Yes | - | Exactly 32 bytes: base64, 64-char hex, or `Uint8Array`/`Buffer` |
 | `httpClient` | `HttpClient` | No | `new FetchHttpClient()` | Inject a mock for tests or a wrapper for tracing/proxying |
-| `connectors` | `Connector[]` | No | `[]` | Extra connectors added after `DEMO`, `TRADING212`, `ETORO` |
+| `connectors` | `Connector[]` | No | `[]` | Extra connectors added after `DEMO`, `TRADING212`, `ETORO`, `ALPACA` |
 | `clock` | `() => Date` | No | `() => new Date()` | Injectable time source for tests |
 | `syncDefaults.transactionLimit` | `number` | No | `100` | Passed to every `getTransactions` call during sync |
 | `syncDefaults.maxTransactionPages` | `number` | No | `5` | Upstream page cap per broker endpoint |
@@ -275,6 +275,14 @@ List registered connectors, sorted by id.
 ```json
 [
   {
+    "id": "ALPACA",
+    "name": "Alpaca",
+    "version": "1.0.0",
+    "authType": "credentials",
+    "capabilities": { "read": true, "write": false },
+    "documentationUrl": "https://docs.alpaca.markets/reference"
+  },
+  {
     "id": "DEMO",
     "name": "Demo (fake broker)",
     "version": "1.0.0",
@@ -463,7 +471,7 @@ Every broker implements this interface. Built-in connectors are stateless; `http
 
 `from` and `to` are inclusive. `to` as a date-only string includes the full UTC day. Invalid dates throw `INVALID_INPUT`. `limit` and `maxPages` must be positive integers.
 
-Built-in `Trading212Connector`, `EtoroConnector` and `DemoConnector` classes are exported for tests or advanced use. A host normally uses `openbroker.registry` or `connect`.
+Built-in `AlpacaConnector`, `Trading212Connector`, `EtoroConnector` and `DemoConnector` classes are exported for tests or advanced use. A host normally uses `openbroker.registry` or `connect`.
 
 ## Normalized schema
 
@@ -731,6 +739,42 @@ No credentials. Call:
 ```
 
 It returns two fake accounts (`demo-invest` in USD and `demo-isa` in GBP) with fixed data.
+
+### ALPACA
+
+Credentials:
+
+```json
+{
+  "apiKey": "APCA_API_KEY_ID_FROM_ALPACA",
+  "apiSecret": "APCA_API_SECRET_KEY_FROM_ALPACA",
+  "environment": "live"
+}
+```
+
+- `apiKey` and `apiSecret` are required strings. Alpaca calls them the API key ID and secret key.
+- `environment` is optional: `live` (default) or `paper`. Use `paper` for paper keys and `live` for live keys. Paper requests go to `https://paper-api.alpaca.markets`; live requests go to `https://api.alpaca.markets`. A key pair only works on its matching host.
+- Authentication uses the `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY` headers.
+- `connect` verifies the key pair with `GET /v2/account`.
+- The connector calls only these GET endpoints: `/v2/account`, `/v2/positions`, `/v2/account/activities`.
+- `listAccounts` returns one account. Paper accounts have `isDemo: true` and the name `Alpaca paper account`; live accounts have `isDemo: false` and the name `Alpaca account`.
+- `getBalances` maps `cash`, `buying_power`, `equity` (or deprecated `portfolio_value`) and derives `marketValue` as `long_market_value + short_market_value`. If those fields are missing it uses `position_market_value`, otherwise `null` with a note.
+- `getPositions` maps `qty`, `side`, `current_price`, `avg_entry_price`, `cost_basis`, `market_value` and `unrealized_pl` as decimal strings. `asset_class` maps `us_equity` to `equity`, `us_option` to `option` and `crypto` to `crypto`. Alpaca positions do not return a currency or instrument name, so `currency` is `USD` and `name` is `null`, both with notes.
+- `getTransactions` reads account activities with `page_size=100`, `direction=desc` and `page_token` pagination, bounded by `maxPages`. `FILL` activities map to `buy` or `sell` (including `sell_short` as `sell`); `DIV*`/`CGD` map to `dividend`; `CSD` to `deposit`; `CSW` to `withdrawal`; `INT` to `interest`; fees and withholding to `fee`; journals and ACATS to `transfer`; `SPLIT`/`SSP` to `split`; anything else to `other`. FILL `amount` is derived as `price × quantity`, signed by side. Activities do not include per-transaction cost basis, instrument names or a separate settlement date, so those fields are `null` with notes. Non-trade `date` values without a time are set to midnight UTC with a note.
+- Dashboard key pairs are full-account keys. Alpaca Connect (OAuth) is not implemented. The connector is read-only because it calls only GET endpoints, not because of a key scope.
+- `disconnect` does not call Alpaca. Delete or regenerate the key pair in the Alpaca dashboard to revoke it.
+
+**Create an Alpaca key (paper or live)**
+
+1. Sign in to the Alpaca dashboard at [app.alpaca.markets](https://app.alpaca.markets/).
+2. Choose the **Paper** or **Live** account you want to connect.
+3. Open the API keys page for that account and generate a new key pair.
+4. Copy the **API key ID** and **secret key** immediately. The secret key is shown once.
+5. Store both values in your secret manager. Call `openbroker.connect('ALPACA', userId, { apiKey, apiSecret, environment: 'live' | 'paper' })` with the environment that matches the key pair.
+6. For a safe first check, use paper keys with `environment: 'paper'` and the paper host.
+7. To revoke access, delete or regenerate the key pair in the Alpaca dashboard, then call `openbroker.disconnect('ALPACA', userId)` to remove the stored connection.
+
+Official references: [Alpaca authentication](https://docs.alpaca.markets/docs/authentication) and [Trading API reference](https://docs.alpaca.markets/reference).
 
 ### TRADING212
 
