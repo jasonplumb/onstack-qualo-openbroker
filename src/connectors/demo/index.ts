@@ -7,14 +7,19 @@ import type {
   ConnectorMetadata,
   ConnectRequest,
   ConnectResponse,
+  Order,
+  OrderLeg,
+  OrderQuery,
   Position,
   Transaction,
   TransactionQuery,
 } from '../../core/types.js';
 import {
+  filterOrders,
   inRange,
   normalizeLimit,
   normalizeMaxPages,
+  parseOrderQuery,
   parseQueryRange,
   sortTransactionsNewestFirst,
 } from '../util.js';
@@ -240,6 +245,107 @@ const TRANSACTIONS: Transaction[] = [
   },
 ];
 
+const DEMO_ORDER_LEGS: Record<string, OrderLeg[]> = {
+  'demo-order-1': [
+    {
+      symbol: 'AAPL',
+      name: 'Apple Inc.',
+      assetClass: 'equity',
+      side: 'buy',
+      quantity: '5',
+      filledQuantity: '5',
+      averageFillPrice: '205',
+      status: 'filled',
+    },
+  ],
+  'demo-order-2': [
+    {
+      symbol: 'VWRL',
+      name: 'Vanguard FTSE All-World UCITS ETF',
+      assetClass: 'etf',
+      side: 'buy',
+      quantity: '12',
+      filledQuantity: '0',
+      averageFillPrice: null,
+      status: 'open',
+    },
+  ],
+};
+
+const ORDERS: Order[] = [
+  {
+    id: 'demo-order-1',
+    accountId: 'demo-invest',
+    brokerId: 'DEMO',
+    symbol: 'AAPL',
+    name: 'Apple Inc.',
+    assetClass: 'equity',
+    side: 'buy',
+    type: 'market',
+    status: 'filled',
+    timeInForce: 'day',
+    currency: 'USD',
+    quantity: '5',
+    filledQuantity: '5',
+    limitPrice: null,
+    stopPrice: null,
+    triggerPrice: null,
+    averageFillPrice: '205',
+    fee: '0',
+    createdAt: '2026-12-10T14:30:00.000Z',
+    updatedAt: '2026-12-10T14:30:00.000Z',
+    submittedAt: '2026-12-10T14:30:00.000Z',
+    filledAt: '2026-12-10T14:30:00.000Z',
+    cancelledAt: null,
+    expiresAt: null,
+    description: 'Buy 5 AAPL',
+    legs: DEMO_ORDER_LEGS['demo-order-1'] ?? [],
+    fieldNotes: {
+      limitPrice: 'Not applicable to a market order.',
+      stopPrice: 'Not applicable to a market order.',
+      triggerPrice: 'Not applicable to a market order.',
+      cancelledAt: 'The order was filled, not cancelled.',
+      expiresAt: 'Day market order filled before expiry.',
+    },
+  },
+  {
+    id: 'demo-order-2',
+    accountId: 'demo-isa',
+    brokerId: 'DEMO',
+    symbol: 'VWRL',
+    name: 'Vanguard FTSE All-World UCITS ETF',
+    assetClass: 'etf',
+    side: 'buy',
+    type: 'limit',
+    status: 'open',
+    timeInForce: 'day',
+    currency: 'GBP',
+    quantity: '12',
+    filledQuantity: '0',
+    limitPrice: '95',
+    stopPrice: null,
+    triggerPrice: null,
+    averageFillPrice: null,
+    fee: null,
+    createdAt: '2026-12-12T09:00:00.000Z',
+    updatedAt: '2026-12-12T09:00:00.000Z',
+    submittedAt: '2026-12-12T09:00:00.000Z',
+    filledAt: null,
+    cancelledAt: null,
+    expiresAt: '2026-12-12T16:30:00.000Z',
+    description: 'Buy limit 12 VWRL',
+    legs: DEMO_ORDER_LEGS['demo-order-2'] ?? [],
+    fieldNotes: {
+      stopPrice: 'Not applicable to a limit order.',
+      triggerPrice: 'Not applicable to a limit order.',
+      averageFillPrice: 'The order has not filled.',
+      fee: 'The order has not filled, so no fee is known.',
+      filledAt: 'The order has not filled.',
+      cancelledAt: 'The order is still open.',
+    },
+  },
+];
+
 function clone<T>(value: T): T {
   return structuredClone(value);
 }
@@ -291,6 +397,18 @@ export class DemoConnector implements Connector {
     )
       .slice(0, limit)
       .map(clone);
+  }
+
+  async getOrders(
+    context: ConnectorContext,
+    accountId: string,
+    query?: OrderQuery,
+  ): Promise<Order[]> {
+    const parsed = parseOrderQuery(query, context.clock());
+    return filterOrders(
+      ORDERS.filter((order) => order.accountId === accountId),
+      parsed,
+    ).map(clone);
   }
 
   async disconnect(_context: ConnectorContext): Promise<void> {

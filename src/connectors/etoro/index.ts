@@ -17,11 +17,17 @@ import type {
   ConnectResponse,
   Credentials,
   HttpClient,
+  Order,
+  OrderLeg,
+  OrderQuery,
+  OrderStatus,
+  OrderType,
   Position,
   Transaction,
   TransactionQuery,
 } from '../../core/types.js';
 import {
+  filterOrders,
   inRange,
   normalizeLimit,
   normalizeMaxPages,
@@ -29,6 +35,7 @@ import {
   optionalDecimal,
   optionalNumber,
   optionalString,
+  parseOrderQuery,
   parseQueryRange,
   requireNumber,
   requireString,
@@ -77,6 +84,25 @@ interface EtoroClientPortfolio {
 
 interface EtoroPnlResponse {
   clientPortfolio?: EtoroClientPortfolio;
+}
+
+interface EtoroPendingOrder {
+  orderID?: number;
+  openDateTime?: string;
+  instrumentID?: number;
+  isBuy?: boolean;
+  rate?: number;
+  stopLossRate?: number;
+  takeProfitRate?: number;
+  amount?: number;
+  units?: number;
+  executionType?: number;
+}
+
+interface EtoroPortfolioResponse {
+  clientPortfolio?: {
+    orders?: EtoroPendingOrder[];
+  };
 }
 
 interface EtoroInstrumentsResponse {
@@ -190,6 +216,35 @@ export class EtoroConnector implements Connector {
     capabilities: { read: true, write: false },
     documentationUrl: 'https://api-portal.etoro.com/',
   };
+
+  private async fetchPendingOrders(
+    http: HttpClient,
+    credentials: EtoroCredentials,
+  ): Promise<EtoroPendingOrder[]> {
+    const response = await requestJson<EtoroPortfolioResponse>(
+      http,
+      { url: `${BASE_URL}/trading/info/real/portfolio`, headers: authHeaders(credentials) },
+      BROKER_ID,
+      sensitiveValues(credentials),
+    );
+    if (
+      typeof response !== 'object' ||
+      response === null ||
+      typeof response.clientPortfolio !== 'object' ||
+      response.clientPortfolio === null
+    ) {
+      throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'eToro returned no portfolio data.', {
+        brokerId: BROKER_ID,
+      });
+    }
+    const orders = response.clientPortfolio.orders;
+    if (orders !== undefined && !Array.isArray(orders)) {
+      throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'eToro returned invalid orders.', {
+        brokerId: BROKER_ID,
+      });
+    }
+    return orders ?? [];
+  }
 
   private async fetchPortfolio(
     http: HttpClient,
@@ -520,6 +575,132 @@ export class EtoroConnector implements Connector {
       0,
       limit,
     );
+  }
+
+  async getOrders(
+    context: ConnectorContext,
+    accountId: string,
+    query?: OrderQuery,
+  ): Promise<Order[]> {
+    const credentials = normalizeCredentials(context.credentials);
+    const parsed = parseOrderQuery(query, context.clock());
+    // eToro's public API has no list-all-orders endpoint. Closed trades are
+    // returned by getTransactions; this method reads pending orders only.
+    if (parsed.status === 'closed' || parsed.status === 'executed') return [];
+
+    const rawOrders = await this.fetchPendingOrders(context.http, credentials);
+    const instrumentIds = [
+      ...new Set(
+        rawOrders
+          .map((order) => optionalNumber(order.instrumentID))
+          .filter((id): id is number => id !== null),
+      ),
+    ];
+    const instruments = await fetchInstruments(context.http, credentials, instrumentIds);
+    const now = context.clock().toISOString();
+
+    const orders = rawOrders.map((raw): Order => {
+      if (typeof raw !== 'object' || raw === null) {
+        throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'eToro returned an invalid order.', {
+          brokerId: BROKER_ID,
+        });
+      }
+      const orderId = requireNumber(BROKER_ID, raw.orderID, 'order.orderID');
+      const instrumentId = requireNumber(BROKER_ID, raw.instrumentID, 'order.instrumentID');
+      if (typeof raw.isBuy !== 'boolean') {
+        throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'eToro order has no isBuy flag.', {
+          brokerId: BROKER_ID,
+        });
+      }
+      const createdAt = requireString(BROKER_ID, raw.openDateTime, 'order.openDateTime');
+      if (!Number.isFinite(Date.parse(createdAt))) {
+        throw new OpenBrokerError(
+          'INVALID_BROKER_RESPONSE',
+          'eToro returned an invalid timestamp for order.openDateTime.',
+          { brokerId: BROKER_ID },
+        );
+      }
+      const instrument = instruments.get(String(instrumentId));
+      const symbol = instrument?.symbol ?? String(instrumentId);
+      const name = instrument?.name ?? null;
+      const unitsNumber = optionalNumber(raw.units);
+      const quantity = unitsNumber === null ? null : absDecimal(toDecimal(unitsNumber));
+      const triggerPrice = optionalDecimal(raw.rate);
+      const side = raw.isBuy ? 'buy' : 'sell';
+      const type: OrderType = 'other';
+      const status: OrderStatus = 'open';
+      const leg: OrderLeg = {
+        symbol,
+        name,
+        assetClass: 'other',
+        side,
+        quantity,
+        filledQuantity: null,
+        averageFillPrice: null,
+        status,
+      };
+
+      return {
+        id: `etoro-order-${orderId}`,
+        accountId,
+        brokerId: BROKER_ID,
+        symbol,
+        name,
+        assetClass: 'other',
+        side,
+        type,
+        status,
+        timeInForce: 'other',
+        currency: 'USD',
+        quantity,
+        filledQuantity: null,
+        limitPrice: null,
+        stopPrice: null,
+        triggerPrice,
+        averageFillPrice: null,
+        fee: null,
+        createdAt,
+        updatedAt: now,
+        submittedAt: null,
+        filledAt: null,
+        cancelledAt: null,
+        expiresAt: null,
+        description: `eToro pending order ${orderId}`,
+        legs: [leg],
+        fieldNotes: notes({
+          name:
+            name === null
+              ? 'eToro did not return instrument metadata for this instrumentID.'
+              : undefined,
+          assetClass:
+            'eToro portfolio pending orders do not include a normalized asset class.',
+          type: 'eToro portfolio pending orders do not include a normalized order type.',
+          status: 'Pending orders from the eToro portfolio endpoint are reported as open.',
+          timeInForce: 'eToro pending orders do not include a time-in-force field.',
+          currency: 'eToro pending orders do not include a currency; USD is used for the account.',
+          quantity:
+            quantity === null
+              ? 'eToro pending order did not include units.'
+              : 'Reported units as an absolute value.',
+          filledQuantity: 'eToro pending orders do not report a filled quantity.',
+          limitPrice: 'eToro pending orders do not expose a separate limit price.',
+          stopPrice: 'eToro pending orders do not expose a separate stop price.',
+          triggerPrice:
+            triggerPrice === null
+              ? 'eToro pending order did not include a rate.'
+              : 'Reported rate is the trigger rate for the pending order.',
+          averageFillPrice: 'Pending orders have no average fill price.',
+          fee: 'eToro pending orders do not include a fee.',
+          updatedAt: 'Read time; eToro pending orders do not include an update timestamp.',
+          submittedAt: 'eToro pending orders do not include a separate submitted timestamp.',
+          filledAt: 'Pending orders are not filled.',
+          cancelledAt: 'Pending orders do not include a cancelled timestamp.',
+          expiresAt: 'eToro pending orders do not include an expiry timestamp.',
+        }),
+      };
+    });
+
+    return filterOrders(orders, parsed);
   }
 
   async disconnect(_context: ConnectorContext): Promise<void> {
