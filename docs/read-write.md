@@ -5,7 +5,7 @@ This table describes what each **broker's own API** can do. OpenBroker itself is
 Values: **Yes** = documented; **Partial** = some capability or data only; **No** = documented as unavailable or impossible; **Unconfirmed** = not confirmed from official docs in this pass (2026-12-15). A draft/preview column includes order preview and what-if endpoints, not only a saved draft. All sources are official docs unless marked.
 
 | Broker / provider | Balances | Positions | Transactions | Cost basis | Draft / preview order | Place order | Cancel order | Region | Source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Trading 212 | Yes | Yes | Partial | Partial | No | Yes | Yes | Invest & Stocks ISA only; UK/EEA and other listed countries; not US, Canada, Belgium | [docs.trading212.com](https://docs.trading212.com/api/introduction) |
 | eToro | Yes | Yes | Partial | Partial | Partial | Yes | Yes | Verified accounts; rules vary by country; Singapore real keys are read-only | [api-portal.etoro.com](https://api-portal.etoro.com/) |
 | Alpaca | Yes | Yes | Yes | Yes | Unconfirmed | Yes | Yes | Paper broadly available; live varies by country (list unconfirmed) | [docs.alpaca.markets](https://docs.alpaca.markets/reference) |
@@ -106,6 +106,6 @@ Values: **Yes** = documented; **Partial** = some capability or data only; **No**
 
 ## What this means for OpenBroker
 
-- **Read now:** OpenBroker implements normalized reads for Alpaca (live and paper), Trading 212 (Invest/ISA) and eToro (Real Trading). The demo connector has no external API.
+- **Read now:** OpenBroker implements normalized reads for accounts, balances, positions, transactions and orders for Alpaca (live and paper), Trading 212 (Invest/ISA and Practice), and eToro (Real Trading, pending orders only). The demo connector has no external API. Orders are read with `getOrders`; `sync` reads accounts, balances, positions and transactions.
 - **Next read candidates:** IBKR, Lightyear, Tradier, Questrade, Upstox and Coinbase are reasonable next steps because they offer user-creatable keys or user OAuth and documented read data. Check the agreement and region notes in [`brokers-with-api.md`](brokers-with-api.md) first.
 - **Broker agreement or approval needed:** DriveWealth (clearing agreement and due diligence), Questrade trade execution (partner only), Tradier app distribution (Partner status), Saxo live/commercial apps (application and licensed entity for third parties), Webull (application review), Upstox order APIs (static IP/algo rules), and any broker where you want to place orders on behalf of outside users rather than the account owner's own key.

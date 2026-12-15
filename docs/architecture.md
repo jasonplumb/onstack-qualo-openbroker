@@ -32,7 +32,7 @@ OpenBroker  (src/core/openbroker.ts)
 | Storage | `src/core/storage.ts` | `StorageAdapter` contract and in-memory test adapter |
 | HTTP | `src/core/http.ts` | Fetch transport, status mapping, credential redaction |
 | Registry | `src/core/registry.ts` | Register, look up and list connectors by broker id |
-| Host API | `src/core/openbroker.ts` | Connect, OAuth, sync, disconnect and snapshot persistence |
+| Host API | `src/core/openbroker.ts` | Connect, OAuth, direct reads, sync, disconnect and snapshot persistence |
 | Connectors | `src/connectors/<broker>/` | One folder per broker: auth, endpoints, mapping, field notes |
 | Utilities | `src/connectors/util.ts` | Validation, pagination helpers, date filtering, field notes |
 
@@ -110,6 +110,7 @@ After all brokers:
 Key points:
 
 - **One failing broker does not stop the sync.** Its result has `status: "error"` and a safe `error` object. Other brokers still sync.
+- **Sync reads accounts, balances, positions and transactions.** Orders are read with `getOrders` or `getHoldings`; `sync` does not fetch them by default.
 - **Calls are sequential.** This is deliberate: broker rate limits apply per account or key, and a first build should not burst requests.
 - **No automatic retries.** Errors marked `retryable: true` (`RATE_LIMITED`, `BROKER_UNAVAILABLE`, `NETWORK_ERROR`) are left for the host to schedule. A retry should re-run `sync`, not a partial request.
 - **Transaction windows are bounded.** Defaults are 100 transactions and at most 5 upstream pages per endpoint. The host can change `syncDefaults`. Connector methods never loop without a page cap.
@@ -219,7 +220,7 @@ See [`api.md`](api.md#error-codes) for the full list.
 
 ## Read-only boundary
 
-The connector interface has no write methods. Alpaca, Trading 212 and eToro connectors call only GET endpoints. This is a code-level safeguard against accidental trading in the read-only phase, not a substitute for using read-only key permissions at the broker. Trading 212 and eToro both let the user limit key permissions. Alpaca dashboard keys are full-account keys without a documented read-only toggle, so use paper keys for testing and treat the code-level boundary as the only limit.
+The connector interface has no write methods. Alpaca, Trading 212 and eToro connectors call only GET endpoints for data reads, including order reads. This is a code-level safeguard against accidental trading in the read-only phase, not a substitute for using read-only key permissions at the broker. Trading 212 and eToro both let the user limit key permissions. Alpaca dashboard keys are full-account keys without a documented read-only toggle, so use paper keys for testing and treat the code-level boundary as the only limit.
 
 ## Connector folder layout
 
@@ -237,7 +238,9 @@ A connector receives `http` and `clock` in its context, so the built-ins are sta
 
 ## Current limitations
 
-- Alpaca, Trading 212 and eToro connectors are based on official documentation and mocked tests only. They have not been verified against live accounts in this build.
+- Alpaca, Trading 212 and eToro connectors are based on official documentation and mocked tests only. They have not been verified against live accounts in this build. Use `npm run live-check` with your own keys.
+- Direct read methods decrypt credentials for each call and do not save a snapshot. `sync` still reads accounts, balances, positions and transactions only; read orders with `getOrders` or `getHoldings`.
+- Trading 212 Practice is supported with `environment: 'demo'` on the demo host. eToro demo keys are not supported; eToro order reads return pending orders only.
 - Alpaca positions do not return a currency or instrument name; the connector uses USD and `null` with `fieldNotes`. `us_equity` maps to `equity`; ETF and stock are not distinguished.
 - Alpaca transactions come from the account activities endpoint. FILL activities map to buy or sell with `amount` derived from price × quantity; non-trade dates that Alpaca returns as a date only are set to midnight UTC. Per-transaction cost basis and instrument names are not supplied.
 - Alpaca credentials support `environment: 'live' | 'paper'`; each key pair must match its host.
