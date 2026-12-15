@@ -1,6 +1,6 @@
 # Read and write capability by broker
 
-This table describes what each **broker's own API** can do. OpenBroker itself is read-only in this build: its connector interface has no write methods, and the shipped Trading 212 and eToro connectors call only GET endpoints. "Place order" or "Cancel order" below does not mean OpenBroker already implements it.
+This table describes what each **broker's own API** can do. OpenBroker itself is read-only in this build: its connector interface has no write methods, and the shipped Alpaca, Trading 212 and eToro connectors call only GET endpoints. "Place order" or "Cancel order" below does not mean OpenBroker already implements it.
 
 Values: **Yes** = documented; **Partial** = some capability or data only; **No** = documented as unavailable or impossible; **Unconfirmed** = not confirmed from official docs in this pass (2026-12-15). A draft/preview column includes order preview and what-if endpoints, not only a saved draft. All sources are official docs unless marked.
 
@@ -40,8 +40,9 @@ Values: **Yes** = documented; **Partial** = some capability or data only; **No**
   - Sources: [eToro PnL/portfolio](https://api-portal.etoro.com/api-reference/trading--real/get-account-pnl-and-portfolio-details), [trading history](https://api-portal.etoro.com/api-reference/trading--real/list-trading-history), [what-if costs](https://api-portal.etoro.com/api-reference/trading--real/get-what-if-trading-cost-breakdown).
 
 - **Alpaca**
-  - Cost basis: positions expose `avg_entry_price` and `cost_basis`. Transactions: account activities API. Draft: no order preview endpoint was confirmed from reviewed docs.
-  - Order place/cancel are documented; preview is left **Unconfirmed**. Source: [Alpaca positions](https://docs.alpaca.markets/reference/positions).
+  - Read connector: `/v2/account`, `/v2/positions` and `/v2/account/activities` cover balances, positions, cost basis and transaction history. Cost basis: positions expose `avg_entry_price` and `cost_basis`; account activities do not report per-transaction cost basis.
+  - Dashboard keys are full-account keys without a documented read-only toggle. The connector calls only GET endpoints, so read-only is enforced by code, not by key scope.
+  - Draft: no order preview endpoint was confirmed from reviewed docs. Order place/cancel are documented; preview is left **Unconfirmed**. Sources: [Alpaca positions](https://docs.alpaca.markets/reference/positions), [account activities](https://docs.alpaca.markets/docs/account-activities).
 
 - **Interactive Brokers**
   - Transactions: trades and orders are documented; a complete cash/ledger history was not confirmed here. Cost basis field-level support is **Unconfirmed**.
@@ -105,6 +106,6 @@ Values: **Yes** = documented; **Partial** = some capability or data only; **No**
 
 ## What this means for OpenBroker
 
-- **Read now:** OpenBroker implements normalized reads for Trading 212 (Invest/ISA) and eToro (Real Trading). The demo connector has no external API.
-- **Next read candidates:** Alpaca, IBKR, Lightyear, Tradier, Questrade, Upstox and Coinbase are reasonable next steps because they offer user-creatable keys or user OAuth and documented read data. Check the agreement and region notes in [`brokers-with-api.md`](brokers-with-api.md) first.
+- **Read now:** OpenBroker implements normalized reads for Alpaca (live and paper), Trading 212 (Invest/ISA) and eToro (Real Trading). The demo connector has no external API.
+- **Next read candidates:** IBKR, Lightyear, Tradier, Questrade, Upstox and Coinbase are reasonable next steps because they offer user-creatable keys or user OAuth and documented read data. Check the agreement and region notes in [`brokers-with-api.md`](brokers-with-api.md) first.
 - **Broker agreement or approval needed:** DriveWealth (clearing agreement and due diligence), Questrade trade execution (partner only), Tradier app distribution (Partner status), Saxo live/commercial apps (application and licensed entity for third parties), Webull (application review), Upstox order APIs (static IP/algo rules), and any broker where you want to place orders on behalf of outside users rather than the account owner's own key.

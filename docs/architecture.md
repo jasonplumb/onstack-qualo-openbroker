@@ -12,6 +12,7 @@ Host app (Qualo, another repo, CLI, worker)
 OpenBroker  (src/core/openbroker.ts)
   |-- ConnectorRegistry (src/core/registry.ts)
   |     |-- DEMO       -> src/connectors/demo/
+  |     |-- ALPACA     -> src/connectors/alpaca/
   |     |-- TRADING212 -> src/connectors/trading212/
   |     `-- ETORO      -> src/connectors/etoro/
   |-- KeyVault (src/core/keys.ts)
@@ -191,7 +192,7 @@ Binding `userId` and `brokerId` in the additional data means ciphertext copied t
 - Use a stable key. If the master key is lost, stored credentials cannot be decrypted and users must reconnect.
 - Do not store the master key in the same database or backup as the ciphertext.
 - There is no key re-encryption or rotation tool in this build. Rotating the master key requires decrypting and re-saving each connection (or asking users to reconnect).
-- `disconnect` decrypts credentials, calls the connector's `disconnect` hook, and deletes the local record even if the broker request fails. For Trading 212 and eToro, revocation is done by the user in the broker's UI; the connector hook is a no-op.
+- `disconnect` decrypts credentials, calls the connector's `disconnect` hook, and deletes the local record even if the broker request fails. For Alpaca, Trading 212 and eToro, revocation is done by the user in the broker's UI; the connector hook is a no-op.
 
 ## OAuth
 
@@ -218,13 +219,14 @@ See [`api.md`](api.md#error-codes) for the full list.
 
 ## Read-only boundary
 
-The connector interface has no write methods. Trading 212 and eToro connectors call only GET endpoints. This is a code-level safeguard against accidental trading in the read-only phase, not a substitute for using read-only key permissions at the broker. Trading 212 and eToro both let the user limit key permissions.
+The connector interface has no write methods. Alpaca, Trading 212 and eToro connectors call only GET endpoints. This is a code-level safeguard against accidental trading in the read-only phase, not a substitute for using read-only key permissions at the broker. Trading 212 and eToro both let the user limit key permissions. Alpaca dashboard keys are full-account keys without a documented read-only toggle, so use paper keys for testing and treat the code-level boundary as the only limit.
 
 ## Connector folder layout
 
 ```text
 src/connectors/
   demo/index.ts
+  alpaca/index.ts
   trading212/index.ts
   etoro/index.ts
   index.ts        # default registry; one register line per connector
@@ -235,7 +237,10 @@ A connector receives `http` and `clock` in its context, so the built-ins are sta
 
 ## Current limitations
 
-- Trading 212 and eToro connectors are based on official documentation and mocked tests only. They have not been verified against live accounts in this build.
+- Alpaca, Trading 212 and eToro connectors are based on official documentation and mocked tests only. They have not been verified against live accounts in this build.
+- Alpaca positions do not return a currency or instrument name; the connector uses USD and `null` with `fieldNotes`. `us_equity` maps to `equity`; ETF and stock are not distinguished.
+- Alpaca transactions come from the account activities endpoint. FILL activities map to buy or sell with `amount` derived from price × quantity; non-trade dates that Alpaca returns as a date only are set to midnight UTC. Per-transaction cost basis and instrument names are not supplied.
+- Alpaca credentials support `environment: 'live' | 'paper'`; each key pair must match its host.
 - Trading 212 `assetClass` is `other` because the API does not classify instruments as stock, ETF or other in the endpoints used.
 - eToro positions convert price fields to USD when `openConversionRate` / `closeConversionRate` are present. eToro trade history has no conversion rate, so `price` and `costBasis` on those transactions are marked as not converted in `fieldNotes`.
 - eToro closed trades map to transaction type `other`; `amount` is `netProfit` and is documented as P&L, not gross proceeds.
