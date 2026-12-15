@@ -5,6 +5,7 @@ Version `0.1.0`. Node.js 20 or later, ESM. Import everything from the package ro
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
 - [Host API](#host-api)
+- [Read methods](#read-methods)
 - [Broker registry](#broker-registry)
 - [Storage and keys](#storage-and-keys)
 - [Connector interface](#connector-interface)
@@ -166,6 +167,40 @@ Return public connection metadata or `null`. Never returns credentials.
   "updatedAt": "2026-12-15T12:00:00.000Z"
 }
 ```
+
+### Read methods
+
+These calls decrypt the stored connection in memory for one read, then return normalized data. They do not save a snapshot. Errors such as `NOT_CONNECTED`, `AUTH_FAILED`, `PERMISSION_DENIED`, `RATE_LIMITED` and `NOT_FOUND` are thrown. Use `sync` when you want one failing broker to be reported without stopping the others.
+
+| Call | Input | Output | Notes |
+| --- | --- | --- | --- |
+| `listConnections(userId)` | user id | `Promise<ConnectionSummary[]>` | Sorted by broker id. Public metadata only. |
+| `listAccounts(userId, brokerId?)` | user id, optional broker id | `Promise<Account[]>` | All accounts across connections when `brokerId` is omitted; one connection when set. |
+| `getAccount(userId, brokerId, accountId)` | user id, broker id, account id | `Promise<Account>` | Throws `NOT_FOUND` if the account id is not returned by that broker. |
+| `getBalances(userId, brokerId, accountId)` | user id, broker id, account id | `Promise<Balance[]>` | Calls the connector's `getBalances`. |
+| `getPositions(userId, brokerId, accountId)` | user id, broker id, account id | `Promise<Position[]>` | Calls the connector's `getPositions`. |
+| `getTransactions(userId, brokerId, accountId, query?)` | user id, broker id, account id, `TransactionQuery` | `Promise<Transaction[]>` | Supports `from`, `to`, `limit`, `maxPages`. |
+| `getOrders(userId, brokerId, accountId, query?)` | user id, broker id, account id, `OrderQuery` | `Promise<Order[]>` | Throws `NOT_SUPPORTED` if the connector has no `getOrders`. |
+| `getOrder(userId, brokerId, accountId, orderId)` | user id, broker id, account id, order id | `Promise<Order>` | Scans a bounded order list (500 per page, up to 5 pages, default last 30 days); throws `NOT_FOUND` if absent. |
+| `getHoldings(userId, brokerId, accountId)` | user id, broker id, account id | `Promise<AccountHoldings>` | Returns `{ account, balances, positions, orders }`. |
+
+Input example for `getOrders`:
+
+```json
+{
+  "userId": "user_123",
+  "brokerId": "ALPACA",
+  "accountId": "1d9eed04-be39-4e01-9b84-a48ac5bbafcf",
+  "query": {
+    "status": "all",
+    "days": 30,
+    "limit": 100,
+    "maxPages": 5
+  }
+}
+```
+
+`listAccounts`, `getAccount` and the direct read methods return broker ids in each item. Connection ids are broker ids in openbroker. To read all accounts for every connection, call `listAccounts(userId)` without a broker id.
 
 ### `openbroker.sync(userId)`
 
@@ -400,6 +435,7 @@ Every broker implements this interface. Built-in connectors are stateless; `http
 | `getBalances(context, accountId)` | context, account id | `Promise<Balance[]>` |
 | `getPositions(context, accountId)` | context, account id | `Promise<Position[]>` |
 | `getTransactions(context, accountId, query?)` | context, account id, `TransactionQuery` | `Promise<Transaction[]>` |
+| `getOrders?(context, accountId, query?)` | context, account id, `OrderQuery` | `Promise<Order[]>` | Optional read extension for brokers that expose orders. |
 | `disconnect(context)` | `ConnectorContext` | `Promise<void>` |
 
 `ConnectRequest` JSON example:
@@ -663,6 +699,98 @@ Cash movement with no applicable instrument fields:
 }
 ```
 
+### Order
+
+Orders use the same decimal-string and ISO-timestamp rules as the other models. `quantity` and `filledQuantity` are absolute; `side` carries direction.
+
+| Field | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `id` | string | Yes | Stable order id within the broker |
+| `accountId` | string | Yes | Account id |
+| `brokerId` | string | Yes | Broker id |
+| `symbol` | string \| null | Yes | Instrument symbol if supplied |
+| `name` | string \| null | Yes | Instrument name if supplied |
+| `assetClass` | enum | Yes | Same asset classes as positions |
+| `side` | enum | Yes | `buy` or `sell` |
+| `type` | enum | Yes | `market`, `limit`, `stop`, `stop_limit`, `trailing_stop`, `other` |
+| `status` | enum | Yes | `open`, `partially_filled`, `filled`, `cancelled`, `expired`, `rejected`, `unknown` |
+| `timeInForce` | enum | Yes | `day`, `gtc`, `gtd`, `opg`, `cls`, `ioc`, `fok`, `other` |
+| `currency` | string \| null | Yes | Currency for prices and cash fields |
+| `quantity` | decimal string \| null | Yes | Absolute requested units |
+| `filledQuantity` | decimal string \| null | Yes | Absolute filled units |
+| `limitPrice` | decimal string \| null | Yes | Limit price when applicable |
+| `stopPrice` | decimal string \| null | Yes | Stop price when applicable |
+| `triggerPrice` | decimal string \| null | Yes | Separate trigger or reference rate when reported |
+| `averageFillPrice` | decimal string \| null | Yes | Average fill price when reported |
+| `fee` | decimal string \| null | Yes | Fee when supplied |
+| `createdAt` | ISO timestamp | Yes | Order creation time |
+| `updatedAt` | ISO timestamp \| null | Yes | Last update time when supplied; some connectors use read time with a note |
+| `submittedAt` | ISO timestamp \| null | Yes | Submission time when supplied |
+| `filledAt` | ISO timestamp \| null | Yes | Fill time when supplied |
+| `cancelledAt` | ISO timestamp \| null | Yes | Cancel time when supplied |
+| `expiresAt` | ISO timestamp \| null | Yes | Expiry time when supplied |
+| `description` | string \| null | Yes | Human-readable description |
+| `legs` | `OrderLeg[]` | Yes | At least one leg. Shipped connectors map single-leg orders. |
+| `fieldNotes` | object | No | Notes keyed by field name |
+
+```json
+{
+  "id": "order-1",
+  "accountId": "demo-invest",
+  "brokerId": "DEMO",
+  "symbol": "AAPL",
+  "name": "Apple Inc.",
+  "assetClass": "equity",
+  "side": "buy",
+  "type": "market",
+  "status": "filled",
+  "timeInForce": "day",
+  "currency": "USD",
+  "quantity": "5",
+  "filledQuantity": "5",
+  "limitPrice": null,
+  "stopPrice": null,
+  "triggerPrice": null,
+  "averageFillPrice": "205",
+  "fee": "0",
+  "createdAt": "2026-12-10T14:30:00.000Z",
+  "updatedAt": "2026-12-10T14:30:00.000Z",
+  "submittedAt": "2026-12-10T14:30:00.000Z",
+  "filledAt": "2026-12-10T14:30:00.000Z",
+  "cancelledAt": null,
+  "expiresAt": null,
+  "description": "Buy 5 AAPL",
+  "legs": [
+    {
+      "symbol": "AAPL",
+      "name": "Apple Inc.",
+      "assetClass": "equity",
+      "side": "buy",
+      "quantity": "5",
+      "filledQuantity": "5",
+      "averageFillPrice": "205",
+      "status": "filled"
+    }
+  ],
+  "fieldNotes": {
+    "limitPrice": "Not applicable to a market order.",
+    "stopPrice": "Not applicable to a market order.",
+    "triggerPrice": "Not applicable to a market order."
+  }
+}
+```
+
+`OrderQuery` fields:
+
+| Field | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `status` | `all` \| `open` \| `closed` \| `executed` | `all` | `executed` means filled orders. |
+| `from` | date or ISO timestamp | 30 days ago, or `days` | Inclusive start. Overrides `days`. |
+| `to` | date or ISO timestamp | now | Inclusive end. Date-only includes the full UTC day. |
+| `days` | positive number | `30` | Capped at 90. Ignored when `from` is set. |
+| `limit` | positive integer | `100` | Capped at 10000. |
+| `maxPages` | positive integer | `5` | Capped at 50 per upstream endpoint. |
+
 ### SyncResult
 
 | Field | Type | Notes |
@@ -756,7 +884,8 @@ Credentials:
 - `environment` is optional: `live` (default) or `paper`. Use `paper` for paper keys and `live` for live keys. Paper requests go to `https://paper-api.alpaca.markets`; live requests go to `https://api.alpaca.markets`. A key pair only works on its matching host.
 - Authentication uses the `APCA-API-KEY-ID` and `APCA-API-SECRET-KEY` headers.
 - `connect` verifies the key pair with `GET /v2/account`.
-- The connector calls only these GET endpoints: `/v2/account`, `/v2/positions`, `/v2/account/activities`.
+- The connector calls only these GET endpoints: `/v2/account`, `/v2/positions`, `/v2/account/activities`, `/v2/orders`.
+- `getOrders` reads open, closed or all orders with `limit=500`, `direction=desc`, `nested=false`, and ID-cursor paging. It maps order type, status, side, quantities, limit/stop/fill prices and timestamps. `status: 'executed'` returns filled orders.
 - `listAccounts` returns one account. Paper accounts have `isDemo: true` and the name `Alpaca paper account`; live accounts have `isDemo: false` and the name `Alpaca account`.
 - `getBalances` maps `cash`, `buying_power`, `equity` (or deprecated `portfolio_value`) and derives `marketValue` as `long_market_value + short_market_value`. If those fields are missing it uses `position_market_value`, otherwise `null` with a note.
 - `getPositions` maps `qty`, `side`, `current_price`, `avg_entry_price`, `cost_basis`, `market_value` and `unrealized_pl` as decimal strings. `asset_class` maps `us_equity` to `equity`, `us_option` to `option` and `crypto` to `crypto`. Alpaca positions do not return a currency or instrument name, so `currency` is `USD` and `name` is `null`, both with notes.
@@ -784,14 +913,17 @@ Credentials:
 {
   "apiKey": "API_KEY_FROM_T212",
   "apiSecret": "API_SECRET_FROM_T212",
-  "accountType": "invest"
+  "accountType": "invest",
+  "environment": "live"
 }
 ```
 
 - `apiKey` and `apiSecret` are required strings.
 - `accountType` is optional: `invest` (default) or `isa`. Use `isa` for a Stocks & Shares ISA. It sets the normalized account type. Trading 212's API is limited to Invest and Stocks & Shares ISA accounts, not SIPP or CFD accounts.
+- `environment` is optional: `live` (default) or `demo`. Use `demo` with a Practice key pair. Live requests go to `https://live.trading212.com/api/v0`; practice requests go to `https://demo.trading212.com/api/v0`. Demo accounts have `isDemo: true`.
 - Authentication is HTTP Basic with `apiKey:apiSecret`.
-- The connector calls only these read endpoints: `/equity/account/summary`, `/equity/positions`, `/equity/history/orders`, `/equity/history/transactions`, `/equity/history/dividends`.
+- The connector calls only these read endpoints: `/equity/account/summary`, `/equity/positions`, `/equity/orders` (active orders), `/equity/history/orders`, `/equity/history/transactions`, `/equity/history/dividends`.
+- `getOrders` combines active orders and historical orders. Active orders have `status: 'open'` or another mapped status; historical items use `fill.price` as `averageFillPrice` and `fill.filledAt` as `filledAt`.
 - Trades are mapped from filled historical orders; cost basis per fill is not supplied, so `costBasis` is `null` with a note.
 - Cash movements map deposits, withdrawals, fees, transfers and interest. Dividends come from the dividends endpoint.
 - `assetClass` is `other` with a note because the endpoint does not distinguish stocks from ETFs.
@@ -804,6 +936,7 @@ Credentials:
 4. Choose **Generate API key**. When choosing permissions, keep only the read permissions needed by this connector:
    - `account` for the account summary and cash;
    - `portfolio` for positions;
+   - `orders:read` for active orders;
    - `history:orders` for historical orders/fills;
    - `history:transactions` for cash movements;
    - `history:dividends` for dividends.
@@ -828,8 +961,9 @@ Credentials:
 - `apiKey` is the eToro **Public API Key**, sent as `x-api-key`.
 - `userKey` is the **User Key**, sent as `x-user-key`.
 - The connector also sends a fresh `x-request-id` UUID on every request.
-- It calls only these read endpoints: `/api/v1/balances`, `/api/v1/trading/info/real/pnl`, `/api/v1/market-data/instruments`, `/api/v1/trading/info/trade/history`.
+- It calls only these read endpoints: `/api/v1/balances`, `/api/v1/trading/info/real/pnl`, `/api/v1/market-data/instruments`, `/api/v1/trading/info/trade/history`, and `/api/v1/trading/info/real/portfolio` for pending orders.
 - It uses the real Trading account. Demo keys are not supported by this connector yet.
+- `getOrders` returns pending orders from the real portfolio endpoint. eToro's public API has no list-all-orders endpoint, so `status: 'closed'` and `status: 'executed'` return `[]`; closed trades remain in `getTransactions`.
 - Positions are normalized to USD when eToro returns `openConversionRate` / `closeConversionRate`. If a rate is missing, the note in `fieldNotes` says so.
 - Trade history does not return a conversion rate. `price`, `costBasis` and `netProfit` usage are explained in `fieldNotes`; closed trades use transaction type `other`.
 
@@ -888,6 +1022,6 @@ Connector helper. Calls `http.request`, returns `response.data` on 2xx, and maps
 | `subtractDecimals(a, b)` | `"1157.5"`, `"1025"` | `"132.5"` |
 | `multiplyDecimals(a, b)` | `"101.25"`, `"12"` | `"1215"` |
 | `absDecimal(value)` | `"-12.50"` | `"12.5"` |
-| `isNegativeDecimal(value)` | `"-0.01"` | `true` |
+| `isNegativeDecimal(value)` | `"-1.5"` | `true` |
 
 All accept a numeric string or finite number and return a normalized decimal string. Invalid input throws `INVALID_INPUT`. They use BigInt integer arithmetic, not floating point.
