@@ -2,9 +2,9 @@
 
 OpenBroker is a reusable, read-first broker connector library for Node.js and TypeScript. A host app connects a user's broker accounts, then gets back one normalized model for accounts, balances, positions and transactions. The host app does not need broker-specific code.
 
-It is the start of a replacement for a hosted brokerage aggregator. Today it has read-only connectors for Trading 212 and eToro, plus a key-free demo connector. Write access is not implemented.
+It is the start of a replacement for a hosted brokerage aggregator. Today it has read-only connectors for Alpaca, Trading 212 and eToro, plus a key-free demo connector. Write access is not implemented.
 
-> **Unofficial project.** OpenBroker is not affiliated with, endorsed by, or sponsored by Trading 212, eToro, or any other broker. All trademarks belong to their owners.
+> **Unofficial project.** OpenBroker is not affiliated with, endorsed by, or sponsored by Alpaca, Trading 212, eToro, or any other broker. All trademarks belong to their owners.
 
 ## What it does
 
@@ -74,19 +74,26 @@ await openbroker.connect('ETORO', userId, {
   apiKey: process.env.ETORO_API_KEY, // x-api-key
   userKey: process.env.ETORO_USER_KEY, // x-user-key
 });
+
+await openbroker.connect('ALPACA', userId, {
+  apiKey: process.env.ALPACA_API_KEY,
+  apiSecret: process.env.ALPACA_API_SECRET,
+  environment: 'live', // or 'paper' for paper keys
+});
 ```
 
-A runnable version of the demo is in [`examples/demo-sync.ts`](examples/demo-sync.ts). Run it with `npm run example`.
+A runnable version of the demo is in [`examples/demo-sync.ts`](examples/demo-sync.ts). Run it with `npm run example`. Set `ALPACA_API_KEY` and `ALPACA_API_SECRET` (and optionally `ALPACA_ENVIRONMENT=paper`) to include a real Alpaca account in that sync.
 
 ## Supported brokers
 
 | Broker id | Auth | Read | Write | Scope |
 | --- | --- | --- | --- | --- |
+| `ALPACA` | API key ID + secret (`APCA-API-KEY-ID` + `APCA-API-SECRET-KEY`) | Yes | No | Live or paper account. Calls only GET endpoints |
 | `DEMO` | None | Yes | No | Fake data for tests and local development |
-| `TRADING212` | API key + secret | Yes | No | Invest and Stocks & Shares ISA. Calls only GET endpoints |
 | `ETORO` | `x-api-key` + `x-user-key` | Yes | No | Real Trading account. Calls only GET endpoints |
+| `TRADING212` | API key + secret | Yes | No | Invest and Stocks & Shares ISA. Calls only GET endpoints |
 
-The Trading 212 and eToro connectors were written from official API documentation and tested against mocked HTTP. They have not been run against live broker accounts in this build. Confirm permissions and payloads with a sandbox or small account before production use.
+The Alpaca, Trading 212 and eToro connectors were written from official API documentation and tested against mocked HTTP. They have not been run against live broker accounts in this build. Alpaca paper keys can be used for a sandbox check before live keys. Confirm permissions and payloads with a sandbox or small account before production use.
 
 See [`docs/brokers-with-api.md`](docs/brokers-with-api.md) for a wider list of brokers with official APIs or user-creatable keys. See [`docs/read-write.md`](docs/read-write.md) for read/write capability by broker.
 
@@ -114,7 +121,7 @@ Losing the master key means users must reconnect their brokers. There is no auto
 
 ## Docs
 
-- [API reference](docs/api.md): every public call, JSON examples, error codes, schema, and exact steps to create Trading 212 and eToro keys.
+- [API reference](docs/api.md): every public call, JSON examples, error codes, schema, and exact steps to create Alpaca, Trading 212 and eToro keys.
 - [Architecture](docs/architecture.md): how the pieces fit, how a host app embeds the library, how sync works, and how keys are stored.
 - [Adding a broker](docs/adding-a-broker.md): contributor steps, checklist and required tests.
 - [Brokers with an API](docs/brokers-with-api.md): capability and access notes for 18 brokers and providers.
