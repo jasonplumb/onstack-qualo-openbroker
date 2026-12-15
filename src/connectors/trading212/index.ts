@@ -18,13 +18,21 @@ import type {
   ConnectResponse,
   Credentials,
   HttpClient,
+  Order,
+  OrderLeg,
+  OrderQuery,
+  OrderSide,
+  OrderStatus,
+  OrderType,
   Position,
+  TimeInForce,
   Transaction,
   TransactionQuery,
   TransactionType,
 } from '../../core/types.js';
 import {
   decimalFromNumber,
+  filterOrders,
   firstString,
   inRange,
   normalizeLimit,
@@ -33,20 +41,25 @@ import {
   optionalDecimal,
   optionalNumber,
   optionalString,
+  parseOrderQuery,
   parseQueryRange,
   requireNumber,
   requireString,
   sortTransactionsNewestFirst,
 } from '../util.js';
 
-const BASE_URL = 'https://live.trading212.com/api/v0';
+const LIVE_BASE_URL = 'https://live.trading212.com/api/v0';
+const DEMO_BASE_URL = 'https://demo.trading212.com/api/v0';
 const BROKER_ID = 'TRADING212';
 const MAX_PAGE_SIZE = 50;
+
+type T212Environment = 'live' | 'demo';
 
 type T212Credentials = Credentials & {
   apiKey: string;
   apiSecret: string;
   accountType: 'invest' | 'isa';
+  environment: T212Environment;
 };
 
 interface T212AccountSummary {
@@ -85,12 +98,42 @@ interface T212Position {
   };
 }
 
+interface T212Order {
+  id?: number;
+  ticker?: string;
+  instrument?: {
+    ticker?: string;
+    name?: string;
+    currency?: string;
+  };
+  side?: string;
+  type?: string;
+  status?: string;
+  quantity?: number;
+  filledQuantity?: number;
+  value?: number;
+  filledValue?: number;
+  limitPrice?: number;
+  stopPrice?: number;
+  timeInForce?: string;
+  currency?: string;
+  createdAt?: string;
+}
+
 interface T212HistoricalOrder {
   order?: {
     id?: number;
     ticker?: string;
     side?: string;
+    type?: string;
+    status?: string;
+    quantity?: number;
+    filledQuantity?: number;
+    limitPrice?: number;
+    stopPrice?: number;
+    timeInForce?: string;
     currency?: string;
+    createdAt?: string;
     instrument?: {
       ticker?: string;
       name?: string;
@@ -154,7 +197,19 @@ function normalizeCredentials(input: Credentials): T212Credentials {
       brokerId: BROKER_ID,
     });
   }
-  return { apiKey, apiSecret, accountType: accountTypeRaw };
+  const environmentRaw = (typeof input.environment === 'string' ? input.environment : 'live')
+    .trim()
+    .toLowerCase();
+  if (environmentRaw !== 'live' && environmentRaw !== 'demo') {
+    throw new OpenBrokerError('INVALID_INPUT', 'Trading 212 environment must be live or demo.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  return { apiKey, apiSecret, accountType: accountTypeRaw, environment: environmentRaw };
+}
+
+function baseUrl(credentials: T212Credentials): string {
+  return credentials.environment === 'demo' ? DEMO_BASE_URL : LIVE_BASE_URL;
 }
 
 function authHeaders(credentials: T212Credentials): Record<string, string> {
@@ -168,16 +223,23 @@ function sensitiveValues(credentials: T212Credentials): string[] {
   return [credentials.apiKey, credentials.apiSecret, authHeaders(credentials).authorization ?? ''];
 }
 
-function mapAccount(summary: T212AccountSummary, accountType: 'invest' | 'isa'): Account {
+function mapAccount(
+  summary: T212AccountSummary,
+  accountType: 'invest' | 'isa',
+  environment: T212Environment,
+): Account {
   const id = decimalFromNumber(BROKER_ID, summary.id, 'account.id');
   const currency = requireString(BROKER_ID, summary.currency, 'account.currency');
+  const isDemo = environment === 'demo';
+  const baseName =
+    accountType === 'isa' ? 'Trading 212 Stocks & Shares ISA' : 'Trading 212 Invest';
   return {
     id,
     brokerId: BROKER_ID,
-    name: accountType === 'isa' ? 'Trading 212 Stocks & Shares ISA' : 'Trading 212 Invest',
+    name: isDemo ? baseName.replace('Trading 212', 'Trading 212 Practice') : baseName,
     type: accountType === 'isa' ? 'isa' : 'individual',
     currency,
-    isDemo: false,
+    isDemo,
     status: 'active',
   };
 }
@@ -188,7 +250,7 @@ async function fetchSummary(
 ): Promise<T212AccountSummary> {
   const summary = await requestJson<T212AccountSummary>(
     http,
-    { url: `${BASE_URL}/equity/account/summary`, headers: authHeaders(credentials) },
+    { url: `${baseUrl(credentials)}/equity/account/summary`, headers: authHeaders(credentials) },
     BROKER_ID,
     sensitiveValues(credentials),
   );
@@ -209,9 +271,10 @@ async function fetchPages<T>(
   headers: Record<string, string>,
   maxPages: number,
   secrets: string[],
+  base: string,
 ): Promise<T[]> {
-  const origin = new URL(BASE_URL).origin;
-  let nextUrl: string | null = `${BASE_URL}${path}`;
+  const origin = new URL(base).origin;
+  let nextUrl: string | null = `${base}${path}`;
   let nextQuery: Record<string, string | number | undefined> | undefined = query;
   const output: T[] = [];
 
@@ -236,11 +299,293 @@ async function fetchPages<T>(
     } else {
       nextUrl = nextPath.startsWith('/')
         ? new URL(nextPath, origin).toString()
-        : new URL(nextPath, `${BASE_URL}/`).toString();
+        : new URL(nextPath, `${base}/`).toString();
     }
     nextQuery = undefined;
   }
   return output;
+}
+
+function orderStatusFromT212(raw: string | null): OrderStatus {
+  switch (raw?.toUpperCase()) {
+    case 'LOCAL':
+    case 'UNCONFIRMED':
+    case 'CONFIRMED':
+    case 'NEW':
+    case 'CANCELLING':
+    case 'REPLACING':
+      return 'open';
+    case 'PARTIALLY_FILLED':
+      return 'partially_filled';
+    case 'FILLED':
+      return 'filled';
+    case 'CANCELLED':
+    case 'REPLACED':
+      return 'cancelled';
+    case 'REJECTED':
+      return 'rejected';
+    default:
+      return 'unknown';
+  }
+}
+
+function orderTypeFromT212(raw: string | null): OrderType {
+  switch (raw?.toUpperCase()) {
+    case 'MARKET':
+      return 'market';
+    case 'LIMIT':
+      return 'limit';
+    case 'STOP':
+      return 'stop';
+    case 'STOP_LIMIT':
+      return 'stop_limit';
+    default:
+      return 'other';
+  }
+}
+
+function timeInForceFromT212(raw: string | null): TimeInForce {
+  switch (raw?.toUpperCase()) {
+    case 'DAY':
+      return 'day';
+    case 'GOOD_TILL_CANCEL':
+      return 'gtc';
+    default:
+      return 'other';
+  }
+}
+
+function optionalOrderAmount(value: number | null): string | null {
+  return value === null ? null : absDecimal(toDecimal(value));
+}
+
+function orderSideFromT212(rawSide: string | null, quantity: number | null): OrderSide {
+  const side = rawSide?.toUpperCase();
+  if (side === 'BUY') return 'buy';
+  if (side === 'SELL') return 'sell';
+  if (quantity !== null && quantity < 0) return 'sell';
+  if (quantity !== null) return 'buy';
+  throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 order has no side.', {
+    brokerId: BROKER_ID,
+  });
+}
+
+interface T212OrderFields {
+  id: string;
+  accountId: string;
+  symbol: string;
+  name: string | null;
+  currency: string;
+  side: OrderSide;
+  type: OrderType;
+  rawType: string | null;
+  status: OrderStatus;
+  rawStatus: string | null;
+  timeInForce: TimeInForce;
+  rawTimeInForce: string | null;
+  quantity: string | null;
+  filledQuantity: string | null;
+  limitPrice: string | null;
+  stopPrice: string | null;
+  averageFillPrice: string | null;
+  createdAt: string;
+  filledAt: string | null;
+  description: string;
+  extraNotes?: Record<string, string | undefined>;
+}
+
+function buildT212Order(input: T212OrderFields): Order {
+  const leg: OrderLeg = {
+    symbol: input.symbol,
+    name: input.name,
+    assetClass: 'other',
+    side: input.side,
+    quantity: input.quantity,
+    filledQuantity: input.filledQuantity,
+    averageFillPrice: input.averageFillPrice,
+    status: input.status,
+  };
+  return {
+    id: input.id,
+    accountId: input.accountId,
+    brokerId: BROKER_ID,
+    symbol: input.symbol,
+    name: input.name,
+    assetClass: 'other',
+    side: input.side,
+    type: input.type,
+    status: input.status,
+    timeInForce: input.timeInForce,
+    currency: input.currency,
+    quantity: input.quantity,
+    filledQuantity: input.filledQuantity,
+    limitPrice: input.limitPrice,
+    stopPrice: input.stopPrice,
+    triggerPrice: null,
+    averageFillPrice: input.averageFillPrice,
+    fee: null,
+    createdAt: input.createdAt,
+    updatedAt: null,
+    submittedAt: null,
+    filledAt: input.filledAt,
+    cancelledAt: null,
+    expiresAt: null,
+    description: input.description,
+    legs: [leg],
+    fieldNotes: notes({
+      name:
+        input.name === null
+          ? 'Trading 212 did not return instrument.name for this order.'
+          : undefined,
+      assetClass:
+        'Trading 212 orders do not classify instruments as stock, ETF or other in these endpoints.',
+      quantity:
+        input.quantity === null ? 'Trading 212 order did not include quantity.' : undefined,
+      filledQuantity:
+        input.filledQuantity === null
+          ? 'Trading 212 order did not include filledQuantity.'
+          : undefined,
+      limitPrice:
+        input.limitPrice === null ? 'No limitPrice was reported for this order.' : undefined,
+      stopPrice: input.stopPrice === null ? 'No stopPrice was reported for this order.' : undefined,
+      triggerPrice: 'Trading 212 orders do not report a separate trigger price.',
+      averageFillPrice:
+        input.averageFillPrice === null
+          ? 'Trading 212 order did not include an average fill price.'
+          : 'Reported fill price from Trading 212 order data.',
+      fee: 'Trading 212 order data does not report a separate fee; taxes may be in walletImpact.taxes.',
+      updatedAt: 'Trading 212 order responses do not include an updated timestamp.',
+      submittedAt: 'Trading 212 order responses do not include a separate submitted timestamp.',
+      filledAt: input.filledAt === null ? 'Order has no filledAt timestamp.' : undefined,
+      cancelledAt: 'Trading 212 order responses do not include a cancelled timestamp.',
+      expiresAt: 'Trading 212 order responses do not include an expiry timestamp.',
+      timeInForce:
+        input.timeInForce === 'other'
+          ? input.rawTimeInForce === null
+            ? 'Trading 212 order did not include timeInForce.'
+            : `Trading 212 timeInForce ${input.rawTimeInForce} is not mapped to a normalized value.`
+          : undefined,
+      type:
+        input.type === 'other' && input.rawType !== null
+          ? `Trading 212 order type ${input.rawType} is not mapped to a more specific order type.`
+          : undefined,
+      status:
+        input.status === 'unknown' && input.rawStatus !== null
+          ? `Trading 212 order status ${input.rawStatus} is not mapped to a normalized status.`
+          : undefined,
+      ...input.extraNotes,
+    }),
+  };
+}
+
+function mapActiveOrder(raw: T212Order, accountId: string): Order {
+  if (typeof raw !== 'object' || raw === null) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 returned an invalid order.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const id = String(requireNumber(BROKER_ID, raw.id, 'order.id'));
+  const symbol = firstString(raw.ticker, raw.instrument?.ticker);
+  if (symbol === null) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 order has no ticker.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const currency = firstString(raw.currency, raw.instrument?.currency);
+  if (currency === null) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 order has no currency.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const quantityRaw = optionalNumber(raw.quantity);
+  const rawType = optionalString(raw.type);
+  const rawStatus = optionalString(raw.status);
+  const rawTimeInForce = optionalString(raw.timeInForce);
+  return buildT212Order({
+    id,
+    accountId,
+    symbol,
+    name: optionalString(raw.instrument?.name),
+    currency,
+    side: orderSideFromT212(optionalString(raw.side), quantityRaw),
+    type: orderTypeFromT212(rawType),
+    rawType,
+    status: orderStatusFromT212(rawStatus),
+    rawStatus,
+    timeInForce: timeInForceFromT212(rawTimeInForce),
+    rawTimeInForce,
+    quantity: optionalOrderAmount(quantityRaw),
+    filledQuantity: optionalOrderAmount(optionalNumber(raw.filledQuantity)),
+    limitPrice: optionalDecimal(raw.limitPrice),
+    stopPrice: optionalDecimal(raw.stopPrice),
+    averageFillPrice: null,
+    createdAt: requireString(BROKER_ID, raw.createdAt, 'order.createdAt'),
+    filledAt: null,
+    description: `Trading 212 ${rawType ?? 'order'} ${raw.side ?? ''}`.trim(),
+  });
+}
+
+function mapHistoricalOrder(item: T212HistoricalOrder, accountId: string): Order | null {
+  const order = item.order;
+  const fill = item.fill;
+  if (order === undefined) return null;
+  const id = String(requireNumber(BROKER_ID, order.id, 'order.id'));
+  const symbol = firstString(order.ticker, order.instrument?.ticker);
+  if (symbol === null) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 history order has no ticker.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const currency = firstString(order.currency, fill?.walletImpact?.currency, order.instrument?.currency);
+  if (currency === null) {
+    throw new OpenBrokerError(
+      'INVALID_BROKER_RESPONSE',
+      'Trading 212 history order has no currency.',
+      { brokerId: BROKER_ID },
+    );
+  }
+  const quantityRaw = optionalNumber(order.quantity);
+  const fillQuantityRaw = optionalNumber(fill?.quantity);
+  const filledQuantityRaw = optionalNumber(order.filledQuantity) ?? fillQuantityRaw;
+  const rawType = optionalString(order.type);
+  const rawStatus = optionalString(order.status);
+  const rawTimeInForce = optionalString(order.timeInForce);
+  const filledAt = optionalString(fill?.filledAt);
+  const createdAt = optionalString(order.createdAt) ?? filledAt;
+  if (createdAt === null) {
+    throw new OpenBrokerError(
+      'INVALID_BROKER_RESPONSE',
+      'Trading 212 history order has no createdAt or filledAt.',
+      { brokerId: BROKER_ID },
+    );
+  }
+  const status = rawStatus === null ? (fill === undefined ? 'unknown' : 'filled') : orderStatusFromT212(rawStatus);
+  return buildT212Order({
+    id,
+    accountId,
+    symbol,
+    name: optionalString(order.instrument?.name),
+    currency,
+    side: orderSideFromT212(optionalString(order.side), quantityRaw ?? fillQuantityRaw),
+    type: orderTypeFromT212(rawType),
+    rawType,
+    status,
+    rawStatus,
+    timeInForce: timeInForceFromT212(rawTimeInForce),
+    rawTimeInForce,
+    quantity: optionalOrderAmount(quantityRaw ?? fillQuantityRaw),
+    filledQuantity: optionalOrderAmount(filledQuantityRaw),
+    limitPrice: optionalDecimal(order.limitPrice),
+    stopPrice: optionalDecimal(order.stopPrice),
+    averageFillPrice: optionalDecimal(fill?.price),
+    createdAt,
+    filledAt,
+    description: `Trading 212 historical order ${id}`,
+    extraNotes:
+      fill === undefined
+        ? { filledAt: 'Trading 212 historical order item did not include fill details.' }
+        : undefined,
+  });
 }
 
 /**
@@ -271,7 +616,7 @@ export class Trading212Connector implements Connector {
   async listAccounts(context: ConnectorContext): Promise<Account[]> {
     const credentials = normalizeCredentials(context.credentials);
     const summary = await fetchSummary(context.http, credentials);
-    return [mapAccount(summary, credentials.accountType)];
+    return [mapAccount(summary, credentials.accountType, credentials.environment)];
   }
 
   async getBalances(context: ConnectorContext, _accountId: string): Promise<Balance[]> {
@@ -316,7 +661,7 @@ export class Trading212Connector implements Connector {
     const credentials = normalizeCredentials(context.credentials);
     const response = await requestJson<unknown>(
       context.http,
-      { url: `${BASE_URL}/equity/positions`, headers: authHeaders(credentials) },
+      { url: `${baseUrl(credentials)}/equity/positions`, headers: authHeaders(credentials) },
       BROKER_ID,
       sensitiveValues(credentials),
     );
@@ -397,6 +742,7 @@ export class Trading212Connector implements Connector {
     const maxPages = normalizeMaxPages(query?.maxPages, 5);
     const range = parseQueryRange(query);
 
+    const base = baseUrl(credentials);
     const orderItems = await fetchPages<T212HistoricalOrder>(
       context.http,
       '/equity/history/orders',
@@ -404,6 +750,7 @@ export class Trading212Connector implements Connector {
       headers,
       maxPages,
       sensitiveValues(credentials),
+      base,
     );
     const cashItems = await fetchPages<T212CashMovement>(
       context.http,
@@ -412,6 +759,7 @@ export class Trading212Connector implements Connector {
       headers,
       maxPages,
       sensitiveValues(credentials),
+      base,
     );
     const dividendItems = await fetchPages<T212Dividend>(
       context.http,
@@ -420,6 +768,7 @@ export class Trading212Connector implements Connector {
       headers,
       maxPages,
       sensitiveValues(credentials),
+      base,
     );
 
     const transactions: Transaction[] = [];
@@ -616,6 +965,80 @@ export class Trading212Connector implements Connector {
       0,
       limit,
     );
+  }
+
+  async getOrders(
+    context: ConnectorContext,
+    accountId: string,
+    query?: OrderQuery,
+  ): Promise<Order[]> {
+    const credentials = normalizeCredentials(context.credentials);
+    const parsed = parseOrderQuery(query, context.clock());
+    const base = baseUrl(credentials);
+    const headers = authHeaders(credentials);
+    const secrets = sensitiveValues(credentials);
+    const active: Order[] = [];
+    const history: Order[] = [];
+
+    if (parsed.status === 'all' || parsed.status === 'open') {
+      const response = await requestJson<unknown>(
+        context.http,
+        { url: `${base}/equity/orders`, headers },
+        BROKER_ID,
+        secrets,
+      );
+      if (!Array.isArray(response)) {
+        throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 returned no orders list.', {
+          brokerId: BROKER_ID,
+        });
+      }
+      for (const raw of response as T212Order[]) {
+        active.push(mapActiveOrder(raw, accountId));
+      }
+    }
+
+    if (parsed.status === 'all' || parsed.status === 'closed' || parsed.status === 'executed') {
+      const items = await fetchPages<T212HistoricalOrder>(
+        context.http,
+        '/equity/history/orders',
+        { limit: MAX_PAGE_SIZE },
+        headers,
+        parsed.maxPages,
+        secrets,
+        base,
+      );
+      const byId = new Map<string, Order>();
+      for (const item of items) {
+        const order = mapHistoricalOrder(item, accountId);
+        if (order === null) continue;
+        const previous = byId.get(order.id);
+        if (previous === undefined) {
+          byId.set(order.id, order);
+          continue;
+        }
+        if (order.filledQuantity !== null) {
+          const filledQuantity =
+            previous.filledQuantity === null
+              ? order.filledQuantity
+              : addDecimals(previous.filledQuantity, order.filledQuantity);
+          byId.set(order.id, {
+            ...previous,
+            filledQuantity,
+            filledAt: order.filledAt ?? previous.filledAt,
+            fieldNotes: notes({
+              ...previous.fieldNotes,
+              filledQuantity: 'Derived as the sum of fill quantities returned by Trading 212 historical orders.',
+            }),
+          });
+        }
+      }
+      history.push(...byId.values());
+    }
+
+    const byId = new Map<string, Order>();
+    for (const order of history) byId.set(order.id, order);
+    for (const order of active) byId.set(order.id, order);
+    return filterOrders([...byId.values()], parsed);
   }
 
   async disconnect(_context: ConnectorContext): Promise<void> {
