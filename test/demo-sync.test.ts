@@ -9,6 +9,7 @@ import {
   isOpenBrokerError,
   parseEncryptionKey,
 } from '../src/index.js';
+import { MockHttpClient, jsonBody } from './helpers.js';
 
 test('demo connector connects, syncs and disconnects end to end with encrypted storage', async () => {
   const storage = new MemoryStorage();
@@ -22,7 +23,7 @@ test('demo connector connects, syncs and disconnects end to end with encrypted s
 
   assert.deepEqual(
     openbroker.listConnectors().map((connector) => connector.id),
-    ['DEMO', 'ETORO', 'TRADING212'],
+    ['ALPACA', 'DEMO', 'ETORO', 'TRADING212'],
   );
 
   const connection = await openbroker.connect('demo', 'user-a');
@@ -99,4 +100,101 @@ test('demo connector connects, syncs and disconnects end to end with encrypted s
     () => openbroker.connect('UNKNOWN', 'user-a', {}),
     (error: unknown) => error instanceof OpenBrokerError && error.code === 'UNKNOWN_BROKER',
   );
+});
+
+test('Alpaca connection syncs end to end through OpenBroker with mocked HTTP', async () => {
+  const storage = new MemoryStorage();
+  const encryptionKey = generateEncryptionKey();
+  const fixedNow = new Date('2026-12-15T12:00:00.000Z');
+  const http = new MockHttpClient((request, url) => {
+    assert.equal(request.method ?? 'GET', 'GET');
+    if (url.pathname === '/v2/account') {
+      return jsonBody({
+        id: 'alpaca-account-1',
+        status: 'ACTIVE',
+        currency: 'USD',
+        cash: '1000',
+        buying_power: '1000',
+        equity: '1500',
+        long_market_value: '500',
+        short_market_value: '0',
+      });
+    }
+    if (url.pathname === '/v2/positions') {
+      return jsonBody([
+        {
+          symbol: 'AAPL',
+          asset_class: 'us_equity',
+          qty: '2',
+          side: 'long',
+          avg_entry_price: '200',
+          current_price: '250',
+          cost_basis: '400',
+          market_value: '500',
+          unrealized_pl: '100',
+        },
+      ]);
+    }
+    if (url.pathname === '/v2/account/activities') {
+      return jsonBody([
+        {
+          activity_type: 'CSD',
+          id: 'dep-1',
+          date: '2026-12-01',
+          net_amount: '1000',
+          currency: 'USD',
+          status: 'executed',
+        },
+      ]);
+    }
+    throw new Error(`Unexpected Alpaca URL: ${url.toString()}`);
+  });
+  const openbroker = createOpenBroker({
+    storage,
+    encryptionKey,
+    httpClient: http,
+    clock: () => fixedNow,
+  });
+
+  const connection = await openbroker.connect('alpaca', 'user-a', {
+    apiKey: 'test-alpaca-key',
+    apiSecret: 'test-alpaca-secret',
+    environment: 'paper',
+  });
+  assert.equal(connection.brokerId, 'ALPACA');
+
+  const stored = await storage.getConnection('user-a', 'ALPACA');
+  assert.ok(stored);
+  assert.deepEqual(Object.keys(stored.credentials).sort(), [
+    'alg',
+    'ciphertext',
+    'iv',
+    'tag',
+    'version',
+  ]);
+  const storedText = JSON.stringify(stored);
+  assert.ok(!storedText.includes('test-alpaca-key'));
+  assert.ok(!storedText.includes('test-alpaca-secret'));
+
+  const result = await openbroker.sync('user-a');
+  assert.equal(result.brokers.length, 1);
+  const alpaca = result.brokers[0];
+  assert.ok(alpaca);
+  assert.equal(alpaca.brokerId, 'ALPACA');
+  assert.equal(alpaca.status, 'ok');
+  assert.equal(alpaca.accounts.length, 1);
+  const entry = alpaca.accounts[0];
+  assert.ok(entry);
+  assert.equal(entry.account.id, 'alpaca-account-1');
+  assert.equal(entry.account.isDemo, true);
+  assert.equal(entry.balances[0]?.cash, '1000');
+  assert.equal(entry.balances[0]?.marketValue, '500');
+  assert.equal(entry.balances[0]?.totalValue, '1500');
+  assert.equal(entry.positions[0]?.symbol, 'AAPL');
+  assert.equal(entry.positions[0]?.costBasis, '400');
+  assert.equal(entry.transactions[0]?.type, 'deposit');
+  assert.equal(entry.transactions[0]?.amount, '1000');
+
+  await openbroker.disconnect('ALPACA', 'user-a');
+  assert.equal(await openbroker.getConnection('user-a', 'ALPACA'), null);
 });
