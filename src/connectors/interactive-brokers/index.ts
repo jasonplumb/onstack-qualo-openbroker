@@ -642,23 +642,22 @@ export class InteractiveBrokersConnector implements Connector {
         fieldNotes: notes({
           name: name === null ? 'Interactive Brokers order did not include a description.' : undefined,
           currency: optionalString(row.currency) === null ? 'Interactive Brokers order did not include currency; USD is used.' : undefined,
-          limitPrice: limitPrice === null ? 'Interactive Brokers order did not include limitPrice.' : 'Reported limitPrice.',
-          stopPrice: stopPrice === null ? 'Interactive Brokers order did not include stopPrice.' : 'Reported stopPrice.',
-          triggerPrice: 'Interactive Brokers order payloads do not include a separate trigger price.',
-          averageFillPrice:
-            averageFillPrice === null ? 'Interactive Brokers order did not include avgFillPrice.' : 'Reported avgFillPrice.',
-          fee: optionalDecimalValue(row.commission) === null ? 'Interactive Brokers order did not include commission.' : 'Reported commission.',
-          updatedAt: updatedAt === null ? 'Interactive Brokers order did not include lastExecutionTime or orderTime.' : 'Reported lastExecutionTime or orderTime.',
+          triggerPrice: 'Interactive Brokers order rows do not include a separate trigger price in this mapping.',
+          fee: row.commission === undefined ? 'Interactive Brokers order did not include commission.' : 'Reported commission.',
+          updatedAt:
+            optionalString(row.lastExecutionTime) === null && optionalString(row.orderTime) === null
+              ? 'Interactive Brokers order did not include a timestamp.'
+              : undefined,
           filledAt: status === 'filled' ? 'The last execution or order time is used as filledAt.' : 'Order is not filled.',
-          cancelledAt: 'Interactive Brokers Flex order payloads do not include a cancel time.',
-          expiresAt: 'Interactive Brokers Flex order payloads do not include an expiry timestamp.',
+          cancelledAt: 'Interactive Brokers order rows do not include a cancelled timestamp in this mapping.',
+          expiresAt: 'Interactive Brokers order rows do not include an expiry timestamp in this mapping.',
           timeInForce:
             timeInForce === 'other' && rawTif !== null
               ? `Interactive Brokers timeInForce ${rawTif} is not mapped to a normalized value.`
               : undefined,
           type:
             type === 'other' && rawType !== null
-              ? `Interactive Brokers orderType ${rawType} is not mapped to a more specific type.`
+              ? `Interactive Brokers order type ${rawType} is not mapped to a more specific type.`
               : undefined,
           status:
             status === 'unknown' && rawStatus !== null
@@ -671,6 +670,6 @@ export class InteractiveBrokersConnector implements Connector {
   }
 
   async disconnect(_context: ConnectorContext): Promise<void> {
-    // Interactive Brokers Flex tokens are deleted by the user in Client Portal.
+    // Flex tokens are revoked by the user in the Interactive Brokers Client Portal.
   }
 }
