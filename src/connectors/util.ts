@@ -23,6 +23,42 @@ export function firstString(...values: unknown[]): string | null {
   return null;
 }
 
+export function optionalDecimalValue(value: unknown): string | null {
+  if (typeof value === 'number') return Number.isFinite(value) ? toDecimal(value) : null;
+  if (typeof value === 'string' && value.trim().length > 0) {
+    try {
+      return toDecimal(value.trim());
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+export function requireDecimalValue(brokerId: string, value: unknown, field: string): string {
+  const parsed = optionalDecimalValue(value);
+  if (parsed === null) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', `Broker response is missing ${field}.`, {
+      brokerId,
+    });
+  }
+  return parsed;
+}
+
+export function asArray(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (value === null || value === undefined) return [];
+  return [value];
+}
+
+export function arrayAtKey(value: unknown, key: string): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'object' && value !== null) {
+    return asArray((value as Record<string, unknown>)[key]);
+  }
+  return [];
+}
+
 export function requireNumber(brokerId: string, value: unknown, field: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new OpenBrokerError('INVALID_BROKER_RESPONSE', `Broker response is missing ${field}.`, {
@@ -110,6 +146,37 @@ export function sortTransactionsNewestFirst(transactions: Transaction[]): Transa
 
 export function utcDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10);
+}
+
+/** Parse an ISO or broker date timestamp. Six-digit fractions are reduced to milliseconds. */
+export function requireIsoTimestamp(brokerId: string, value: unknown, field: string): string {
+  const raw = value instanceof Date ? value.toISOString() : requireString(brokerId, value, field).trim();
+  const normalized = raw.replace(/(\.\d{3})\d+/, '$1').replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})/, '$1T$2Z');
+  const ms = Date.parse(normalized);
+  if (!Number.isFinite(ms)) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', `Broker returned an invalid timestamp for ${field}.`, {
+      brokerId,
+    });
+  }
+  return new Date(ms).toISOString();
+}
+
+export function optionalIsoTimestamp(brokerId: string, value: unknown, field: string): string | null {
+  if (typeof value !== 'string' || value.trim().length === 0) return null;
+  return requireIsoTimestamp(brokerId, value, field);
+}
+
+export function isoFromUnix(value: unknown, unit: 's' | 'ms' | 'us'): string | null {
+  const num =
+    typeof value === 'number'
+      ? value
+      : typeof value === 'string' && value.trim().length > 0
+        ? Number(value)
+        : Number.NaN;
+  if (!Number.isFinite(num)) return null;
+  const ms = unit === 's' ? num * 1000 : unit === 'ms' ? num : num / 1000;
+  const date = new Date(ms);
+  return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 }
 
 export interface ParsedOrderQuery {
