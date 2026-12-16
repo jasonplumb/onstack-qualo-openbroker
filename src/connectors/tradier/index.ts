@@ -1,9 +1,8 @@
-import { absDecimal, addDecimals, multiplyDecimals, subtractDecimals } from '../../core/decimal.js';
+import { absDecimal, multiplyDecimals, subtractDecimals } from '../../core/decimal.js';
 import { OpenBrokerError } from '../../core/errors.js';
 import { requestJson } from '../../core/http.js';
 import type {
   Account,
-  AccountStatus,
   AssetClass,
   Balance,
   Connector,
@@ -26,6 +25,7 @@ import type {
   TransactionType,
 } from '../../core/types.js';
 import {
+  arrayAtKey,
   asArray,
   filterOrders,
   inRange,
@@ -33,19 +33,25 @@ import {
   normalizeMaxPages,
   notes,
   optionalDecimalValue,
+  optionalIsoTimestamp,
   optionalString,
   parseOrderQuery,
   parseQueryRange,
   requireDecimalValue,
+  requireIsoTimestamp,
   requireString,
   sortTransactionsNewestFirst,
 } from '../util.js';
 
 const BROKER_ID = 'TRADIER';
+const LIVE_BASE_URL = 'https://api.tradier.com/v1';
+const SANDBOX_BASE_URL = 'https://sandbox.tradier.com/v1';
+
+type TradierEnvironment = 'live' | 'sandbox';
 
 type TradierCredentials = Credentials & {
   accessToken: string;
-  environment: 'live' | 'sandbox';
+  environment: TradierEnvironment;
 };
 
 function normalizeCredentials(input: Credentials): TradierCredentials {
@@ -55,15 +61,18 @@ function normalizeCredentials(input: Credentials): TradierCredentials {
       brokerId: BROKER_ID,
     });
   }
-  const rawEnv = optionalString(input.environment)?.toLowerCase();
-  const environment = rawEnv === 'sandbox' || rawEnv === 'demo' ? 'sandbox' : 'live';
-  return { accessToken, environment };
+  const environmentRaw =
+    typeof input.environment === 'string' ? input.environment.trim().toLowerCase() : 'live';
+  if (environmentRaw !== 'live' && environmentRaw !== 'sandbox') {
+    throw new OpenBrokerError('INVALID_INPUT', 'Tradier environment must be live or sandbox.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  return { accessToken, environment: environmentRaw };
 }
 
 function baseUrl(credentials: TradierCredentials): string {
-  return credentials.environment === 'sandbox'
-    ? 'https://sandbox.tradier.com/v1'
-    : 'https://api.tradier.com/v1';
+  return credentials.environment === 'sandbox' ? SANDBOX_BASE_URL : LIVE_BASE_URL;
 }
 
 async function tradierGet<T>(
@@ -87,31 +96,54 @@ async function tradierGet<T>(
   );
 }
 
-function asRecord(value: unknown): Record<string, unknown> {
-  return typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+function unwrapList(container: unknown, key: string): unknown[] {
+  if (container === null || container === undefined) return [];
+  if (Array.isArray(container)) return container;
+  if (typeof container === 'object') {
+    return asArray((container as Record<string, unknown>)[key]);
+  }
+  return [];
 }
 
-function accountStatus(raw: string | null): AccountStatus {
+function accountType(raw: string | null): Account['type'] {
+  switch (raw?.toLowerCase()) {
+    case 'cash':
+      return 'cash';
+    case 'margin':
+      return 'margin';
+    default:
+      return 'individual';
+  }
+}
+
+function assetClassForSymbol(symbol: string): AssetClass {
+  return /^[A-Z]{1,6}\d{6}[CP]\d{8}$/.test(symbol.toUpperCase()) ? 'option' : 'equity';
+}
+
+function transactionType(raw: string | null): TransactionType {
   const text = raw?.toLowerCase() ?? '';
-  if (text.includes('active')) return 'active';
-  if (text.includes('closed')) return 'closed';
-  return 'unknown';
-}
-
-function optionAssetClass(raw: string | null): AssetClass {
-  const text = raw?.toUpperCase() ?? '';
-  if (text.includes('OPTION')) return 'option';
-  if (text.includes('ETF')) return 'etf';
-  return 'equity';
+  if (text.includes('buy') || text.includes('purchase')) return 'buy';
+  if (text.includes('sell')) return 'sell';
+  if (text.includes('dividend')) return 'dividend';
+  if (text.includes('deposit') || text.includes('transfer in')) return 'deposit';
+  if (text.includes('withdraw')) return 'withdrawal';
+  if (text.includes('fee') || text.includes('commission') || text.includes('tax')) return 'fee';
+  if (text.includes('interest')) return 'interest';
+  if (text.includes('transfer')) return 'transfer';
+  if (text.includes('split')) return 'split';
+  return 'other';
 }
 
 function orderStatus(raw: string | null): OrderStatus {
   const text = raw?.toLowerCase() ?? '';
-  if (text.includes('partially_filled')) return 'partially_filled';
-  if (text === 'filled') return 'filled';
-  if (text.includes('cancel') || text.includes('expired')) return 'cancelled';
+  if (text.includes('partial')) return 'partially_filled';
+  if (text === 'filled' || text.includes('filled')) return 'filled';
+  if (text.includes('cancel')) return 'cancelled';
+  if (text.includes('expire')) return 'expired';
   if (text.includes('reject')) return 'rejected';
-  if (text === 'open' || text.includes('pending') || text.includes('submitted')) return 'open';
+  if (text.includes('open') || text.includes('pending') || text.includes('submitted') || text.includes('accepted')) {
+    return 'open';
+  }
   return 'unknown';
 }
 
@@ -119,37 +151,136 @@ function orderType(raw: string | null): OrderType {
   const text = raw?.toLowerCase() ?? '';
   if (text === 'market') return 'market';
   if (text === 'limit') return 'limit';
-  if (text.includes('stop_limit') || text.includes('stop limit')) return 'stop_limit';
-  if (text.includes('stop')) return 'stop';
+  if (text === 'stop') return 'stop';
+  if (text === 'stop_limit') return 'stop_limit';
   if (text.includes('trail')) return 'trailing_stop';
   return 'other';
 }
 
 function timeInForce(raw: string | null): TimeInForce {
-  const text = raw?.toLowerCase() ?? '';
-  if (text === 'day') return 'day';
-  if (text === 'gtc') return 'gtc';
-  if (text === 'pre' || text === 'post') return 'day';
-  return 'other';
+  switch (raw?.toLowerCase()) {
+    case 'day':
+      return 'day';
+    case 'gtc':
+      return 'gtc';
+    case 'gtd':
+      return 'gtd';
+    case 'opg':
+      return 'opg';
+    case 'cls':
+      return 'cls';
+    case 'ioc':
+      return 'ioc';
+    case 'fok':
+      return 'fok';
+    default:
+      return 'other';
+  }
 }
 
-function transactionType(tx: Record<string, unknown>): TransactionType {
-  const text = `${optionalString(tx.type) ?? ''} ${optionalString(tx.transaction_type) ?? ''} ${optionalString(tx.description) ?? ''}`.toLowerCase();
-  if (text.includes('dividend')) return 'dividend';
-  if (text.includes('buy') && !text.includes('sell')) return 'buy';
-  if (text.includes('sell')) return 'sell';
-  if (text.includes('deposit')) return 'deposit';
-  if (text.includes('withdraw') || text.includes('wire out') || text.includes('ach out')) return 'withdrawal';
-  if (text.includes('fee') || text.includes('commission')) return 'fee';
-  if (text.includes('interest')) return 'interest';
-  if (text.includes('transfer')) return 'transfer';
-  if (text.includes('split')) return 'split';
-  return 'other';
+function mapOrder(
+  row: Record<string, unknown>,
+  accountId: string,
+  environment: TradierEnvironment,
+): Order | null {
+  const id = optionalString(row.id === undefined ? undefined : String(row.id));
+  const symbol = optionalString(row.symbol);
+  if (id === null || symbol === null) return null;
+  const sideRaw = optionalString(row.side)?.toLowerCase();
+  const side: OrderSide = sideRaw === 'sell' || sideRaw === 'sell_short' ? 'sell' : 'buy';
+  const rawType = optionalString(row.type) ?? optionalString(row.class);
+  const type = orderType(rawType);
+  const rawStatus = optionalString(row.status);
+  const status = orderStatus(rawStatus);
+  const quantityRaw = optionalDecimalValue(row.quantity);
+  const quantity = quantityRaw === null ? null : absDecimal(quantityRaw);
+  const filledRaw = optionalDecimalValue(row.exec_quantity) ?? optionalDecimalValue(row.filled_quantity);
+  const filledQuantity = filledRaw === null ? null : absDecimal(filledRaw);
+  const price = optionalDecimalValue(row.price);
+  const limitPrice = type === 'limit' || type === 'stop_limit' ? price : null;
+  const stopPrice = type === 'stop' || type === 'stop_limit' ? optionalDecimalValue(row.stop_price) : null;
+  const averageFillPrice = optionalDecimalValue(row.avg_fill_price);
+  const createdAt =
+    optionalIsoTimestamp(BROKER_ID, row.created ?? row.transaction_date ?? row.date, 'order.created') ??
+    new Date(0).toISOString();
+  const updatedAt = optionalIsoTimestamp(BROKER_ID, row.last_update, 'order.last_update');
+  const filledAt =
+    status === 'filled' ? optionalIsoTimestamp(BROKER_ID, row.transaction_date ?? row.last_update, 'order.transaction_date') : null;
+  const rawDuration = optionalString(row.duration);
+  const tif = timeInForce(rawDuration);
+  const assetClass = assetClassForSymbol(symbol);
+  const leg: OrderLeg = {
+    symbol,
+    name: null,
+    assetClass,
+    side,
+    quantity,
+    filledQuantity,
+    averageFillPrice,
+    status,
+  };
+  return {
+    id,
+    accountId,
+    brokerId: BROKER_ID,
+    symbol,
+    name: null,
+    assetClass,
+    side,
+    type,
+    status,
+    timeInForce: tif,
+    currency: 'USD',
+    quantity,
+    filledQuantity,
+    limitPrice,
+    stopPrice,
+    triggerPrice: null,
+    averageFillPrice,
+    fee: null,
+    createdAt,
+    updatedAt,
+    submittedAt: createdAt,
+    filledAt,
+    cancelledAt: status === 'cancelled' ? updatedAt : null,
+    expiresAt: optionalIsoTimestamp(BROKER_ID, row.expiration, 'order.expiration'),
+    description: `Tradier ${type} ${side} order for ${symbol}`,
+    legs: [leg],
+    fieldNotes: notes({
+      name: 'Tradier order payloads do not include an instrument name.',
+      currency: 'Tradier order payloads do not include a currency; USD is used.',
+      assetClass:
+        assetClass === 'equity' ? 'Tradier symbol does not identify an option; equity is assumed.' : undefined,
+      limitPrice: limitPrice === null ? 'No limit price was reported for this order.' : undefined,
+      stopPrice: stopPrice === null ? 'No stop price was reported for this order.' : undefined,
+      triggerPrice: 'Tradier order payloads do not include a separate trigger price.',
+      averageFillPrice:
+        averageFillPrice === null ? 'Tradier order did not include avg_fill_price.' : 'Reported avg_fill_price.',
+      fee: 'Tradier order payloads do not include a fee field in this mapping.',
+      updatedAt: updatedAt === null ? 'Tradier order did not include last_update.' : 'Reported last_update.',
+      filledAt: filledAt === null ? 'Order is not filled.' : 'Reported transaction_date.',
+      cancelledAt: status === 'cancelled' ? 'Reported last_update is used as cancelledAt.' : 'Order is not cancelled.',
+      expiresAt: row.expiration === undefined ? 'Tradier order did not include expiration.' : 'Reported expiration.',
+      timeInForce:
+        tif === 'other' && rawDuration !== null
+          ? `Tradier duration ${rawDuration} is not mapped to a normalized value.`
+          : undefined,
+      type:
+        type === 'other' && rawType !== null
+          ? `Tradier order type ${rawType} is not mapped to a more specific type.`
+          : undefined,
+      status:
+        status === 'unknown' && rawStatus !== null
+          ? `Tradier order status ${rawStatus} is not mapped to a normalized status.`
+          : undefined,
+      description: environment === 'sandbox' ? 'Tradier sandbox order.' : undefined,
+    }),
+  };
 }
 
 /**
- * Tradier connector, read only.
- * Uses a personal access token for the brokerage API, live or sandbox.
+ * Tradier Brokerage connector, read only.
+ * Uses a user-created personal access token (live or sandbox).
  */
 export class TradierConnector implements Connector {
   readonly metadata: ConnectorMetadata = {
@@ -158,7 +289,7 @@ export class TradierConnector implements Connector {
     version: '1.0.0',
     authType: 'credentials',
     capabilities: { read: true, write: false },
-    documentationUrl: 'https://docs.tradier.com/docs/overview',
+    documentationUrl: 'https://docs.tradier.com/overview/authentication',
   };
 
   async connect(request: ConnectRequest): Promise<ConnectResponse> {
@@ -168,14 +299,9 @@ export class TradierConnector implements Connector {
       });
     }
     const credentials = normalizeCredentials(request.auth.credentials);
-    const response = await tradierGet<Record<string, unknown>>(
-      request.http,
-      credentials,
-      '/user/profile',
-    );
-    const profile = asRecord(response.profile);
-    const accounts = asArray(profile.account);
-    return { status: 'connected', credentials, accountCount: accounts.length };
+    const profile = await tradierGet<Record<string, unknown>>(request.http, credentials, '/user/profile');
+    const count = unwrapList(profile.profile, 'account').length;
+    return { status: 'connected', credentials, accountCount: count };
   }
 
   async listAccounts(context: ConnectorContext): Promise<Account[]> {
@@ -185,22 +311,18 @@ export class TradierConnector implements Connector {
       credentials,
       '/user/profile',
     );
-    const profile = asRecord(response.profile);
-    return asArray(profile.account).map((item) => {
-      const row = asRecord(item);
-      const id = requireString(
-        BROKER_ID,
-        row.account_number === undefined ? undefined : String(row.account_number),
-        'account.account_number',
-      );
+    const accounts = unwrapList(response.profile, 'account');
+    return accounts.map((item) => {
+      const row = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>;
+      const id = requireString(BROKER_ID, row.account_number, 'account.account_number');
       return {
         id,
         brokerId: BROKER_ID,
-        name: optionalString(row.description) ?? `Tradier account ${id}`,
-        type: optionalString(row.type)?.toLowerCase().includes('margin') ? 'margin' : 'cash',
+        name: `Tradier ${optionalString(row.type) ?? 'account'} ${id}`,
+        type: accountType(optionalString(row.type)),
         currency: 'USD',
         isDemo: credentials.environment === 'sandbox',
-        status: accountStatus(optionalString(row.status)),
+        status: 'active' as const,
       };
     });
   }
@@ -212,49 +334,34 @@ export class TradierConnector implements Connector {
       credentials,
       `/accounts/${encodeURIComponent(accountId)}/balances`,
     );
-    const balances = asRecord(response.balances);
-    const accountType = optionalString(balances.account_type)?.toLowerCase() ?? '';
-    const isMargin = accountType.includes('margin');
-    const margin = asRecord(balances.margin);
-    const cashNode = asRecord(balances.cash);
-    let cash = optionalDecimalValue(cashNode.cash_available);
-    if (cash === null) {
-      const totalCash = optionalDecimalValue(cashNode.total_cash);
-      const marketValue = optionalDecimalValue(cashNode.market_value);
-      if (totalCash !== null && marketValue !== null) {
-        cash = subtractDecimals(totalCash, marketValue);
-      } else {
-        cash = totalCash;
-      }
-    }
-    const totalEquity = optionalDecimalValue(balances.total_equity);
-    const marketValue = optionalDecimalValue(balances.market_value);
-    const buyingPower =
-      optionalDecimalValue(margin.stock_buying_power) ??
-      optionalDecimalValue(margin.buying_power) ??
-      optionalDecimalValue(balances.buying_power) ??
-      (isMargin ? null : cash);
+    const balances =
+      typeof response.balances === 'object' && response.balances !== null
+        ? (response.balances as Record<string, unknown>)
+        : {};
+    const cash = optionalDecimalValue(balances.total_cash) ?? '0';
     return [
       {
         accountId,
         brokerId: BROKER_ID,
         currency: 'USD',
-        cash: cash ?? '0',
-        buyingPower,
-        marketValue,
-        totalValue: totalEquity,
+        cash,
+        buyingPower:
+          optionalDecimalValue(balances.stock_buying_power) ??
+          optionalDecimalValue(balances.option_buying_power) ??
+          optionalDecimalValue(balances.buying_power),
+        marketValue: optionalDecimalValue(balances.market_value),
+        totalValue: optionalDecimalValue(balances.total_equity),
         updatedAt: context.clock().toISOString(),
         fieldNotes: notes({
-          cash:
-            cash === null
-              ? 'Tradier did not return cash_available or total_cash.'
-              : 'Derived from cash_available or total_cash minus market_value.',
+          cash: balances.total_cash === undefined ? 'Tradier did not return total_cash.' : 'Reported total_cash.',
           buyingPower:
-            buyingPower === null
-              ? 'Tradier did not return a buying power field for this account type.'
-              : 'Reported margin stock buying power or account buying power.',
-          marketValue: marketValue === null ? 'Tradier did not return market_value.' : 'Reported market_value.',
-          totalValue: totalEquity === null ? 'Tradier did not return total_equity.' : 'Reported total_equity.',
+            balances.stock_buying_power === undefined &&
+            balances.option_buying_power === undefined &&
+            balances.buying_power === undefined
+              ? 'Tradier did not return a buying power field.'
+              : 'Reported stock_buying_power, option_buying_power or buying_power.',
+          marketValue: balances.market_value === undefined ? 'Tradier did not return market_value.' : 'Reported market_value.',
+          totalValue: balances.total_equity === undefined ? 'Tradier did not return total_equity.' : 'Reported total_equity.',
         }),
       },
     ];
@@ -267,48 +374,41 @@ export class TradierConnector implements Connector {
       credentials,
       `/accounts/${encodeURIComponent(accountId)}/positions`,
     );
-    const positionsNode = asRecord(response.positions);
-    const rows = asArray(positionsNode.position);
     const now = context.clock().toISOString();
-    return rows.map((item) => {
-      const row = asRecord(item);
+    return unwrapList(response.positions, 'position').map((item) => {
+      const row = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>;
       const symbol = requireString(BROKER_ID, row.symbol, 'position.symbol');
-      const rawQty = requireDecimalValue(BROKER_ID, row.quantity, 'position.quantity');
-      const quantity = absDecimal(rawQty);
-      const side: 'long' | 'short' = rawQty.trim().startsWith('-') ? 'short' : 'long';
-      const rawClass = optionalString(row.type) ?? optionalString(row.asset_class);
-      const assetClass = optionAssetClass(rawClass);
+      const quantityRaw = requireDecimalValue(BROKER_ID, row.quantity, 'position.quantity');
+      const quantity = absDecimal(quantityRaw);
+      const side: 'long' | 'short' = quantityRaw.trim().startsWith('-') ? 'short' : 'long';
+      const costBasis = optionalDecimalValue(row.cost_basis);
       return {
-        id: symbol,
+        id: optionalString(row.id === undefined ? undefined : String(row.id)) ?? symbol,
         accountId,
         brokerId: BROKER_ID,
         symbol,
         name: null,
-        assetClass,
+        assetClass: assetClassForSymbol(symbol),
         currency: 'USD',
         quantity,
         side,
         price: null,
         averagePrice: null,
-        costBasis: optionalDecimalValue(row.cost_basis),
+        costBasis,
         marketValue: null,
         unrealizedPnl: null,
         asOf: now,
         fieldNotes: notes({
-          name: 'Tradier position payloads do not include an instrument name.',
+          name: 'Tradier positions do not include an instrument name.',
           assetClass:
-            rawClass === null
-              ? 'Tradier position did not include a type; equity is used.'
-              : `Derived from Tradier position type ${rawClass}.`,
-          currency: 'Tradier position payloads do not include a currency; USD is used.',
-          price: 'Tradier positions do not report a current price per unit.',
-          averagePrice: 'Tradier positions report a total cost basis, not an average unit price.',
-          costBasis:
-            optionalDecimalValue(row.cost_basis) === null
-              ? 'Tradier position did not include cost_basis.'
-              : 'Reported cost_basis.',
-          marketValue: 'Tradier positions do not report a market value in this mapping.',
-          unrealizedPnl: 'Tradier positions do not report unrealized profit and loss in this mapping.',
+            assetClassForSymbol(symbol) === 'equity'
+              ? 'Tradier symbol does not identify an option; equity is assumed.'
+              : undefined,
+          price: 'Tradier positions endpoint does not return a last price.',
+          averagePrice: 'Tradier positions do not return an average price per unit; costBasis is reported separately.',
+          costBasis: costBasis === null ? 'Tradier did not return cost_basis.' : 'Reported cost_basis.',
+          marketValue: 'Tradier positions endpoint does not return a current market value in this mapping.',
+          unrealizedPnl: 'Tradier positions endpoint does not return unrealized P&L in this mapping.',
         }),
       };
     });
@@ -321,75 +421,98 @@ export class TradierConnector implements Connector {
   ): Promise<Transaction[]> {
     const credentials = normalizeCredentials(context.credentials);
     const limit = normalizeLimit(query?.limit, 100);
-    normalizeMaxPages(query?.maxPages, 5);
+    const maxPages = normalizeMaxPages(query?.maxPages, 5);
     const range = parseQueryRange(query);
-    const nowMs = context.clock().getTime();
-    const fromMs = range.fromMs ?? nowMs - 30 * 86_400_000;
-    const toMs = range.toMs ?? nowMs;
-    const response = await tradierGet<Record<string, unknown>>(
-      context.http,
-      credentials,
-      `/accounts/${encodeURIComponent(accountId)}/history`,
-      {
-        start: new Date(fromMs).toISOString().slice(0, 10),
-        end: new Date(toMs).toISOString().slice(0, 10),
-        limit: 250,
-      },
-    );
-    const history = asRecord(response.history);
     const output: Transaction[] = [];
-    asArray(history.event).forEach((item, index) => {
-      const row = asRecord(item);
-      const date = optionalString(row.date);
-      if (date === null) return;
-      const tradeDate = /^\d{4}-\d{2}-\d{2}$/.test(date)
-        ? `${date}T${optionalString(row.time) ?? '00:00:00'}.000Z`
-        : requireIsoDate(BROKER_ID, date);
-      const rawType = transactionType(row);
-      const quantityRaw = optionalDecimalValue(row.quantity);
-      const quantity = quantityRaw === null ? null : absDecimal(quantityRaw);
-      const price = optionalDecimalValue(row.price);
-      const amountRaw = optionalDecimalValue(row.amount);
-      const fee = optionalDecimalValue(row.fee) ?? optionalDecimalValue(row.commission);
-      const amount =
-        rawType === 'buy' || rawType === 'withdrawal' || rawType === 'fee'
-          ? subtractDecimals('0', absDecimal(amountRaw ?? '0'))
-          : amountRaw;
-      const symbol = optionalString(row.symbol);
-      output.push({
-        id: `tradier-${optionalString(row.id) ?? `${date}-${index}`}`,
-        accountId,
-        brokerId: BROKER_ID,
-        type: rawType,
-        status: 'settled',
-        symbol,
-        name: null,
-        currency: 'USD',
-        quantity,
-        price,
-        costBasis: null,
-        amount: amountRaw === null && rawType !== 'buy' && rawType !== 'withdrawal' && rawType !== 'fee' ? null : amount,
-        fee,
-        tradeDate,
-        settlementDate: null,
-        description: optionalString(row.description) ?? `Tradier ${rawType}`,
-        fieldNotes: notes({
-          symbol: symbol === null ? 'Tradier history event did not include a symbol.' : undefined,
-          name: 'Tradier history events do not include an instrument name.',
-          currency: 'Tradier history events do not include a currency; USD is used.',
-          quantity: quantity === null ? 'Tradier history event did not include quantity.' : undefined,
-          price: price === null ? 'Tradier history event did not include price.' : undefined,
-          costBasis: 'Tradier history events do not report per-transaction cost basis.',
-          amount:
-            amountRaw === null
-              ? 'Tradier history event did not include amount.'
-              : 'Reported amount, signed by transaction type.',
-          fee: fee === null ? 'Tradier history event did not include fee or commission.' : undefined,
-          settlementDate: 'Tradier history events do not report a settlement date.',
-          tradeDate: 'Tradier event date and time are combined as UTC.',
-        }),
+
+    for (let page = 1; page <= maxPages; page += 1) {
+      const response = await tradierGet<Record<string, unknown>>(
+        context.http,
+        credentials,
+        `/accounts/${encodeURIComponent(accountId)}/history`,
+        {
+          page,
+          limit: 100,
+          start: range.fromMs === null ? undefined : new Date(range.fromMs).toISOString().slice(0, 10),
+          end: range.toMs === null ? undefined : new Date(range.toMs).toISOString().slice(0, 10),
+        },
+      );
+      const events = unwrapList(response.history, 'event');
+      events.forEach((item, index) => {
+        const row = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>;
+        const rawType = optionalString(row.type) ?? optionalString(row.event);
+        const type = transactionType(rawType);
+        const tradeDate = requireIsoTimestamp(
+          BROKER_ID,
+          row.trade_date ?? row.date,
+          'history.trade_date',
+        );
+        const quantity = optionalDecimalValue(row.quantity);
+        const price = optionalDecimalValue(row.price);
+        const absQuantity = quantity === null ? null : absDecimal(quantity);
+        const derivedAmount =
+          absQuantity !== null && price !== null ? multiplyDecimals(absQuantity, price) : null;
+        const reportedAmount = optionalDecimalValue(row.amount);
+        const amount =
+          type === 'buy'
+            ? derivedAmount !== null
+              ? subtractDecimals('0', derivedAmount)
+              : reportedAmount
+            : type === 'sell'
+              ? derivedAmount ?? reportedAmount
+              : type === 'withdrawal' || type === 'fee'
+                ? reportedAmount === null
+                  ? null
+                  : subtractDecimals('0', absDecimal(reportedAmount))
+                : reportedAmount;
+        const symbol = optionalString(row.symbol);
+        const currency = optionalString(row.currency) ?? 'USD';
+        const description = optionalString(row.description) ?? `Tradier ${rawType ?? 'transaction'}`;
+        const settlementDate = optionalIsoTimestamp(
+          BROKER_ID,
+          row.settlement_date,
+          'history.settlement_date',
+        );
+        const fee = optionalDecimalValue(row.commission);
+        output.push({
+          id: `tradier-${tradeDate}-${symbol ?? 'cash'}-${page}-${index}`,
+          accountId,
+          brokerId: BROKER_ID,
+          type,
+          status: optionalString(row.status)?.toLowerCase().includes('cancel') ? 'cancelled' : 'settled',
+          symbol,
+          name: null,
+          currency,
+          quantity: type === 'buy' || type === 'sell' ? absQuantity : quantity,
+          price,
+          costBasis: null,
+          amount,
+          fee: fee === null ? null : absDecimal(fee),
+          tradeDate,
+          settlementDate,
+          description,
+          fieldNotes: notes({
+            symbol: symbol === null ? 'Tradier history event did not include a symbol.' : undefined,
+            name: 'Tradier history events do not include an instrument name.',
+            quantity: quantity === null ? 'Tradier history event did not include quantity.' : undefined,
+            price: price === null ? 'Tradier history event did not include price.' : undefined,
+            costBasis: 'Tradier history events do not report cost basis.',
+            amount:
+              amount === null
+                ? 'Tradier history event did not include amount.'
+                : 'Derived from price × quantity where available, otherwise reported amount.',
+            fee: fee === null ? 'Tradier history event did not include commission.' : 'Reported commission.',
+            settlementDate: settlementDate === null ? 'Tradier history event did not include settlement_date.' : undefined,
+            type:
+              type === 'other' && rawType !== null
+                ? `Tradier history type ${rawType} is not mapped to a more specific type.`
+                : undefined,
+          }),
+        });
       });
-    });
+      if (events.length < 100) break;
+    }
+
     return sortTransactionsNewestFirst(output.filter((tx) => inRange(tx.tradeDate, range))).slice(0, limit);
   }
 
@@ -405,148 +528,16 @@ export class TradierConnector implements Connector {
       credentials,
       `/accounts/${encodeURIComponent(accountId)}/orders`,
     );
-    const ordersNode = asRecord(response.orders);
-    const orders: Order[] = [];
-    for (const item of asArray(ordersNode.order)) {
-      const row = asRecord(item);
-      const id = requireString(
-        BROKER_ID,
-        row.id === undefined ? undefined : String(row.id),
-        'order.id',
-      );
-      const rawStatus = optionalString(row.status);
-      const status = orderStatus(rawStatus);
-      const createdAt = requireIsoDate(BROKER_ID, requireString(BROKER_ID, row.create_date, 'order.create_date'));
-      const updatedAt = optionalString(row.transaction_date) === null
-        ? null
-        : requireIsoDate(BROKER_ID, requireString(BROKER_ID, row.transaction_date, 'order.transaction_date'));
-      const legs: OrderLeg[] = [];
-      const legRows = asArray(row.leg);
-      let totalFilled = '0';
-      let hasFilled = false;
-      for (const legItem of legRows) {
-        const legRow = asRecord(legItem);
-        const legSymbol = requireString(BROKER_ID, legRow.symbol, 'order.leg.symbol');
-        const legSide: OrderSide = optionalString(legRow.side)?.toLowerCase() === 'sell' ? 'sell' : 'buy';
-        const legQty = optionalDecimalValue(legRow.quantity);
-        const legFilled = optionalDecimalValue(legRow.exec_quantity);
-        if (legFilled !== null) {
-          totalFilled = addDecimals(totalFilled, legFilled);
-          hasFilled = true;
-        }
-        legs.push({
-          symbol: legSymbol,
-          name: null,
-          assetClass: optionAssetClass(optionalString(legRow.option_symbol) === null ? null : 'option'),
-          side: legSide,
-          quantity: legQty,
-          filledQuantity: legFilled,
-          averageFillPrice: null,
-          status,
-        });
-      }
-      if (legs.length === 0) {
-        const symbol = requireString(BROKER_ID, row.symbol, 'order.symbol');
-        const legSide: OrderSide = optionalString(row.side)?.toLowerCase() === 'sell' ? 'sell' : 'buy';
-        legs.push({
-          symbol,
-          name: null,
-          assetClass: optionAssetClass(optionalString(row.class)),
-          side: legSide,
-          quantity: optionalDecimalValue(row.quantity),
-          filledQuantity: null,
-          averageFillPrice: null,
-          status,
-        });
-      }
-      const first = legs[0]!;
-      const rawType = optionalString(row.type);
-      const type = orderType(rawType);
-      const rawTif = optionalString(row.duration);
-      const tif = timeInForce(rawTif);
-      const quantity = optionalDecimalValue(row.quantity) ?? first.quantity;
-      const filledQuantity = hasFilled ? totalFilled : optionalDecimalValue(row.exec_quantity);
-      orders.push({
-        id,
-        accountId,
-        brokerId: BROKER_ID,
-        symbol: first.symbol,
-        name: null,
-        assetClass: first.assetClass,
-        side: first.side,
-        type,
-        status,
-        timeInForce: tif,
-        currency: 'USD',
-        quantity,
-        filledQuantity,
-        limitPrice: optionalDecimalValue(row.price),
-        stopPrice: optionalDecimalValue(row.stop_price),
-        triggerPrice: null,
-        averageFillPrice: null,
-        fee: null,
-        createdAt,
-        updatedAt: updatedAt ?? createdAt,
-        submittedAt: createdAt,
-        filledAt: status === 'filled' ? updatedAt ?? createdAt : null,
-        cancelledAt: status === 'cancelled' ? updatedAt : null,
-        expiresAt: null,
-        description: optionalString(row.description) ?? `Tradier ${type} ${first.side} order for ${first.symbol}`,
-        legs,
-        fieldNotes: notes({
-          name: 'Tradier order payloads do not include an instrument name.',
-          assetClass:
-            legs.some((leg) => leg.assetClass === 'option')
-              ? 'At least one order leg is an option.'
-              : undefined,
-          currency: 'Tradier order payloads do not include a currency; USD is used.',
-          limitPrice: optionalDecimalValue(row.price) === null ? 'Tradier order did not include price.' : undefined,
-          stopPrice: optionalDecimalValue(row.stop_price) === null ? 'Tradier order did not include stop_price.' : undefined,
-          triggerPrice: 'Tradier orders do not include a separate trigger price in this mapping.',
-          averageFillPrice: 'Tradier order payloads do not include an average fill price.',
-          fee: 'Tradier order payloads do not include a fee field.',
-          updatedAt: updatedAt === null ? 'Tradier order did not include transaction_date; create_date is used.' : undefined,
-          filledAt: status === 'filled' ? 'The transaction date is used as filledAt when present.' : 'Order is not filled.',
-          cancelledAt: status === 'cancelled' ? 'The transaction date is used as cancelledAt when present.' : 'Order is not cancelled.',
-          expiresAt: 'Tradier order payloads do not include an expiry timestamp.',
-          timeInForce:
-            tif === 'other' && rawTif !== null
-              ? `Tradier duration ${rawTif} is not mapped to a normalized value.`
-              : undefined,
-          type:
-            type === 'other' && rawType !== null
-              ? `Tradier order type ${rawType} is not mapped to a more specific order type.`
-              : undefined,
-          status:
-            status === 'unknown' && rawStatus !== null
-              ? `Tradier order status ${rawStatus} is not mapped to a normalized status.`
-              : undefined,
-        }),
-      });
-    }
+    const orders = unwrapList(response.orders, 'order')
+      .map((item) => {
+        const row = (typeof item === 'object' && item !== null ? item : {}) as Record<string, unknown>;
+        return mapOrder(row, accountId, credentials.environment);
+      })
+      .filter((order): order is Order => order !== null);
     return filterOrders(orders, parsed);
   }
 
   async disconnect(_context: ConnectorContext): Promise<void> {
-    // Tradier personal access tokens are revoked in the Tradier dashboard.
+    // Tradier personal tokens are regenerated by the user in the web portal.
   }
-}
-
-function requireIsoDate(brokerId: string, value: string): string {
-  const text = value.trim();
-  if (/^\d{4}-\d{2}-\d{2}T/.test(text)) {
-    const date = new Date(text);
-    if (!Number.isNaN(date.getTime())) return date.toISOString();
-  }
-  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(text)) {
-    const date = new Date(`${text.replace(' ', 'T')}Z`);
-    if (!Number.isNaN(date.getTime())) return date.toISOString();
-  }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
-    return `${text}T00:00:00.000Z`;
-  }
-  throw new OpenBrokerError('INVALID_BROKER_RESPONSE', `${brokerId} returned an invalid timestamp.`, {
-    brokerId,
-    details: { value: text.slice(0, 64) },
-  });
 }
