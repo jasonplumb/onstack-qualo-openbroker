@@ -114,6 +114,139 @@ const LIVE_CHECK_TARGETS: Record<string, LiveCheckTarget> = {
       userKey: requiredEnvValue(env, 'ETORO_USER_KEY', 'ETORO'),
     }),
   },
+  INTERACTIVE_BROKERS: {
+    brokerId: 'INTERACTIVE_BROKERS',
+    requiredEnv: ['IBKR_FLEX_TOKEN', 'IBKR_FLEX_QUERY_ID'],
+    buildCredentials: (env) => ({
+      token: requiredEnvValue(env, 'IBKR_FLEX_TOKEN', 'INTERACTIVE_BROKERS'),
+      queryId: requiredEnvValue(env, 'IBKR_FLEX_QUERY_ID', 'INTERACTIVE_BROKERS'),
+    }),
+  },
+  QUESTRADE: {
+    brokerId: 'QUESTRADE',
+    requiredEnv: ['QUESTRADE_REFRESH_TOKEN'],
+    buildCredentials: (env) => {
+      const refreshToken = optionalEnvValue(env, 'QUESTRADE_REFRESH_TOKEN');
+      if (refreshToken !== undefined) {
+        const result: Credentials = { refreshToken };
+        const apiServer = optionalEnvValue(env, 'QUESTRADE_API_SERVER');
+        if (apiServer !== undefined) result.apiServer = apiServer;
+        return result;
+      }
+      return {
+        accessToken: requiredEnvValue(env, 'QUESTRADE_ACCESS_TOKEN', 'QUESTRADE'),
+        apiServer: requiredEnvValue(env, 'QUESTRADE_API_SERVER', 'QUESTRADE'),
+      };
+    },
+  },
+  COINBASE: {
+    brokerId: 'COINBASE',
+    requiredEnv: ['COINBASE_API_KEY_NAME', 'COINBASE_PRIVATE_KEY'],
+    buildCredentials: (env) => ({
+      apiKeyName: requiredEnvValue(env, 'COINBASE_API_KEY_NAME', 'COINBASE'),
+      privateKey: requiredEnvValue(env, 'COINBASE_PRIVATE_KEY', 'COINBASE'),
+    }),
+  },
+  MOOMOO: {
+    brokerId: 'MOOMOO',
+    requiredEnv: ['MOOMOO_ACCESS_TOKEN'],
+    buildCredentials: (env) => {
+      const currency = optionalEnvValue(env, 'MOOMOO_CURRENCY');
+      const market = optionalEnvValue(env, 'MOOMOO_MARKET');
+      return {
+        accessToken: requiredEnvValue(env, 'MOOMOO_ACCESS_TOKEN', 'MOOMOO'),
+        ...(currency === undefined ? {} : { currency }),
+        ...(market === undefined ? {} : { market }),
+      };
+    },
+  },
+  BINANCE: {
+    brokerId: 'BINANCE',
+    requiredEnv: ['BINANCE_API_KEY', 'BINANCE_API_SECRET'],
+    buildCredentials: (env) => {
+      const symbols = optionalEnvValue(env, 'BINANCE_SYMBOLS');
+      const quoteCurrency = optionalEnvValue(env, 'BINANCE_QUOTE_CURRENCY');
+      return {
+        apiKey: requiredEnvValue(env, 'BINANCE_API_KEY', 'BINANCE'),
+        apiSecret: requiredEnvValue(env, 'BINANCE_API_SECRET', 'BINANCE'),
+        ...(symbols === undefined ? {} : { symbols }),
+        ...(quoteCurrency === undefined ? {} : { quoteCurrency }),
+      };
+    },
+  },
+  KRAKEN: {
+    brokerId: 'KRAKEN',
+    requiredEnv: ['KRAKEN_API_KEY', 'KRAKEN_API_SECRET'],
+    buildCredentials: (env) => ({
+      apiKey: requiredEnvValue(env, 'KRAKEN_API_KEY', 'KRAKEN'),
+      apiSecret: requiredEnvValue(env, 'KRAKEN_API_SECRET', 'KRAKEN'),
+    }),
+  },
+  TRADESTATION: {
+    brokerId: 'TRADESTATION',
+    requiredEnv: ['TRADESTATION_ACCESS_TOKEN'],
+    buildCredentials: (env) => {
+      const environmentRaw = (optionalEnvValue(env, 'TRADESTATION_ENVIRONMENT') ?? 'live').toLowerCase();
+      if (environmentRaw !== 'live' && environmentRaw !== 'sim') {
+        throw new OpenBrokerError('INVALID_INPUT', 'TRADESTATION_ENVIRONMENT must be live or sim.', {
+          brokerId: 'TRADESTATION',
+        });
+      }
+      return {
+        accessToken: requiredEnvValue(env, 'TRADESTATION_ACCESS_TOKEN', 'TRADESTATION'),
+        environment: environmentRaw,
+      };
+    },
+  },
+  TRADIER: {
+    brokerId: 'TRADIER',
+    requiredEnv: ['TRADIER_ACCESS_TOKEN'],
+    buildCredentials: (env) => {
+      const environmentRaw = (optionalEnvValue(env, 'TRADIER_ENVIRONMENT') ?? 'live').toLowerCase();
+      if (environmentRaw !== 'live' && environmentRaw !== 'sandbox') {
+        throw new OpenBrokerError('INVALID_INPUT', 'TRADIER_ENVIRONMENT must be live or sandbox.', {
+          brokerId: 'TRADIER',
+        });
+      }
+      return {
+        accessToken: requiredEnvValue(env, 'TRADIER_ACCESS_TOKEN', 'TRADIER'),
+        environment: environmentRaw,
+      };
+    },
+  },
+  UPSTOX: {
+    brokerId: 'UPSTOX',
+    requiredEnv: ['UPSTOX_ACCESS_TOKEN'],
+    buildCredentials: (env) => ({
+      accessToken: requiredEnvValue(env, 'UPSTOX_ACCESS_TOKEN', 'UPSTOX'),
+    }),
+  },
+  WEBULL: {
+    brokerId: 'WEBULL',
+    requiredEnv: ['WEBULL_APP_KEY', 'WEBULL_APP_SECRET', 'WEBULL_ACCESS_TOKEN'],
+    buildCredentials: (env) => {
+      const environmentRaw = (optionalEnvValue(env, 'WEBULL_ENVIRONMENT') ?? 'live').toLowerCase();
+      if (environmentRaw !== 'live' && environmentRaw !== 'sandbox') {
+        throw new OpenBrokerError('INVALID_INPUT', 'WEBULL_ENVIRONMENT must be live or sandbox.', {
+          brokerId: 'WEBULL',
+        });
+      }
+      return {
+        appKey: requiredEnvValue(env, 'WEBULL_APP_KEY', 'WEBULL'),
+        appSecret: requiredEnvValue(env, 'WEBULL_APP_SECRET', 'WEBULL'),
+        accessToken: requiredEnvValue(env, 'WEBULL_ACCESS_TOKEN', 'WEBULL'),
+        environment: environmentRaw,
+      };
+    },
+  },
+  ZERODHA: {
+    brokerId: 'ZERODHA',
+    requiredEnv: ['ZERODHA_API_KEY', 'ZERODHA_ACCESS_TOKEN'],
+    buildCredentials: (env) => ({
+      apiKey: requiredEnvValue(env, 'ZERODHA_API_KEY', 'ZERODHA'),
+      accessToken: requiredEnvValue(env, 'ZERODHA_ACCESS_TOKEN', 'ZERODHA'),
+    }),
+  },
   DEMO: {
     brokerId: 'DEMO',
     requiredEnv: [],
@@ -123,6 +256,8 @@ const LIVE_CHECK_TARGETS: Record<string, LiveCheckTarget> = {
 
 const LIVE_CHECK_ALIASES: Record<string, string> = {
   T212: 'TRADING212',
+  IBKR: 'INTERACTIVE_BROKERS',
+  KITE: 'ZERODHA',
 };
 
 function liveCheckBrokerId(value: string): string {
@@ -140,6 +275,21 @@ Brokers and env vars:
   TRADING212  T212_API_KEY, T212_API_SECRET, optional T212_ACCOUNT_TYPE=invest|isa
               optional T212_ENVIRONMENT=live|demo (practice is accepted as demo)
   ETORO       ETORO_API_KEY, ETORO_USER_KEY
+  INTERACTIVE_BROKERS (alias IBKR)
+              IBKR_FLEX_TOKEN, IBKR_FLEX_QUERY_ID
+  QUESTRADE   QUESTRADE_REFRESH_TOKEN (or QUESTRADE_ACCESS_TOKEN + QUESTRADE_API_SERVER)
+              optional QUESTRADE_API_SERVER
+  COINBASE    COINBASE_API_KEY_NAME, COINBASE_PRIVATE_KEY
+  MOOMOO      MOOMOO_ACCESS_TOKEN, optional MOOMOO_CURRENCY, MOOMOO_MARKET
+  BINANCE     BINANCE_API_KEY, BINANCE_API_SECRET
+              optional BINANCE_SYMBOLS, BINANCE_QUOTE_CURRENCY
+  KRAKEN      KRAKEN_API_KEY, KRAKEN_API_SECRET
+  TRADESTATION TRADESTATION_ACCESS_TOKEN, optional TRADESTATION_ENVIRONMENT=live|sim
+  TRADIER     TRADIER_ACCESS_TOKEN, optional TRADIER_ENVIRONMENT=live|sandbox
+  UPSTOX      UPSTOX_ACCESS_TOKEN
+  WEBULL      WEBULL_APP_KEY, WEBULL_APP_SECRET, WEBULL_ACCESS_TOKEN
+              optional WEBULL_ENVIRONMENT=live|sandbox
+  ZERODHA     ZERODHA_API_KEY, ZERODHA_ACCESS_TOKEN (alias KITE)
   DEMO        no credentials
 
 Options:
@@ -183,7 +333,7 @@ export function resolveLiveCheckBroker(
     if (LIVE_CHECK_TARGETS[id] === undefined) {
       throw new OpenBrokerError(
         'INVALID_INPUT',
-        `Unknown live-check broker ${id}. Use ALPACA, TRADING212, ETORO or DEMO.`,
+        `Unknown live-check broker ${id}. Use ALPACA, TRADING212, ETORO, INTERACTIVE_BROKERS, QUESTRADE, COINBASE, MOOMOO, BINANCE, KRAKEN, TRADESTATION, TRADIER, UPSTOX, WEBULL, ZERODHA or DEMO.`,
         { brokerId: id },
       );
     }
