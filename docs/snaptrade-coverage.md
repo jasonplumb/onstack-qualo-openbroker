@@ -1,6 +1,6 @@
 # SnapTrade broker coverage vs openbroker
 
-Checked on **2026-12-15**. Research and write-up only; no new connectors were built.
+Checked on **2026-12-15**. Updated **2026-12-16** after shipping the 12 buildable-now integrations as 11 new read-only connectors.
 
 ## Scope and method
 
@@ -27,21 +27,20 @@ For each integration, the question is: **can a third-party portfolio tracker rea
 
 | Group | Integrations | Share |
 | --- | ---: | ---: |
-| Already covered | 5 | 9% |
-| Buildable next | 12 | 22% |
+| Already covered | 17 | 31% |
+| Buildable next | 0 | 0% |
 | Partner only | 22 | 41% |
 | No API | 15 | 28% |
 | **Total** | **54** | **100%** |
 
-At provider level, the 5 covered rows are **3 connectors** (Alpaca covers live and paper; eToro; Trading 212 covers live and Practice). The 12 buildable rows need **11 new connectors** plus one mode extension:
+At provider level, the 17 covered rows are **14 connectors**:
 
-- TradeStation and TradeStation Simulated Trading can share one new connector.
+- **Previously shipped (3 connectors):** Alpaca covers live and paper; eToro; Trading 212 covers live and Practice (`environment: 'demo'`).
+- **New (11 connectors):** Interactive Brokers (Flex), Questrade, Coinbase, moomoo, Binance, Kraken, TradeStation (covers live and sim with `environment: 'live' | 'sim'`), Tradier, Upstox, Webull and Zerodha.
 
-Trading 212 Practice is now covered by the existing `TRADING212` connector with `environment: 'demo'`.
+All **12 buildable-now** rows are now covered, so **buildable next is 0**. openbroker covers **17 of 54 integrations (31%)**. The other **37 (69%)** need a partner agreement or screen-scraping.
 
-So openbroker can reach **17 of 54 integrations (31%)** today or with self-serve buildable APIs. The other **37 (69%)** need a partner agreement or screen-scraping.
-
-## Already covered (5 integrations)
+## Previously covered (5 integrations)
 
 | Broker (SnapTrade slug) | SnapTrade auth | Notes | Source |
 | --- | --- | --- | --- |
@@ -51,7 +50,9 @@ So openbroker can reach **17 of 54 integrations (31%)** today or with self-serve
 | Trading 212 (`TRADING212`) | API key | Shipped `TRADING212` connector. Invest and Stocks & Shares ISA. Read-only key scopes are available. | [Trading 212 API docs](https://docs.trading212.com/api/introduction), [SnapTrade](https://snaptrade.com/brokerage-integrations/trading212-api) |
 | Trading 212 Practice (`TRADING212-PRACTICE`) | API key | Same connector with `environment: 'demo'`. Uses the separate demo host and demo key pair. | [Trading 212 API environments](https://docs.trading212.com/api/section/general-information/api-environments), [SnapTrade](https://snaptrade.com/brokerage-integrations/trading212-api) |
 
-## Buildable next (12 integrations)
+## Added from the buildable group (12 integrations)
+
+All rows below now ship as read-only connectors. Live use still needs the keys, applications or gate listed in the last column.
 
 | Broker (SnapTrade slug) | SnapTrade auth | Why buildable / gates | Source |
 | --- | --- | --- | --- |
@@ -132,11 +133,11 @@ For these rows, the evidence is the absence of official developer documentation 
 
 ## What this means for openbroker
 
-- **Already covered:** 5 integrations (Alpaca live, Alpaca Paper, eToro, Trading 212 and Trading 212 Practice) from 3 shipped connectors.
-- **Buildable next:** 12 integrations (11 new connectors, plus the TradeStation Simulated Trading mode).
+- **Already covered:** 17 integrations (Alpaca live, Alpaca Paper, eToro, Trading 212, Trading 212 Practice, Interactive Brokers Flex, Questrade, Coinbase, moomoo, Binance, Kraken, TradeStation, TradeStation Sim, Tradier, Upstox, Webull and Zerodha) from 14 shipped connectors.
+- **Buildable next:** 0 integrations. The 12 rows in the buildable group are now covered by 11 new connectors plus the TradeStation Sim mode.
 - **Partner only:** 22 integrations. These need a commercial agreement or approved aggregator route. Examples: Robinhood, Schwab, Fidelity, E*TRADE, Public, tastytrade, and most large US banks.
 - **No API:** 15 integrations. Direct support would need screen-scraping or file import. Examples: DEGIRO, Wealthsimple, Vanguard, Hargreaves Lansdown, TD Direct Investing and XTB.
 
 Some SnapTrade rows are bank accounts rather than investment accounts (for example Capital One and parts of Bank of America). openbroker's normalized model is built for investment accounts. Those rows may not fit the model even with a partner agreement.
 
-The easiest next connectors are **Interactive Brokers, Questrade, Coinbase and moomoo**. Each has a user-facing read credential, each is generally available on SnapTrade, and each adds a different market: global multi-asset (IBKR), Canada (Questrade), crypto (Coinbase) and US/Canada active traders (moomoo). Robinhood, Schwab, Fidelity and E*TRADE are bigger names, but all need partner deals.
+Remaining gaps are the partner-only and no-API rows. TradeStation and Webull connectors return `[]` from `getTransactions` because those APIs do not expose a read transaction-history endpoint in this mapping. Kraken private reads and the Questrade token refresh use POST as required by those APIs; all other data calls use GET and no connector calls a write endpoint.
