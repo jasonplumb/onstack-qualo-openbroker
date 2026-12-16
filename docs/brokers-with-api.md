@@ -1,8 +1,8 @@
 # Brokers and providers with an official API or user-creatable key
 
-Checked against official documentation on **2026-12-15**. APIs, fees, countries and rate limits change. Confirm with the broker before you build or make a promise to users. **UNCONFIRMED** means this pass did not confirm the fact from an official source; it does not mean "no".
+Checked against official documentation on **2026-12-15**. Connector statuses updated **2026-12-16**. APIs, fees, countries and rate limits change. Confirm with the broker before you build or make a promise to users. **UNCONFIRMED** means this pass did not confirm the fact from an official source; it does not mean "no".
 
-OpenBroker currently ships connectors only for **Alpaca**, **Trading 212**, **eToro** and the fake **DEMO** broker. The rest are candidates.
+OpenBroker currently ships read-only connectors for **Alpaca**, **Trading 212**, **eToro**, **Interactive Brokers (Flex Web Service)**, **Questrade**, **Coinbase**, **moomoo**, **Binance**, **Kraken**, **TradeStation (live and sim)**, **Tradier (live and sandbox)**, **Upstox**, **Webull (live and sandbox)** and **Zerodha**, plus the fake **DEMO** broker. The rest of this page lists candidates (Lightyear, DriveWealth, Saxo Bank, IG, OANDA and Robinhood Crypto) that do not have a connector yet.
 
 ## Qualo's current public broker list
 
@@ -28,8 +28,10 @@ The portal's full list is not public. "Not named publicly" below therefore means
 | Trading 212 | [docs.trading212.com](https://docs.trading212.com/api/introduction) | Yes | Read-only or trade scopes | Yes |
 | eToro | [api-portal.etoro.com](https://api-portal.etoro.com/) | Yes | Read or write per key | Yes |
 | Alpaca | [docs.alpaca.markets](https://docs.alpaca.markets/reference) | Yes | Dashboard keys are full-account; connector is read-only by code. OAuth scopes for apps | Not named publicly |
-| Interactive Brokers | [Web API docs](https://www.interactivebrokers.com/docs/web-api/introduction) | Yes, for funded IBKR Pro clients | Read-only data or trading via session | Yes |
+| Interactive Brokers | [Web API docs](https://www.interactivebrokers.com/docs/web-api/introduction) | Yes, for funded IBKR Pro clients; Flex token and query ID are user-created | Flex reports are read-only; Web API can read or trade | Yes |
 | Lightyear | [lightyear.com/docs/mcp](https://lightyear.com/docs/mcp) | OAuth consent, no static key | Read; draft orders only | Not named publicly |
+| moomoo | [open.moomoo.com](https://open.moomoo.com/api/overview/getting-started) | Yes, with a moomoo account and OAuth app | `trade:read` or trade scopes | Not named publicly |
+| TradeStation | [api.tradestation.com/docs](https://api.tradestation.com/docs/) | Yes, funded account; WebAPI key/OAuth by email request | `readaccount` or trade scopes; sim host for paper accounts | Not named publicly |
 | Tradier | [docs.tradier.com](https://docs.tradier.com/overview) | Yes, with brokerage account | Personal token is full access; partner OAuth can scope | Not named publicly |
 | DriveWealth | [developer.drivewealth.com](https://developer.drivewealth.com/) | No, partner credentials only | Partner-scoped; trading after approval | Not named publicly |
 | Saxo Bank | [developer.saxobank.com/openapi](https://developer.saxobank.com/openapi) | Yes for simulation; live needs application | Read/Subscribe/Write claims | Not named publicly |
@@ -86,13 +88,14 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Rate limits:** 10 requests/second per authenticated username, plus per-endpoint limits (for example portfolio accounts 1 request/5s). Breaches return 429 and can trigger a temporary penalty box.
 - **Cost:** Web API access is free for IBKR clients. Market data is a separate paid subscription and cannot be redistributed.
 - **In Qualo's public list?** **Yes.** Named, with a broker guide.
+- **OpenBroker status:** Connector shipped (read-only, Flex Web Service token + query ID). It reads XML Flex reports, so data is report-based and not real-time. Hosted Web API OAuth for third parties needs IBKR compliance approval.
 
 ## 5. Lightyear
 
 - **Docs:** [MCP overview](https://lightyear.com/docs/mcp), [tools](https://lightyear.com/docs/mcp/tools), [approvals and security](https://lightyear.com/docs/mcp/security), [technical reference](https://lightyear.com/docs/mcp/reference), [FAQ](https://lightyear.com/docs/mcp/faq).
 - **Can a user connect?** No static API key is issued. Lightyear exposes a remote MCP server at `https://mcp.lightyear.com` using OAuth 2.1 with PKCE and per-app consent. Clients register with Client ID metadata documents; dynamic registration is not used.
 - **Read vs trade:** Read tools cover accounts, current balances (prices delayed at least 15 minutes), balance history, activity (orders, deposits, dividends, fees), recurring orders and instrument search. `draftOrders` prepares up to 25 orders/repeat orders for user approval in Lightyear; drafts expire after 15 minutes and only one draft can be pending. Apps cannot place or cancel orders directly.
-- **Regions:** Requires a Lightyear account. Country availability for MCP is **UNCONFIRMED**.
+- **Regions:** Country availability for MCP is **UNCONFIRMED**.
 - **Rate limits:** Requests are rate-limited and tools have hourly limits. Numeric limits are not published; a 429 includes `Retry-After`.
 - **Cost:** Lightyear's FAQ says connecting an AI app is free; normal investment fees apply. Any separate API/commercial pricing is **UNCONFIRMED**.
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
@@ -106,6 +109,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Rate limits:** Standard and market-data calls 120/min in production and 60/min in sandbox. Trading calls 60/min. Quota breaches return HTTP 400 with `Quota Violation`, not 429.
 - **Cost:** API access is included at no extra charge for Tradier Brokerage account holders. Brokerage plans differ (Lite, Pro, Pro Plus).
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, personal token, live or sandbox). Read-only is enforced by code because the personal token has full access. App distribution still needs Partner status.
 
 ## 7. DriveWealth
 
@@ -158,6 +162,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Cost:** Personal plan free. Kite Connect paid plan ₹500/month per app adds live WebSocket and historical data; brokerage-based Developer Credits can offset renewal.
 - **Agreement:** Kite Connect terms must be accepted. Automated order placement has exchange/algorithm rules (static IP and registration requirements apply in India). Read-only use should still be reviewed against current terms.
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, Kite API key + access token). It reads profile, margins, positions, holdings, today's trades and today's orders. There is no per-key read-only scope; the connector calls only read endpoints.
 
 ## 12. Upstox
 
@@ -168,6 +173,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Rate limits:** Order placement, modify and cancel: 10/s, 500/min, 2,000/30 min for regular algos. Other standard APIs: 50/s, 500/min, 2,000/30 min. SEBI-registered algos can get 50/s with an Algo ID.
 - **Cost:** All trading and data APIs are free. Analytics Token is free. Normal brokerage applies.
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, Bearer access token). It reads profile, funds, positions, holdings, today's trades and orders. The long-lived Analytics Token needs a registered static IP; standard OAuth tokens expire daily.
 
 ## 13. Questrade
 
@@ -179,6 +185,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Cost:** API is free; normal commissions apply.
 - **Agreement:** API access agreement required. Becoming a partner is required for trade execution. Contact Questrade API support for partner access.
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, refresh token or access token + API server). It refreshes the short-lived access token and reads accounts, balances, positions, activities and orders. Trading remains partner-only.
 
 ## 14. Webull
 
@@ -189,6 +196,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Rate limits (production):** Place/replace/cancel 600/60s; Preview 150/10s; Account List 10/30s; Balance and Positions 2/2s; Open Orders and Order History 2/2s; market data varies by entitlement. Sandbox is slower (30/60s).
 - **Cost:** No extra API charges; trading fees match the app. Market-data subscriptions are separate.
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, App Key + App Secret + access token, HMAC-SHA256 signed GET calls, live or sandbox). Individual keys need application review and an approved account; the hosted multi-user Connect API is partner-only. `getTransactions` returns `[]` because no read transaction-history endpoint is mapped.
 
 ## 15. Coinbase
 
@@ -199,6 +207,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Rate limits:** Coinbase App API documents 10,000 requests/hour per API key or OAuth user (429 on breach). Advanced Trade REST per-second/per-endpoint numbers were not confirmed; rate-limit headers are exposed by the API.
 - **Cost:** No API fee is stated in the reviewed docs; **UNCONFIRMED**. Normal Coinbase trading fees apply.
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, CDP Secret API key name + ECDSA P-256 private key with `view` permission, local ES256 JWT). It reads accounts, balances, positions, transactions and orders. OAuth for other users' accounts remains a partner/business route.
 
 ## 16. Kraken
 
@@ -209,6 +218,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Rate limits:** Private Spot calls use a per-key call counter with tier-based max and decay (Starter 15 max, −0.33/s; Intermediate 20, −0.5/s; Pro 20, −1/s). History calls cost more; order add/cancel use a separate matching-engine limiter. Public calls are roughly 1 request/sec.
 - **Cost:** No official statement that API access is free was confirmed; **UNCONFIRMED**. Key creation has no listed fee; normal trading fees apply.
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, API key + base64 private key). It signs private reads with `API-Sign` and reads balances, margin positions, trades, ledger entries and orders. Create the key with query permissions only; spot and futures keys are separate.
 
 ## 17. Binance
 
@@ -219,6 +229,7 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Rate limits:** Per IP, not per key. Current docs list REQUEST_WEIGHT 6,000/min and ORDERS 50/10s and 160,000/day, exposed in `exchangeInfo` and `X-MBX-USED-WEIGHT-*` headers. 429 on breach; repeated breaches give 418 IP bans of 2 minutes up to 3 days.
 - **Cost:** API keys are free; no API access fee is listed. **UNCONFIRMED** as an explicit statement. Normal trading fees apply.
 - **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, HMAC-SHA256 signed Spot GET calls). It reads balances, positions, trades and orders. `symbols` is an optional credential for trade/order history because Binance requires a symbol there; without it those methods return `[]`.
 
 ## 18. Robinhood Crypto API
 
@@ -231,3 +242,21 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Agreement:** Use is subject to the Robinhood Crypto Customer Agreement and disclosures.
 - **Cost basis / transaction history:** Not documented in the reviewed API. Treat both as unavailable or **UNCONFIRMED**.
 - **In Qualo's public list?** Robinhood is **named** with a broker guide. Qualo does not publicly mention Robinhood Crypto separately, so crypto-specific support is **UNCONFIRMED**.
+
+## 19. TradeStation
+
+- **Docs:** [API docs](https://api.tradestation.com/docs/), [Trading API](https://developer.tradestation.com/trading-api), [simulated vs live](https://api.tradestation.com/docs/fundamentals/sim-vs-live).
+- **Can a user create a key?** A funded account holder requests a WebAPI key by email. OAuth scope `readaccount` covers balances, positions and orders. Simulated accounts use the `sim-api` host.
+- **Read vs trade:** Read scopes cover accounts, balances, positions and orders; trading scopes allow order placement. Multi-user/fintech keys need review.
+- **Regions:** Depends on TradeStation account eligibility; full country list **UNCONFIRMED**.
+- **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, OAuth access token, `environment: 'live' | 'sim'`). It reads accounts, balances, positions and orders. `getTransactions` returns `[]` because this mapping has no read transaction-history endpoint. Live checks need a funded account or simulated account and the email-issued key/token.
+
+## 20. moomoo
+
+- **Docs:** [moomoo OpenAPI overview](https://open.moomoo.com/api/overview/getting-started).
+- **Can a user create a key?** Yes, with a moomoo account. moomoo OpenAPI supports OAuth 2.1 with PKCE or an AppKey; the app needs authorization from the account holder.
+- **Read vs trade:** `trade:read` scope covers accounts, balances, positions and history. Trading needs additional trade permissions.
+- **Regions:** US and Canada coverage per the SnapTrade catalog; full country list **UNCONFIRMED**.
+- **In Qualo's public list?** Not named publicly. Portal status is **UNCONFIRMED**.
+- **OpenBroker status:** Connector shipped (read-only, OAuth access token Bearer auth). It reads authorized accounts, funds, positions, fills, cash logs and orders. Defaults are `currency: 'USD'` and `market: 'US'`; set them for other accounts. Live checks need an OAuth client/authorization.
