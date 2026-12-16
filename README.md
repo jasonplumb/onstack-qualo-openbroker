@@ -2,7 +2,7 @@
 
 OpenBroker is a reusable, read-first broker connector library for Node.js and TypeScript. A host app connects a user's broker accounts, then gets back one normalized model for accounts, balances, positions and transactions. The host app does not need broker-specific code.
 
-It is the start of a replacement for a hosted brokerage aggregator. Today it has read-only connectors for Alpaca, Trading 212 and eToro, plus a key-free demo connector. It reads accounts, balances, positions, transactions and orders. Write access is not implemented.
+It is the start of a replacement for a hosted brokerage aggregator. Today it has 14 read-only broker connectors: Alpaca, Trading 212, eToro, Interactive Brokers (Flex Web Service), Questrade, Coinbase, moomoo, Binance, Kraken, TradeStation (live and sim), Tradier (live and sandbox), Upstox, Webull (live and sandbox), and Zerodha. It also has a key-free demo connector. It reads accounts, balances, positions, transactions and orders. Write access is not implemented.
 
 > **Unofficial project.** OpenBroker is not affiliated with, endorsed by, or sponsored by Alpaca, Trading 212, eToro, or any other broker. All trademarks belong to their owners.
 
@@ -80,6 +80,58 @@ await openbroker.connect('ALPACA', userId, {
   apiSecret: process.env.ALPACA_API_SECRET,
   environment: 'live', // or 'paper' for paper keys
 });
+
+await openbroker.connect('INTERACTIVE_BROKERS', userId, {
+  token: process.env.IBKR_FLEX_TOKEN,
+  queryId: process.env.IBKR_FLEX_QUERY_ID,
+});
+
+await openbroker.connect('QUESTRADE', userId, {
+  refreshToken: process.env.QUESTRADE_REFRESH_TOKEN,
+  // or: accessToken: '...', apiServer: 'https://api01.iq.questrade.com/'
+});
+
+await openbroker.connect('COINBASE', userId, {
+  apiKeyName: process.env.COINBASE_API_KEY_NAME,
+  privateKey: process.env.COINBASE_PRIVATE_KEY,
+});
+
+await openbroker.connect('MOOMOO', userId, { accessToken: process.env.MOOMOO_ACCESS_TOKEN });
+
+await openbroker.connect('BINANCE', userId, {
+  apiKey: process.env.BINANCE_API_KEY,
+  apiSecret: process.env.BINANCE_API_SECRET,
+  symbols: 'BTCUSDT,ETHUSDT', // optional, used for trade/order history
+});
+
+await openbroker.connect('KRAKEN', userId, {
+  apiKey: process.env.KRAKEN_API_KEY,
+  apiSecret: process.env.KRAKEN_API_SECRET, // base64 private key from Kraken
+});
+
+await openbroker.connect('TRADESTATION', userId, {
+  accessToken: process.env.TRADESTATION_ACCESS_TOKEN,
+  environment: 'live', // or 'sim' for TradeStation Simulated Trading
+});
+
+await openbroker.connect('TRADIER', userId, {
+  accessToken: process.env.TRADIER_ACCESS_TOKEN,
+  environment: 'live', // or 'sandbox'
+});
+
+await openbroker.connect('UPSTOX', userId, { accessToken: process.env.UPSTOX_ACCESS_TOKEN });
+
+await openbroker.connect('WEBULL', userId, {
+  appKey: process.env.WEBULL_APP_KEY,
+  appSecret: process.env.WEBULL_APP_SECRET,
+  accessToken: process.env.WEBULL_ACCESS_TOKEN,
+  environment: 'live', // or 'sandbox'
+});
+
+await openbroker.connect('ZERODHA', userId, {
+  apiKey: process.env.ZERODHA_API_KEY,
+  accessToken: process.env.ZERODHA_ACCESS_TOKEN,
+});
 ```
 
 A runnable version of the demo is in [`examples/demo-sync.ts`](examples/demo-sync.ts). Run it with `npm run example`. Set `ALPACA_API_KEY` and `ALPACA_API_SECRET` (and optionally `ALPACA_ENVIRONMENT=paper`) to include a real Alpaca account in that sync.
@@ -93,6 +145,17 @@ A runnable version of the demo is in [`examples/demo-sync.ts`](examples/demo-syn
 npm run live-check -- --broker ALPACA
 npm run live-check -- --broker TRADING212
 npm run live-check -- --broker ETORO
+npm run live-check -- --broker INTERACTIVE_BROKERS
+npm run live-check -- --broker QUESTRADE
+npm run live-check -- --broker COINBASE
+npm run live-check -- --broker MOOMOO
+npm run live-check -- --broker BINANCE
+npm run live-check -- --broker KRAKEN
+npm run live-check -- --broker TRADESTATION
+npm run live-check -- --broker TRADIER
+npm run live-check -- --broker UPSTOX
+npm run live-check -- --broker WEBULL
+npm run live-check -- --broker ZERODHA
 npm run live-check -- --broker DEMO
 
 # Read a specific local env file instead.
@@ -109,6 +172,17 @@ Put keys in environment variables or in `.env.live-check` in the repo root. `.en
 | `ALPACA` | `ALPACA_API_KEY`, `ALPACA_API_SECRET` | `ALPACA_ENVIRONMENT=live` (default) or `paper` |
 | `TRADING212` | `T212_API_KEY`, `T212_API_SECRET` | `T212_ACCOUNT_TYPE=invest` (default) or `isa`; `T212_ENVIRONMENT=live` (default), `demo`, or `practice` (`practice` uses the demo host) |
 | `ETORO` | `ETORO_API_KEY`, `ETORO_USER_KEY` | None. Real Trading account only. |
+| `INTERACTIVE_BROKERS` (alias `IBKR`) | `IBKR_FLEX_TOKEN`, `IBKR_FLEX_QUERY_ID` | None |
+| `QUESTRADE` | `QUESTRADE_REFRESH_TOKEN`, or `QUESTRADE_ACCESS_TOKEN` + `QUESTRADE_API_SERVER` | `QUESTRADE_API_SERVER` with a refresh token |
+| `COINBASE` | `COINBASE_API_KEY_NAME`, `COINBASE_PRIVATE_KEY` | None |
+| `MOOMOO` | `MOOMOO_ACCESS_TOKEN` | `MOOMOO_CURRENCY` (default `USD`), `MOOMOO_MARKET` (default `US`) |
+| `BINANCE` | `BINANCE_API_KEY`, `BINANCE_API_SECRET` | `BINANCE_SYMBOLS` (comma list for trade/order history), `BINANCE_QUOTE_CURRENCY` (default `USDT`) |
+| `KRAKEN` | `KRAKEN_API_KEY`, `KRAKEN_API_SECRET` | None |
+| `TRADESTATION` | `TRADESTATION_ACCESS_TOKEN` | `TRADESTATION_ENVIRONMENT=live` (default) or `sim` |
+| `TRADIER` | `TRADIER_ACCESS_TOKEN` | `TRADIER_ENVIRONMENT=live` (default) or `sandbox` |
+| `UPSTOX` | `UPSTOX_ACCESS_TOKEN` | None |
+| `WEBULL` | `WEBULL_APP_KEY`, `WEBULL_APP_SECRET`, `WEBULL_ACCESS_TOKEN` | `WEBULL_ENVIRONMENT=live` (default) or `sandbox` |
+| `ZERODHA` (alias `KITE`) | `ZERODHA_API_KEY`, `ZERODHA_ACCESS_TOKEN` | None |
 | `DEMO` | None | None |
 
 Example `.env.live-check` (never commit real values):
@@ -142,13 +216,24 @@ This live check has not been run with real broker keys in this build. The connec
 | Broker id | Auth | Read | Orders | Write | Scope |
 | --- | --- | --- | --- | --- | --- |
 | `ALPACA` | API key ID + secret (`APCA-API-KEY-ID` + `APCA-API-SECRET-KEY`) | Yes | Yes (`GET /v2/orders`) | No | Live or paper account. Calls only GET endpoints |
+| `BINANCE` | API key + secret, HMAC-SHA256 signed GET | Yes | Yes | No | Spot account. Read-only by code. `symbols` needed for trade/order history |
+| `COINBASE` | CDP Secret API key name + ECDSA private key, local ES256 JWT | Yes | Yes | No | Advanced Trade spot account. Use a `view` permission key |
 | `DEMO` | None | Yes | Yes (fixed sample orders) | No | Fake data for tests and local development |
 | `ETORO` | `x-api-key` + `x-user-key` | Yes | Pending orders only | No | Real Trading account. Calls only GET endpoints |
+| `INTERACTIVE_BROKERS` | Flex Web Service token + query ID | Yes | Yes | No | Funded IBKR Pro account. XML Flex report; not real-time |
+| `KRAKEN` | API key + base64 private key, HMAC-SHA512 signed POST reads | Yes | Yes | No | Spot account; margin positions via `OpenPositions`. Needs query permissions only |
+| `MOOMOO` | OAuth access token (Bearer) | Yes | Yes | No | Real accounts; `trade:read` scope. Defaults to USD/US |
+| `QUESTRADE` | Refresh token (or access token + API server) | Yes | Yes | No | Canadian Questrade accounts; `read_acc` scope |
+| `TRADESTATION` | OAuth access token, `environment: 'live' \| 'sim'` | Yes | Yes | No | Funded live account or simulated account. No transaction-history endpoint, so `getTransactions` returns `[]` |
+| `TRADIER` | Personal access token, `environment: 'live' \| 'sandbox'` | Yes | Yes | No | US equities/options. Personal token has full broker access; read-only by code |
 | `TRADING212` | API key + secret | Yes | Yes (active + history) | No | Invest and ISA, or Practice with `environment: 'demo'`. Calls only GET endpoints |
+| `UPSTOX` | OAuth access token or Analytics Token (Bearer) | Yes | Yes | No | India. Analytics Tokens need a registered static IP |
+| `WEBULL` | App key + app secret + access token, HMAC-SHA256 signed GET | Yes | Yes | No | Approved individual OpenAPI app; live or sandbox. No transaction-history endpoint, so `getTransactions` returns `[]` |
+| `ZERODHA` | Kite API key + access token | Yes | Yes | No | India. Orders and trades are current-day only |
 
-The Alpaca, Trading 212 and eToro connectors were written from official API documentation and tested against mocked HTTP. They have not been run against live broker accounts in this build. Alpaca paper keys can be used for a sandbox check before live keys; Trading 212 Practice keys can be used with `environment: 'demo'`. Use `npm run live-check` with your own keys, then confirm permissions and payloads with a sandbox or small account before production use.
+All connectors were written from official API documentation and tested against mocked HTTP. They have not been run against live broker accounts in this build. Use `npm run live-check` with your own keys, then confirm permissions and payloads with a sandbox or small account before production use. Interactive Brokers Flex, TradeStation, Tradier, Upstox, Webull, Questrade and moomoo have account, application, key-request or IP gates; see [`docs/snaptrade-coverage.md`](docs/snaptrade-coverage.md) for the gate on each.
 
-eToro's public API has no list-all-orders endpoint. Its connector returns pending orders from the portfolio endpoint; closed trades are returned by `getTransactions`. See [`docs/snaptrade-api-parity.md`](docs/snaptrade-api-parity.md) for the full SnapTrade read API comparison.
+eToro's public API has no list-all-orders endpoint. Its connector returns pending orders from the portfolio endpoint; closed trades are returned by `getTransactions`. TradeStation and Webull have no read transaction-history endpoint in this mapping, so their `getTransactions` returns an empty list. Kraken private reads and the Questrade token refresh use POST because those brokers require POST; no connector calls a write, order-placement or cancel endpoint. See [`docs/snaptrade-api-parity.md`](docs/snaptrade-api-parity.md) for the full SnapTrade read API comparison and [`docs/snaptrade-coverage.md`](docs/snaptrade-coverage.md) for broker coverage (17 of 54 SnapTrade integrations from 14 connectors).
 
 See [`docs/brokers-with-api.md`](docs/brokers-with-api.md) for a wider list of brokers with official APIs or user-creatable keys. See [`docs/read-write.md`](docs/read-write.md) for read/write capability by broker.
 
@@ -176,7 +261,7 @@ Losing the master key means users must reconnect their brokers. There is no auto
 
 ## Docs
 
-- [API reference](docs/api.md): every public call, JSON examples, error codes, schema, and exact steps to create Alpaca, Trading 212 and eToro keys.
+- [API reference](docs/api.md): every public call, JSON examples, error codes, schema, and credential shapes for every shipped connector.
 - [SnapTrade API parity](docs/snaptrade-api-parity.md): every SnapTrade read endpoint, the openbroker equivalent, and what is still missing.
 - [SnapTrade broker coverage](docs/snaptrade-coverage.md): broker coverage counts and next connectors to build.
 - [Architecture](docs/architecture.md): how the pieces fit, how a host app embeds the library, how sync works, and how keys are stored.
