@@ -38,9 +38,16 @@ interface Connector {
     accountId: string,
     query?: TransactionQuery,
   ): Promise<Transaction[]>;
+  getOrders?(
+    context: ConnectorContext,
+    accountId: string,
+    query?: OrderQuery,
+  ): Promise<Order[]>;
   disconnect(context: ConnectorContext): Promise<void>;
 }
 ```
+
+`getOrders` is optional so external connectors keep compiling. If the broker has order read endpoints, implement it and return normalized `Order` values with `legs` and `fieldNotes`. Keep the method read-only.
 
 ### Minimal skeleton
 
@@ -325,6 +332,13 @@ In real code, use the exact currency from the broker, use `decimalFromNumber` / 
 - Use `fieldNotes` for every nullable field the broker cannot supply: `symbol`, `name`, `quantity`, `price`, `costBasis`, `amount`, `fee`, `settlementDate`, `description`.
 - Cash movements should still have clear notes even though quantity, price and cost basis are not applicable.
 
+### Orders
+
+- Set `id`, `accountId`, `brokerId`, `symbol`, `side`, `type`, `status`, `timeInForce`, `createdAt` and `legs` (at least one leg).
+- `quantity`, `filledQuantity` are absolute decimal strings; `side` is `buy` or `sell`.
+- Use `fieldNotes` for missing prices, timestamps and fees, and when a value is derived.
+- Honor `OrderQuery` filters (`status`, `from`/`to`/`days`, `limit`, `maxPages`) and keep reads GET-only.
+
 ### Field notes
 
 `fieldNotes` is the contract for "the broker cannot supply this" and for "this value is derived". Use the exact field name as the key.
@@ -379,6 +393,7 @@ Create `test/<broker>.contract.test.ts`. Use `MockHttpClient` from `test/helpers
 | `getBalances` | Decimal strings, currency, timestamps, and `fieldNotes` for every null or derived field |
 | `getPositions` | Absolute quantity, long/short side, one currency per position, correct cost basis/market value math, `fieldNotes` for nulls and derived values |
 | `getTransactions` | Normalized types and signs, newest-first order, `limit`/date filters honored, `fieldNotes` for nulls, no unfilled orders as transactions |
+| `getOrders` | Normalized status/type/side, prices, timestamps, one or more legs, `fieldNotes` for nulls, and `OrderQuery` filters honored |
 | Pagination | `nextPagePath` or page params are followed; the call stops at `maxPages`; no infinite loops; repeated cursor loops are bounded |
 | Read-only boundary | Every mocked request method is `GET` (or the connector has no write call); a mock handler that throws on non-GET requests never fires |
 | Auth headers | Exact header names and values are present on every request (use fake values such as `test-api-key`) |
@@ -450,11 +465,15 @@ Add tests for each required row above. For a connector with more than one accoun
 
 ## Step 7: Update docs
 
-- `README.md`: supported brokers table and limitations if real behavior differs.
+- `README.md`: supported brokers table, live-check table and limitations if real behavior differs.
 - `docs/api.md`: credentials shape and broker-specific notes.
 - `docs/brokers-with-api.md`: key creation, permissions, regions, rate limits, cost, Qualo list status.
 - `docs/read-write.md`: READ/WRITE table row with source link.
 - `docs/architecture.md`: only if the design changes.
+
+## Live checks
+
+Add a live-check target for a new buildable connector in `src/cli/live-check.ts`, document the env var names in the README table, and keep credentials in env vars or `.env.live-check` only. Never commit real keys.
 
 ## Checklist
 
@@ -465,6 +484,7 @@ Add tests for each required row above. For a connector with more than one accoun
 - [ ] OAuth connectors return `oauth_required` on begin and encrypted tokens are returned as `credentials` on exchange
 - [ ] Only read endpoints are called
 - [ ] `listAccounts`, `getBalances`, `getPositions`, `getTransactions`, `disconnect` are implemented
+- [ ] If the broker exposes order reads, `getOrders` is implemented with read-only GET calls and `OrderQuery` filters
 - [ ] Money and quantities are decimal strings; derived values use decimal helpers
 - [ ] `fieldNotes` explains every null and every derived field
 - [ ] Results are sorted and limited as documented
