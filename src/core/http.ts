@@ -89,7 +89,12 @@ export class FetchHttpClient implements HttpClient {
       const response = await fetch(buildUrl(request.url, request.query), {
         method: request.method ?? 'GET',
         headers,
-        body: request.body === undefined ? undefined : JSON.stringify(request.body),
+        body:
+          request.body === undefined
+            ? undefined
+            : typeof request.body === 'string'
+              ? request.body
+              : JSON.stringify(request.body),
         signal: controller.signal,
       });
       const text = await response.text();

@@ -23,7 +23,23 @@ test('demo connector connects, syncs and disconnects end to end with encrypted s
 
   assert.deepEqual(
     openbroker.listConnectors().map((connector) => connector.id),
-    ['ALPACA', 'DEMO', 'ETORO', 'TRADING212'],
+    [
+      'ALPACA',
+      'BINANCE',
+      'COINBASE',
+      'DEMO',
+      'ETORO',
+      'INTERACTIVE_BROKERS',
+      'KRAKEN',
+      'MOOMOO',
+      'QUESTRADE',
+      'TRADESTATION',
+      'TRADIER',
+      'TRADING212',
+      'UPSTOX',
+      'WEBULL',
+      'ZERODHA',
+    ],
   );
 
   const connection = await openbroker.connect('demo', 'user-a');

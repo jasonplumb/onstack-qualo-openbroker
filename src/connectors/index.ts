@@ -1,8 +1,19 @@
 import { ConnectorRegistry } from '../core/registry.js';
 import { AlpacaConnector } from './alpaca/index.js';
+import { BinanceConnector } from './binance/index.js';
+import { CoinbaseConnector } from './coinbase/index.js';
 import { DemoConnector } from './demo/index.js';
 import { EtoroConnector } from './etoro/index.js';
+import { InteractiveBrokersConnector } from './interactive-brokers/index.js';
+import { KrakenConnector } from './kraken/index.js';
+import { MoomooConnector } from './moomoo/index.js';
+import { QuestradeConnector } from './questrade/index.js';
 import { Trading212Connector } from './trading212/index.js';
+import { TradierConnector } from './tradier/index.js';
+import { TradeStationConnector } from './tradestation/index.js';
+import { UpstoxConnector } from './upstox/index.js';
+import { WebullConnector } from './webull/index.js';
+import { ZerodhaConnector } from './zerodha/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -10,5 +21,16 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new DemoConnector())
     .register(new Trading212Connector())
     .register(new EtoroConnector())
-    .register(new AlpacaConnector());
+    .register(new AlpacaConnector())
+    .register(new InteractiveBrokersConnector())
+    .register(new QuestradeConnector())
+    .register(new CoinbaseConnector())
+    .register(new MoomooConnector())
+    .register(new BinanceConnector())
+    .register(new KrakenConnector())
+    .register(new TradeStationConnector())
+    .register(new TradierConnector())
+    .register(new UpstoxConnector())
+    .register(new WebullConnector())
+    .register(new ZerodhaConnector());
 }
