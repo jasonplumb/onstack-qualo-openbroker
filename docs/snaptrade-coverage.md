@@ -27,20 +27,21 @@ For each integration, the question is: **can a third-party portfolio tracker rea
 
 | Group | Integrations | Share |
 | --- | ---: | ---: |
-| Already covered | 4 | 7% |
-| Buildable next | 13 | 24% |
+| Already covered | 5 | 9% |
+| Buildable next | 12 | 22% |
 | Partner only | 22 | 41% |
 | No API | 15 | 28% |
 | **Total** | **54** | **100%** |
 
-At provider level, the 4 covered rows are **3 connectors** (Alpaca covers live and paper; eToro; Trading 212). The 13 buildable rows need **11 new connectors** plus two mode extensions:
+At provider level, the 5 covered rows are **3 connectors** (Alpaca covers live and paper; eToro; Trading 212 covers live and Practice). The 12 buildable rows need **11 new connectors** plus one mode extension:
 
 - TradeStation and TradeStation Simulated Trading can share one new connector.
-- Trading 212 Practice is a mode of the existing Trading 212 connector (its API uses a separate demo host).
+
+Trading 212 Practice is now covered by the existing `TRADING212` connector with `environment: 'demo'`.
 
 So openbroker can reach **17 of 54 integrations (31%)** today or with self-serve buildable APIs. The other **37 (69%)** need a partner agreement or screen-scraping.
 
-## Already covered (4 integrations)
+## Already covered (5 integrations)
 
 | Broker (SnapTrade slug) | SnapTrade auth | Notes | Source |
 | --- | --- | --- | --- |
@@ -48,8 +49,9 @@ So openbroker can reach **17 of 54 integrations (31%)** today or with self-serve
 | Alpaca Paper (`ALPACA-PAPER`) | OAuth | Same connector with `environment: 'paper'`. Paper host. | [Alpaca Trading API](https://docs.alpaca.markets/reference), [SnapTrade](https://snaptrade.com/brokerage-integrations/alpaca-api) |
 | eToro (`ETORO`) | OAuth | Shipped `ETORO` connector. Real Trading account, read-only keys (`x-api-key` + `x-user-key`). | [eToro API portal](https://api-portal.etoro.com/), [SnapTrade](https://snaptrade.com/brokerage-integrations/etoro-api) |
 | Trading 212 (`TRADING212`) | API key | Shipped `TRADING212` connector. Invest and Stocks & Shares ISA. Read-only key scopes are available. | [Trading 212 API docs](https://docs.trading212.com/api/introduction), [SnapTrade](https://snaptrade.com/brokerage-integrations/trading212-api) |
+| Trading 212 Practice (`TRADING212-PRACTICE`) | API key | Same connector with `environment: 'demo'`. Uses the separate demo host and demo key pair. | [Trading 212 API environments](https://docs.trading212.com/api/section/general-information/api-environments), [SnapTrade](https://snaptrade.com/brokerage-integrations/trading212-api) |
 
-## Buildable next (13 integrations)
+## Buildable next (12 integrations)
 
 | Broker (SnapTrade slug) | SnapTrade auth | Why buildable / gates | Source |
 | --- | --- | --- | --- |
@@ -62,7 +64,6 @@ So openbroker can reach **17 of 54 integrations (31%)** today or with self-serve
 | TradeStation (`TRADESTATION`) | OAuth | Funded account holders request a WebAPI key by email. OAuth scope `readaccount` covers balances, positions and orders. Multi-user/fintech keys need review. | [TradeStation API docs](https://api.tradestation.com/docs/), [Trading API](https://developer.tradestation.com/trading-api), [SnapTrade](https://snaptrade.com/brokerage-integrations/tradestation-api) |
 | TradeStation Sim (`TRADESTATION-SIM`) | OAuth | Same API on the `sim-api` host, so paper accounts can share one TradeStation connector. | [Simulated vs live](https://api.tradestation.com/docs/fundamentals/sim-vs-live), [SnapTrade](https://snaptrade.com/brokerage-integrations/tradestation-api) |
 | Tradier (`TRADIER`) | OAuth | Account holders create a personal token in the web portal. The personal token is full access with no read-only scope, so read-only must be enforced by code. Partner OAuth is scoped. | [Tradier authentication](https://docs.tradier.com/overview/authentication), [SnapTrade](https://snaptrade.com/brokerage-integrations/tradier-api) |
-| Trading 212 Practice (`TRADING212-PRACTICE`) | API key | Same public API on `demo.trading212.com`. The demo env is separate from live and needs a demo key pair. The existing openbroker connector is fixed to the live host. | [Trading 212 API environments](https://docs.trading212.com/api/section/general-information/api-environments), [SnapTrade](https://snaptrade.com/brokerage-integrations/trading212-api) |
 | Upstox (`UPSTOX`) | OAuth | Upstox app with OAuth2, or the read-only Analytics Token. Analytics Token is long-lived and read-only but needs a registered static IP. India only. | [Upstox API overview](https://upstox.com/developer/api-documentation/api-overview), [Analytics Token](https://upstox.com/developer/api-documentation/analytics-token), [SnapTrade](https://snaptrade.com/brokerage-integrations/upstox-api) |
 | Webull (`WEBULL`) | OAuth | US individual OpenAPI after account review (stated 1-2 business days, active account, minimum net value). App Key/App Secret with HMAC signing. Hosted multi-user Connect API is partner-only. | [Webull individual API application](https://developer.webull.com/apis/docs/authentication/IndividualApplicationAPI), [Webull APIs FAQ](https://www.webull.com/help/faq/10512-Application-Programming-Interfaces-APIs), [SnapTrade](https://snaptrade.com/brokerage-integrations/webull-api) |
 | Zerodha (`ZERODHA`) | OAuth | Retail account holders create a Kite Connect app (api_key/api_secret). Read endpoints cover holdings, positions, funds and profile. Personal plan is free; Kite Connect is paid. Terms tie API use to the account holder's own Zerodha account. | [Kite Connect v3](https://kite.trade/docs/connect/v3/), [Kite Connect FAQ](https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/kite-connect-api-faqs), [SnapTrade](https://snaptrade.com/brokerage-integrations/zerodha-api) |
@@ -131,8 +132,8 @@ For these rows, the evidence is the absence of official developer documentation 
 
 ## What this means for openbroker
 
-- **Already covered:** 4 integrations (Alpaca live, Alpaca Paper, eToro, Trading 212) from 3 shipped connectors.
-- **Buildable next:** 13 integrations (11 new connectors, plus TradeStation Simulated Trading and Trading 212 Practice modes).
+- **Already covered:** 5 integrations (Alpaca live, Alpaca Paper, eToro, Trading 212 and Trading 212 Practice) from 3 shipped connectors.
+- **Buildable next:** 12 integrations (11 new connectors, plus the TradeStation Simulated Trading mode).
 - **Partner only:** 22 integrations. These need a commercial agreement or approved aggregator route. Examples: Robinhood, Schwab, Fidelity, E*TRADE, Public, tastytrade, and most large US banks.
 - **No API:** 15 integrations. Direct support would need screen-scraping or file import. Examples: DEGIRO, Wealthsimple, Vanguard, Hargreaves Lansdown, TD Direct Investing and XTB.
 
