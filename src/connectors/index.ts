@@ -17,9 +17,11 @@ import { ZerodhaConnector } from './zerodha/index.js';
 
 import { AngelOneConnector } from './angel-one/index.js';
 import { BitflyerConnector } from './bitflyer/index.js';
+import { BtcMarketsConnector } from './btcmarkets/index.js';
 import { IgConnector } from './ig/index.js';
 import { KisConnector } from './kis/index.js';
 import { KiwoomConnector } from './kiwoom/index.js';
+import { LunoConnector } from './luno/index.js';
 import { OandaConnector } from './oanda/index.js';
 import { OkxConnector } from './okx/index.js';
 import { PpiConnector } from './ppi/index.js';
@@ -27,6 +29,7 @@ import { SahiConnector } from './sahi/index.js';
 import { ShakepayConnector } from './shakepay/index.js';
 import { TigerConnector } from './tiger/index.js';
 import { UpbitConnector } from './upbit/index.js';
+import { ValrConnector } from './valr/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -53,9 +56,12 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new AngelOneConnector())
     .register(new KiwoomConnector())
     .register(new BitflyerConnector())
+    .register(new BtcMarketsConnector())
     .register(new KisConnector())
+    .register(new LunoConnector())
     .register(new OkxConnector())
     .register(new SahiConnector())
     .register(new ShakepayConnector())
-    .register(new UpbitConnector());
+    .register(new UpbitConnector())
+    .register(new ValrConnector());
 }
