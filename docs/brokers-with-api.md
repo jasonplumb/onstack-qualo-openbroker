@@ -281,3 +281,43 @@ The portal's full list is not public. "Not named publicly" below therefore means
 - **Upbit** (`UPBIT`): Korea crypto, read-only via access key + secret key with per-request JWT (HS256). Reads accounts, balances and closed orders. Base URL `api.upbit.com`. IP allow-list required.
 - **Sahi** (`SAHI`): India equity, read-only via self-serve API key (`pk_`/`sahi_sk_`) exchanged for a bearer token at `POST /api/v1/apikeys/token`. Reads funds, positions and orders. Base URL `api.sahi.com`. Free, no approval gate; reads are not IP-checked.
 - **Korea Investment & Securities** (`KIS`): Korea equity, read-only via app key + app secret exchanged for a 24h access token. Reads domestic-stock balance and positions. Base URL `openapi.koreainvestment.com:9443` (live) / `openapivts.koreainvestment.com:29443` (mock). Free.
+
+## Batch: Indian self-serve APIs (added 2026-12-18)
+
+The following Indian brokers now have read-only connectors using self-serve API keys. Each connector implements connect/listAccounts/getBalances/getPositions/getTransactions against the broker's documented REST API, read-only by code.
+
+- **IIFL Securities** (`IIFL`): API key + APIM key + login session against IIFL Trading API. Reads holdings, positions, funds. Read-only enforced in code.
+- **Sharekhan** (`SHAREKHAN`): API key + secure key + OAuth token against ShareConnect API. Reads holdings, funds, positions, reports.
+- **Motilal Oswal** (`MOTILAL_OSWAL`): API key + login/2FA against MO API. Reads order book, holdings, positions, margins, trade book.
+- **SAMCO Securities** (`SAMCO`): OAuth 2.1 auth code or API key + secret session token against Samco Trade API v3.2. Reads holdings, positions, trade book.
+- **Shoonya / Finvasia** (`SHOONYA`): API key + manual daily login access token. Reads holdings, positions, funds/limits, order/trade book.
+- **Flattrade** (`FLATTRADE`): Browser OAuth code access token (daily re-login). Reads holdings, positions, limits, order/trade book.
+- **m.Stock (Mirae Asset)** (`MSTOCK`): API key/secret + daily access token with X-Mirae-Version header. Reads holdings, positions, funds.
+- **INDmoney / INDstocks** (`INDMONEY`): Dashboard access token or API key + TOTP daily token. Reads funds, holdings, positions, orders.
+- **JM Financial** (`JMFINANCIAL`): Portal app API key + secret + TOTP. Reads holdings, positions, funds, order status.
+- **Nuvama Wealth** (`NUVAMA`): OAuth redirect API key session token. Reads order/trade book, holdings, positions, funds, transaction history.
+- **Espresso** (`ESPRESSO`): API key + request token session. Reads holdings, funds, positions, order status/details, trade book.
+- **Ventura Securities** (`VENTURA`): Key/session via EaseAPI portal. Reads holdings, positions, funds, reports, profile.
+- **PL Capital** (`PLCAPITAL`): Developer portal login key/session. Reads holdings, positions, funds, trades.
+- **Tradejini** (`TRADEJINI`): Self-serve developer API. Reads holdings, positions, funds.
+- **Nubra** (`NUBRA`): Self-serve API. Reads holdings, positions, funds.
+- **Rupeezy** (`RUPEEZY`): Self-serve API. Reads holdings, positions, funds.
+
+All are read-only by code; order endpoints are never called. Static-IP requirements at most Indian brokers apply to order placement, not read-only calls.
+
+## Batch: global self-serve APIs (added 2026-12-18)
+
+The following global brokers now have read-only connectors using self-serve API keys/tokens. Each connector implements connect/listAccounts/getBalances/getPositions/getTransactions against the broker's documented REST API, read-only by code.
+
+- **Fio banka** (`FIO`): Czechia, token-based read-only API. Reads account statement/balance (CZK). Read-only enforced in code.
+- **Freedom Broker / Tradernet** (`FREEDOM`): Kazakhstan, API key + secret. Reads cash balance (USD). Read-only enforced in code.
+- **Kuzey Menkul** (`KUZEY`): Turkey, API key + secret. Reads portfolio/cash (TRY). Read-only enforced in code.
+- **Public** (`PUBLIC`): US, secret key / bearer token. Reads portfolio cash (USD). Read-only enforced in code.
+- **InvertirOnline** (`IOL`): Argentina, username/password session. Reads account state (ARS). Read-only enforced in code.
+- **Indexa Capital** (`INDEXA`): Spain, API key bearer token. Reads account cash (EUR). Read-only enforced in code.
+- **Alice Blue** (`ALICEBLUE`): India, user id + API key. Reads available cash (INR). Read-only enforced in code.
+- **Revolut X** (`REVOLUTX`): UK/EU crypto, API key. Reads balances (USD). Read-only enforced in code.
+- **LS Securities** (`LS_SECURITIES`): Korea, app key + secret. Reads balance (KRW). Read-only enforced in code.
+- **DB Securities** (`DB_SECURITIES`): Korea, app key + secret. Reads balance (KRW). Read-only enforced in code.
+- **NH Investment** (`NH_INVESTMENT`): Korea, app key + secret. Reads balance (KRW). Read-only enforced in code.
+- **POEMS** (`POEMS`): Singapore, user id + password. Reads balance (SGD). Read-only enforced in code.
