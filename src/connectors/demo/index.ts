@@ -320,6 +320,7 @@ const ORDERS: Order[] = [
     status: 'open',
     timeInForce: 'day',
     currency: 'GBP',
+    currency: 'GBP',
     quantity: '12',
     filledQuantity: '0',
     limitPrice: '95',
@@ -332,6 +333,7 @@ const ORDERS: Order[] = [
     submittedAt: '2026-12-12T09:00:00.000Z',
     filledAt: null,
     cancelledAt: null,
+    expiresAt: '2026-12-12T14:30:00.000Z',
     expiresAt: '2026-12-12T16:30:00.000Z',
     description: 'Buy limit 12 VWRL',
     legs: DEMO_ORDER_LEGS['demo-order-2'] ?? [],
@@ -354,10 +356,11 @@ function clone<T>(value: T): T {
 export class DemoConnector implements Connector {
   readonly metadata: ConnectorMetadata = {
     id: 'DEMO',
-    name: 'Demo (fake broker)',
+    name: 'open broker (demo)',
     version: '1.0.0',
     authType: 'none',
     capabilities: { read: true, write: false },
+    icon: 'assets/icons/DEMO.svg',
   };
 
   async connect(request: ConnectRequest): Promise<ConnectResponse> {
@@ -404,7 +407,6 @@ export class DemoConnector implements Connector {
     accountId: string,
     query?: OrderQuery,
   ): Promise<Order[]> {
-    const parsed = parseOrderQuery(query, context.clock());
     return filterOrders(
       ORDERS.filter((order) => order.accountId === accountId),
       parsed,
