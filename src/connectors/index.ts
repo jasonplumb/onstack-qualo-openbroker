@@ -63,6 +63,19 @@ import { ShoonyaConnector } from './shoonya/index.js';
 import { TradejiniConnector } from './tradejini/index.js';
 import { VenturaConnector } from './ventura/index.js';
 
+import { FioConnector } from './fio/index.js';
+import { FreedomConnector } from './freedom/index.js';
+import { KuzeyConnector } from './kuzey/index.js';
+import { PublicConnector } from './public/index.js';
+import { IolConnector } from './iol/index.js';
+import { IndexaConnector } from './indexa/index.js';
+import { AliceblueConnector } from './aliceblue/index.js';
+import { RevolutxConnector } from './revolutx/index.js';
+import { LsSecuritiesConnector } from './ls-securities/index.js';
+import { DbSecuritiesConnector } from './db-securities/index.js';
+import { NhInvestmentConnector } from './nh-investment/index.js';
+import { PoemsConnector } from './poems/index.js';
+
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
   return new ConnectorRegistry()
@@ -126,5 +139,17 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new SharekhanConnector())
     .register(new ShoonyaConnector())
     .register(new TradejiniConnector())
-    .register(new VenturaConnector());
+    .register(new VenturaConnector())
+    .register(new FioConnector())
+    .register(new FreedomConnector())
+    .register(new KuzeyConnector())
+    .register(new PublicConnector())
+    .register(new IolConnector())
+    .register(new IndexaConnector())
+    .register(new AliceblueConnector())
+    .register(new RevolutxConnector())
+    .register(new LsSecuritiesConnector())
+    .register(new DbSecuritiesConnector())
+    .register(new NhInvestmentConnector())
+    .register(new PoemsConnector());
 }
