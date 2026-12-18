@@ -15,6 +15,10 @@ import { UpstoxConnector } from './upstox/index.js';
 import { WebullConnector } from './webull/index.js';
 import { ZerodhaConnector } from './zerodha/index.js';
 
+import { OandaConnector } from './oanda/index.js';
+import { PpiConnector } from './ppi/index.js';
+import { TigerConnector } from './tiger/index.js';
+
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
   return new ConnectorRegistry()
@@ -32,5 +36,8 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new TradierConnector())
     .register(new UpstoxConnector())
     .register(new WebullConnector())
-    .register(new ZerodhaConnector());
+    .register(new ZerodhaConnector())
+    .register(new TigerConnector())
+    .register(new PpiConnector())
+    .register(new OandaConnector());
 }

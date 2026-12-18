@@ -21,3 +21,6 @@ export { TradeStationConnector } from './connectors/tradestation/index.js';
 export { UpstoxConnector } from './connectors/upstox/index.js';
 export { WebullConnector } from './connectors/webull/index.js';
 export { ZerodhaConnector } from './connectors/zerodha/index.js';
+export { TigerConnector, TigerBrokersConnector } from './connectors/tiger/index.js';
+export { PpiConnector, PPIConnector } from './connectors/ppi/index.js';
+export { OandaConnector, OANDAConnector } from './connectors/oanda/index.js';
