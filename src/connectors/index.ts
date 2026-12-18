@@ -76,6 +76,27 @@ import { DbSecuritiesConnector } from './db-securities/index.js';
 import { NhInvestmentConnector } from './nh-investment/index.js';
 import { PoemsConnector } from './poems/index.js';
 
+import { GrowwConnector } from './groww/index.js';
+import { ZebuConnector } from './zebu/index.js';
+import { BigulConnector } from './bigul/index.js';
+import { FirstockConnector } from './firstock/index.js';
+import { PocketfulConnector } from './pocketful/index.js';
+import { DefinedgeConnector } from './definedge/index.js';
+import { IndiraConnector } from './indira/index.js';
+import { NirmalBangConnector } from './nirmal-bang/index.js';
+import { NdaxConnector } from './ndax/index.js';
+import { KbSecuritiesConnector } from './kb-securities/index.js';
+import { SaxoConnector } from './saxo/index.js';
+import { ExnessConnector } from './exness/index.js';
+import { ClearConnector } from './clear/index.js';
+import { RobinhoodCryptoConnector } from './robinhood-crypto/index.js';
+import { BtcturkConnector } from './btcturk/index.js';
+import { ParibuConnector } from './paribu/index.js';
+import { BitexenConnector } from './bitexen/index.js';
+import { Bit2cConnector } from './bit2c/index.js';
+import { ComdirectConnector } from './comdirect/index.js';
+import { SettradeConnector } from './settrade/index.js';
+
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
   return new ConnectorRegistry()
@@ -99,31 +120,27 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new OandaConnector())
     .register(new IgConnector())
     .register(new AngelOneConnector())
-    .register(new KiwoomConnector())
     .register(new BitflyerConnector())
-    .register(new BtcMarketsConnector())
-    .register(new KisConnector())
-    .register(new LunoConnector())
-    .register(new OkxConnector())
-    .register(new SahiConnector())
-    .register(new ShakepayConnector())
-    .register(new UpbitConnector())
-    .register(new ValrConnector())
     .register(new BitpandaConnector())
     .register(new CapitalComConnector())
     .register(new CoinJarConnector())
     .register(new CoinSpotConnector())
-    .register(new DhanConnector())
-    .register(new DnseConnector())
-    .register(new FivePaisaConnector())
-    .register(new FyersConnector())
+    .register(new BtcMarketsConnector())
     .register(new IciciDirectConnector())
     .register(new IndependentReserveConnector())
     .register(new InnovestXConnector())
+    .register(new KisConnector())
     .register(new KotakConnector())
+    .register(new LunoConnector())
+    .register(new KiwoomConnector())
+    .register(new OkxConnector())
     .register(new PaytmMoneyConnector())
+    .register(new SahiConnector())
     .register(new SsiConnector())
+    .register(new ShakepayConnector())
     .register(new TcbsConnector())
+    .register(new UpbitConnector())
+    .register(new ValrConnector())
     .register(new EspressoConnector())
     .register(new FlattradeConnector())
     .register(new IiflConnector())
@@ -151,5 +168,25 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new LsSecuritiesConnector())
     .register(new DbSecuritiesConnector())
     .register(new NhInvestmentConnector())
-    .register(new PoemsConnector());
+    .register(new PoemsConnector())
+    .register(new GrowwConnector())
+    .register(new ZebuConnector())
+    .register(new BigulConnector())
+    .register(new FirstockConnector())
+    .register(new PocketfulConnector())
+    .register(new DefinedgeConnector())
+    .register(new IndiraConnector())
+    .register(new NirmalBangConnector())
+    .register(new NdaxConnector())
+    .register(new KbSecuritiesConnector())
+    .register(new SaxoConnector())
+    .register(new ExnessConnector())
+    .register(new ClearConnector())
+    .register(new RobinhoodCryptoConnector())
+    .register(new BtcturkConnector())
+    .register(new ParibuConnector())
+    .register(new BitexenConnector())
+    .register(new Bit2cConnector())
+    .register(new ComdirectConnector())
+    .register(new SettradeConnector());
 }
