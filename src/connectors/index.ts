@@ -15,6 +15,9 @@ import { UpstoxConnector } from './upstox/index.js';
 import { WebullConnector } from './webull/index.js';
 import { ZerodhaConnector } from './zerodha/index.js';
 
+import { AngelOneConnector } from './angel-one/index.js';
+import { IgConnector } from './ig/index.js';
+import { KiwoomConnector } from './kiwoom/index.js';
 import { OandaConnector } from './oanda/index.js';
 import { PpiConnector } from './ppi/index.js';
 import { TigerConnector } from './tiger/index.js';
@@ -39,5 +42,8 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new ZerodhaConnector())
     .register(new TigerConnector())
     .register(new PpiConnector())
-    .register(new OandaConnector());
+    .register(new OandaConnector())
+    .register(new IgConnector())
+    .register(new AngelOneConnector())
+    .register(new KiwoomConnector());
 }

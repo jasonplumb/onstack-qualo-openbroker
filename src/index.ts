@@ -24,3 +24,6 @@ export { ZerodhaConnector } from './connectors/zerodha/index.js';
 export { TigerConnector, TigerBrokersConnector } from './connectors/tiger/index.js';
 export { PpiConnector, PPIConnector } from './connectors/ppi/index.js';
 export { OandaConnector, OANDAConnector } from './connectors/oanda/index.js';
+export { IgConnector, IGConnector } from './connectors/ig/index.js';
+export { AngelOneConnector, ANGELONEConnector } from './connectors/angel-one/index.js';
+export { KiwoomConnector, KIWOOMConnector } from './connectors/kiwoom/index.js';
