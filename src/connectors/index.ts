@@ -96,6 +96,26 @@ import { BitexenConnector } from './bitexen/index.js';
 import { Bit2cConnector } from './bit2c/index.js';
 import { ComdirectConnector } from './comdirect/index.js';
 import { SettradeConnector } from './settrade/index.js';
+import { TachibanaConnector } from './tachibana/index.js';
+import { SinopacConnector } from './sinopac/index.js';
+import { FubonConnector } from './fubon/index.js';
+import { YuantaConnector } from './yuanta/index.js';
+import { EsunConnector } from './esun/index.js';
+import { TaishinConnector } from './taishin/index.js';
+import { KgiConnector } from './kgi/index.js';
+import { UsmartConnector } from './usmart/index.js';
+import { ValuableCapitalConnector } from './valuable-capital/index.js';
+import { ArrowConnector } from './arrow/index.js';
+import { StoxkartConnector } from './stoxkart/index.js';
+import { SmcConnector } from './smc/index.js';
+import { TradesmartConnector } from './tradesmart/index.js';
+import { EfgHermesConnector } from './efg-hermes/index.js';
+import { BitloConnector } from './bitlo/index.js';
+import { BybitConnector } from './bybit/index.js';
+import { BithumbConnector } from './bithumb/index.js';
+import { CoincheckConnector } from './coincheck/index.js';
+import { BitbankConnector } from './bitbank/index.js';
+import { GmocoinConnector } from './gmocoin/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -120,27 +140,31 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new OandaConnector())
     .register(new IgConnector())
     .register(new AngelOneConnector())
+    .register(new KiwoomConnector())
     .register(new BitflyerConnector())
+    .register(new BtcMarketsConnector())
+    .register(new KisConnector())
+    .register(new LunoConnector())
+    .register(new OkxConnector())
+    .register(new SahiConnector())
+    .register(new ShakepayConnector())
+    .register(new UpbitConnector())
+    .register(new ValrConnector())
     .register(new BitpandaConnector())
     .register(new CapitalComConnector())
     .register(new CoinJarConnector())
     .register(new CoinSpotConnector())
-    .register(new BtcMarketsConnector())
+    .register(new DhanConnector())
+    .register(new DnseConnector())
+    .register(new FivePaisaConnector())
+    .register(new FyersConnector())
     .register(new IciciDirectConnector())
     .register(new IndependentReserveConnector())
     .register(new InnovestXConnector())
-    .register(new KisConnector())
     .register(new KotakConnector())
-    .register(new LunoConnector())
-    .register(new KiwoomConnector())
-    .register(new OkxConnector())
     .register(new PaytmMoneyConnector())
-    .register(new SahiConnector())
     .register(new SsiConnector())
-    .register(new ShakepayConnector())
     .register(new TcbsConnector())
-    .register(new UpbitConnector())
-    .register(new ValrConnector())
     .register(new EspressoConnector())
     .register(new FlattradeConnector())
     .register(new IiflConnector())
@@ -188,5 +212,25 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new BitexenConnector())
     .register(new Bit2cConnector())
     .register(new ComdirectConnector())
-    .register(new SettradeConnector());
+    .register(new SettradeConnector())
+    .register(new TachibanaConnector())
+    .register(new SinopacConnector())
+    .register(new FubonConnector())
+    .register(new YuantaConnector())
+    .register(new EsunConnector())
+    .register(new TaishinConnector())
+    .register(new KgiConnector())
+    .register(new UsmartConnector())
+    .register(new ValuableCapitalConnector())
+    .register(new ArrowConnector())
+    .register(new StoxkartConnector())
+    .register(new SmcConnector())
+    .register(new TradesmartConnector())
+    .register(new EfgHermesConnector())
+    .register(new BitloConnector())
+    .register(new BybitConnector())
+    .register(new BithumbConnector())
+    .register(new CoincheckConnector())
+    .register(new BitbankConnector())
+    .register(new GmocoinConnector());
 }
