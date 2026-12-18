@@ -3,6 +3,8 @@ import { AlpacaConnector } from './alpaca/index.js';
 import { BinanceConnector } from './binance/index.js';
 import { CoinbaseConnector } from './coinbase/index.js';
 import { DemoConnector } from './demo/index.js';
+import { DhanConnector } from './dhan/index.js';
+import { DnseConnector } from './dnse/index.js';
 import { EtoroConnector } from './etoro/index.js';
 import { InteractiveBrokersConnector } from './interactive-brokers/index.js';
 import { KrakenConnector } from './kraken/index.js';
@@ -17,16 +19,29 @@ import { ZerodhaConnector } from './zerodha/index.js';
 
 import { AngelOneConnector } from './angel-one/index.js';
 import { BitflyerConnector } from './bitflyer/index.js';
+import { BitpandaConnector } from './bitpanda/index.js';
+import { CapitalComConnector } from './capitalcom/index.js';
+import { CoinJarConnector } from './coinjar/index.js';
+import { CoinSpotConnector } from './coinspot/index.js';
 import { BtcMarketsConnector } from './btcmarkets/index.js';
+import { FivePaisaConnector } from './fivepaisa/index.js';
+import { FyersConnector } from './fyers/index.js';
+import { IciciDirectConnector } from './icicidirect/index.js';
 import { IgConnector } from './ig/index.js';
+import { IndependentReserveConnector } from './independentreserve/index.js';
+import { InnovestXConnector } from './innovestx/index.js';
 import { KisConnector } from './kis/index.js';
 import { KiwoomConnector } from './kiwoom/index.js';
+import { KotakConnector } from './kotak/index.js';
 import { LunoConnector } from './luno/index.js';
 import { OandaConnector } from './oanda/index.js';
 import { OkxConnector } from './okx/index.js';
+import { PaytmMoneyConnector } from './paytmmoney/index.js';
 import { PpiConnector } from './ppi/index.js';
 import { SahiConnector } from './sahi/index.js';
+import { SsiConnector } from './ssi/index.js';
 import { ShakepayConnector } from './shakepay/index.js';
+import { TcbsConnector } from './tcbs/index.js';
 import { TigerConnector } from './tiger/index.js';
 import { UpbitConnector } from './upbit/index.js';
 import { ValrConnector } from './valr/index.js';
@@ -63,5 +78,20 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new SahiConnector())
     .register(new ShakepayConnector())
     .register(new UpbitConnector())
-    .register(new ValrConnector());
+    .register(new ValrConnector())
+    .register(new BitpandaConnector())
+    .register(new CapitalComConnector())
+    .register(new CoinJarConnector())
+    .register(new CoinSpotConnector())
+    .register(new DhanConnector())
+    .register(new DnseConnector())
+    .register(new FivePaisaConnector())
+    .register(new FyersConnector())
+    .register(new IciciDirectConnector())
+    .register(new IndependentReserveConnector())
+    .register(new InnovestXConnector())
+    .register(new KotakConnector())
+    .register(new PaytmMoneyConnector())
+    .register(new SsiConnector())
+    .register(new TcbsConnector());
 }
