@@ -140,213 +140,221 @@ A runnable version of the demo is in [`examples/demo-sync.ts`](examples/demo-syn
 
 OpenBroker ships **153 connectors** (including a key-free `DEMO` connector). Each broker below has a connector in `src/connectors/` and an icon in `assets/icons/`. Connectors are read-only: they never place orders.
 
+**Write access column.** This column states whether that broker's *official API* allows write access to place or change orders. `Yes` means the official API supports placing or amending orders, even though OpenBroker connectors stay read-only today and never use that capability. `No` means the official API is read-only, has no documented order-placement endpoint, or write access could not be verified from official documentation. OpenBroker itself remains read-only: no connector places or changes orders.
+
 ### United States & Canada (9)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/ALPACA.svg) | Alpaca | `ALPACA` |
-| ![icon](assets/icons/INTERACTIVE_BROKERS.svg) | Interactive Brokers | `INTERACTIVE_BROKERS` |
-| ![icon](assets/icons/MOOMOO.svg) | moomoo | `MOOMOO` |
-| ![icon](assets/icons/PUBLIC.svg) | Public | `PUBLIC` |
-| ![icon](assets/icons/QUESTRADE.svg) | Questrade | `QUESTRADE` |
-| ![icon](assets/icons/TRADESTATION.svg) | TradeStation | `TRADESTATION` |
-| ![icon](assets/icons/TRADIER.svg) | Tradier | `TRADIER` |
-| ![icon](assets/icons/WEBULL.svg) | Webull | `WEBULL` |
-| ![icon](assets/icons/NDAX.svg) | NDAX | `NDAX` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/ALPACA.png) | Alpaca | `ALPACA` | Yes |
+| ![icon](assets/icons/INTERACTIVE_BROKERS.png) | Interactive Brokers | `INTERACTIVE_BROKERS` | Yes |
+| ![icon](assets/icons/MOOMOO.png) | moomoo | `MOOMOO` | Yes |
+| ![icon](assets/icons/PUBLIC.png) | Public | `PUBLIC` | Yes |
+| ![icon](assets/icons/QUESTRADE.png) | Questrade | `QUESTRADE` | Yes |
+| ![icon](assets/icons/TRADESTATION.png) | TradeStation | `TRADESTATION` | Yes |
+| ![icon](assets/icons/TRADIER.png) | Tradier | `TRADIER` | Yes |
+| ![icon](assets/icons/WEBULL.png) | Webull | `WEBULL` | Yes |
+| ![icon](assets/icons/NDAX.png) | NDAX | `NDAX` | Yes |
 
 ### United Kingdom & Europe (7)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/CAPITAL_COM.svg) | Capital.com | `CAPITAL_COM` |
-| ![icon](assets/icons/FIO.svg) | Fio banka | `FIO` |
-| ![icon](assets/icons/FREEDOM.svg) | Freedom Broker | `FREEDOM` |
-| ![icon](assets/icons/INDEXA.svg) | Indexa Capital | `INDEXA` |
-| ![icon](assets/icons/KUZEY.svg) | Kuzey Menkul | `KUZEY` |
-| ![icon](assets/icons/TRADING212.svg) | Trading 212 | `TRADING212` |
-| ![icon](assets/icons/COMDIRECT.svg) | comdirect | `COMDIRECT` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/CAPITAL_COM.png) | Capital.com | `CAPITAL_COM` | Yes |
+| ![icon](assets/icons/FIO.png) | Fio banka | `FIO` | No |
+| ![icon](assets/icons/FREEDOM.png) | Freedom Broker | `FREEDOM` | Yes |
+| ![icon](assets/icons/INDEXA.png) | Indexa Capital | `INDEXA` | No |
+| ![icon](assets/icons/KUZEY.png) | Kuzey Menkul | `KUZEY` | Yes |
+| ![icon](assets/icons/TRADING212.png) | Trading 212 | `TRADING212` | Yes |
+| ![icon](assets/icons/COMDIRECT.png) | comdirect | `COMDIRECT` | Yes |
 
 ### Global / multi-region (6)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/ETORO.svg) | eToro | `ETORO` |
-| ![icon](assets/icons/IG.svg) | IG | `IG` |
-| ![icon](assets/icons/OANDA.svg) | OANDA | `OANDA` |
-| ![icon](assets/icons/TIGER.svg) | Tiger Brokers | `TIGER` |
-| ![icon](assets/icons/SAXO.svg) | Saxo Bank | `SAXO` |
-| ![icon](assets/icons/EXNESS.svg) | Exness | `EXNESS` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/ETORO.png) | eToro | `ETORO` | Yes |
+| ![icon](assets/icons/IG.png) | IG | `IG` | Yes |
+| ![icon](assets/icons/OANDA.png) | OANDA | `OANDA` | Yes |
+| ![icon](assets/icons/TIGER.png) | Tiger Brokers | `TIGER` | Yes |
+| ![icon](assets/icons/SAXO.png) | Saxo Bank | `SAXO` | Yes |
+| ![icon](assets/icons/EXNESS.png) | Exness | `EXNESS` | Yes |
 
 ### India (35)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/ALICEBLUE.svg) | Alice Blue | `ALICEBLUE` |
-| ![icon](assets/icons/ANGEL_ONE.svg) | Angel One | `ANGEL_ONE` |
-| ![icon](assets/icons/DHAN.svg) | Dhan | `DHAN` |
-| ![icon](assets/icons/ESPRESSO.svg) | Espresso | `ESPRESSO` |
-| ![icon](assets/icons/FIVEPAISA.svg) | 5paisa | `FIVEPAISA` |
-| ![icon](assets/icons/FLATTRADE.svg) | Flattrade | `FLATTRADE` |
-| ![icon](assets/icons/FYERS.svg) | Fyers | `FYERS` |
-| ![icon](assets/icons/ICICI_DIRECT.svg) | ICICI Direct | `ICICI_DIRECT` |
-| ![icon](assets/icons/IIFL.svg) | IIFL Securities | `IIFL` |
-| ![icon](assets/icons/INDMONEY.svg) | INDmoney | `INDMONEY` |
-| ![icon](assets/icons/JMFINANCIAL.svg) | JM Financial | `JMFINANCIAL` |
-| ![icon](assets/icons/KOTAK.svg) | Kotak Securities | `KOTAK` |
-| ![icon](assets/icons/MOTILAL_OSWAL.svg) | Motilal Oswal | `MOTILAL_OSWAL` |
-| ![icon](assets/icons/MSTOCK.svg) | m.Stock (Mirae Asset) | `MSTOCK` |
-| ![icon](assets/icons/NUBRA.svg) | Nubra | `NUBRA` |
-| ![icon](assets/icons/NUVAMA.svg) | Nuvama Wealth | `NUVAMA` |
-| ![icon](assets/icons/PAYTM_MONEY.svg) | Paytm Money | `PAYTM_MONEY` |
-| ![icon](assets/icons/PLCAPITAL.svg) | PL Capital | `PLCAPITAL` |
-| ![icon](assets/icons/RUPEEZY.svg) | Rupeezy | `RUPEEZY` |
-| ![icon](assets/icons/SAHI.svg) | Sahi | `SAHI` |
-| ![icon](assets/icons/SAMCO.svg) | SAMCO Securities | `SAMCO` |
-| ![icon](assets/icons/SHAREKHAN.svg) | Sharekhan | `SHAREKHAN` |
-| ![icon](assets/icons/SHOONYA.svg) | Shoonya (Finvasia) | `SHOONYA` |
-| ![icon](assets/icons/TRADEJINI.svg) | Tradejini | `TRADEJINI` |
-| ![icon](assets/icons/UPSTOX.svg) | Upstox | `UPSTOX` |
-| ![icon](assets/icons/VENTURA.svg) | Ventura Securities | `VENTURA` |
-| ![icon](assets/icons/ZERODHA.svg) | Zerodha | `ZERODHA` |
-| ![icon](assets/icons/GROWW.svg) | Groww | `GROWW` |
-| ![icon](assets/icons/ZEBU.svg) | Zebu (MYNT) | `ZEBU` |
-| ![icon](assets/icons/BIGUL.svg) | Bigul | `BIGUL` |
-| ![icon](assets/icons/FIRSTOCK.svg) | Firstock | `FIRSTOCK` |
-| ![icon](assets/icons/POCKETFUL.svg) | Pocketful | `POCKETFUL` |
-| ![icon](assets/icons/DEFINEDGE.svg) | Definedge Securities | `DEFINEDGE` |
-| ![icon](assets/icons/INDIRA.svg) | Indira Securities | `INDIRA` |
-| ![icon](assets/icons/NIRMAL_BANG.svg) | Nirmal Bang | `NIRMAL_BANG` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/ALICEBLUE.png) | Alice Blue | `ALICEBLUE` | Yes |
+| ![icon](assets/icons/ANGEL_ONE.png) | Angel One | `ANGEL_ONE` | Yes |
+| ![icon](assets/icons/DHAN.png) | Dhan | `DHAN` | Yes |
+| ![icon](assets/icons/ESPRESSO.png) | Espresso | `ESPRESSO` | Yes |
+| ![icon](assets/icons/FIVEPAISA.png) | 5paisa | `FIVEPAISA` | Yes |
+| ![icon](assets/icons/FLATTRADE.png) | Flattrade | `FLATTRADE` | Yes |
+| ![icon](assets/icons/FYERS.png) | Fyers | `FYERS` | Yes |
+| ![icon](assets/icons/ICICI_DIRECT.png) | ICICI Direct | `ICICI_DIRECT` | Yes |
+| ![icon](assets/icons/IIFL.png) | IIFL Securities | `IIFL` | Yes |
+| ![icon](assets/icons/INDMONEY.png) | INDmoney | `INDMONEY` | Yes |
+| ![icon](assets/icons/JMFINANCIAL.png) | JM Financial | `JMFINANCIAL` | Yes |
+| ![icon](assets/icons/KOTAK.png) | Kotak Securities | `KOTAK` | Yes |
+| ![icon](assets/icons/MOTILAL_OSWAL.png) | Motilal Oswal | `MOTILAL_OSWAL` | Yes |
+| ![icon](assets/icons/MSTOCK.png) | m.Stock (Mirae Asset) | `MSTOCK` | Yes |
+| ![icon](assets/icons/NUBRA.png) | Nubra | `NUBRA` | Yes |
+| ![icon](assets/icons/NUVAMA.png) | Nuvama Wealth | `NUVAMA` | Yes |
+| ![icon](assets/icons/PAYTM_MONEY.png) | Paytm Money | `PAYTM_MONEY` | Yes |
+| ![icon](assets/icons/PLCAPITAL.png) | PL Capital | `PLCAPITAL` | Yes |
+| ![icon](assets/icons/RUPEEZY.png) | Rupeezy | `RUPEEZY` | Yes |
+| ![icon](assets/icons/SAHI.png) | Sahi | `SAHI` | Yes |
+| ![icon](assets/icons/SAMCO.png) | SAMCO Securities | `SAMCO` | Yes |
+| ![icon](assets/icons/SHAREKHAN.png) | Sharekhan | `SHAREKHAN` | Yes |
+| ![icon](assets/icons/SHOONYA.png) | Shoonya (Finvasia) | `SHOONYA` | Yes |
+| ![icon](assets/icons/TRADEJINI.png) | Tradejini | `TRADEJINI` | Yes |
+| ![icon](assets/icons/UPSTOX.png) | Upstox | `UPSTOX` | Yes |
+| ![icon](assets/icons/VENTURA.png) | Ventura Securities | `VENTURA` | Yes |
+| ![icon](assets/icons/ZERODHA.png) | Zerodha | `ZERODHA` | Yes |
+| ![icon](assets/icons/GROWW.png) | Groww | `GROWW` | Yes |
+| ![icon](assets/icons/ZEBU.png) | Zebu (MYNT) | `ZEBU` | Yes |
+| ![icon](assets/icons/BIGUL.png) | Bigul | `BIGUL` | Yes |
+| ![icon](assets/icons/FIRSTOCK.png) | Firstock | `FIRSTOCK` | Yes |
+| ![icon](assets/icons/POCKETFUL.png) | Pocketful | `POCKETFUL` | Yes |
+| ![icon](assets/icons/DEFINEDGE.png) | Definedge Securities | `DEFINEDGE` | Yes |
+| ![icon](assets/icons/INDIRA.png) | Indira Securities | `INDIRA` | Yes |
+| ![icon](assets/icons/NIRMAL_BANG.png) | Nirmal Bang | `NIRMAL_BANG` | Yes |
 
 ### Asia-Pacific (12)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/DB_SECURITIES.svg) | DB Securities | `DB_SECURITIES` |
-| ![icon](assets/icons/DNSE.svg) | DNSE | `DNSE` |
-| ![icon](assets/icons/INNOVESTX.svg) | InnovestX | `INNOVESTX` |
-| ![icon](assets/icons/KIS.svg) | Korea Investment & Securities | `KIS` |
-| ![icon](assets/icons/KIWOOM.svg) | Kiwoom Securities | `KIWOOM` |
-| ![icon](assets/icons/LS_SECURITIES.svg) | LS Securities | `LS_SECURITIES` |
-| ![icon](assets/icons/NH_INVESTMENT.svg) | NH Investment | `NH_INVESTMENT` |
-| ![icon](assets/icons/POEMS.svg) | POEMS | `POEMS` |
-| ![icon](assets/icons/SSI.svg) | SSI Securities | `SSI` |
-| ![icon](assets/icons/TCBS.svg) | TCBS | `TCBS` |
-| ![icon](assets/icons/KB_SECURITIES.svg) | KB Securities | `KB_SECURITIES` |
-| ![icon](assets/icons/SETTRADE.svg) | Settrade Open API | `SETTRADE` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/DB_SECURITIES.png) | DB Securities | `DB_SECURITIES` | Yes |
+| ![icon](assets/icons/DNSE.png) | DNSE | `DNSE` | Yes |
+| ![icon](assets/icons/INNOVESTX.png) | InnovestX | `INNOVESTX` | Yes |
+| ![icon](assets/icons/KIS.png) | Korea Investment & Securities | `KIS` | Yes |
+| ![icon](assets/icons/KIWOOM.png) | Kiwoom Securities | `KIWOOM` | Yes |
+| ![icon](assets/icons/LS_SECURITIES.png) | LS Securities | `LS_SECURITIES` | Yes |
+| ![icon](assets/icons/NH_INVESTMENT.png) | NH Investment | `NH_INVESTMENT` | Yes |
+| ![icon](assets/icons/POEMS.png) | POEMS | `POEMS` | Yes |
+| ![icon](assets/icons/SSI.png) | SSI Securities | `SSI` | Yes |
+| ![icon](assets/icons/TCBS.png) | TCBS | `TCBS` | Yes |
+| ![icon](assets/icons/KB_SECURITIES.png) | KB Securities | `KB_SECURITIES` | Yes |
+| ![icon](assets/icons/SETTRADE.png) | Settrade Open API | `SETTRADE` | Yes |
 
 ### Latin America (3)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/IOL.svg) | InvertirOnline | `IOL` |
-| ![icon](assets/icons/PPI.svg) | PPI | `PPI` |
-| ![icon](assets/icons/CLEAR.svg) | Clear (XP) | `CLEAR` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/IOL.png) | InvertirOnline | `IOL` | Yes |
+| ![icon](assets/icons/PPI.png) | PPI | `PPI` | Yes |
+| ![icon](assets/icons/CLEAR.png) | Clear (XP) | `CLEAR` | Yes |
 
 ### Crypto exchanges (20)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/BINANCE.svg) | Binance | `BINANCE` |
-| ![icon](assets/icons/BITFLYER.svg) | bitFlyer | `BITFLYER` |
-| ![icon](assets/icons/BITPANDA.svg) | Bitpanda | `BITPANDA` |
-| ![icon](assets/icons/BTC_MARKETS.svg) | BTC Markets | `BTC_MARKETS` |
-| ![icon](assets/icons/COINBASE.svg) | Coinbase | `COINBASE` |
-| ![icon](assets/icons/COINJAR.svg) | CoinJar | `COINJAR` |
-| ![icon](assets/icons/COINSPOT.svg) | CoinSpot | `COINSPOT` |
-| ![icon](assets/icons/INDEPENDENT_RESERVE.svg) | Independent Reserve | `INDEPENDENT_RESERVE` |
-| ![icon](assets/icons/KRAKEN.svg) | Kraken | `KRAKEN` |
-| ![icon](assets/icons/LUNO.svg) | Luno | `LUNO` |
-| ![icon](assets/icons/OKX.svg) | OKX | `OKX` |
-| ![icon](assets/icons/REVOLUTX.svg) | Revolut X | `REVOLUTX` |
-| ![icon](assets/icons/SHAKEPAY.svg) | Shakepay | `SHAKEPAY` |
-| ![icon](assets/icons/UPBIT.svg) | Upbit | `UPBIT` |
-| ![icon](assets/icons/VALR.svg) | VALR | `VALR` |
-| ![icon](assets/icons/ROBINHOOD_CRYPTO.svg) | Robinhood Crypto | `ROBINHOOD_CRYPTO` |
-| ![icon](assets/icons/BTCTURK.svg) | BtcTurk | `BTCTURK` |
-| ![icon](assets/icons/PARIBU.svg) | Paribu | `PARIBU` |
-| ![icon](assets/icons/BITEXEN.svg) | Bitexen | `BITEXEN` |
-| ![icon](assets/icons/BIT2C.svg) | Bit2C | `BIT2C` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/BINANCE.png) | Binance | `BINANCE` | Yes |
+| ![icon](assets/icons/BITFLYER.png) | bitFlyer | `BITFLYER` | Yes |
+| ![icon](assets/icons/BITPANDA.png) | Bitpanda | `BITPANDA` | Yes |
+| ![icon](assets/icons/BTC_MARKETS.png) | BTC Markets | `BTC_MARKETS` | Yes |
+| ![icon](assets/icons/COINBASE.png) | Coinbase | `COINBASE` | Yes |
+| ![icon](assets/icons/COINJAR.png) | CoinJar | `COINJAR` | Yes |
+| ![icon](assets/icons/COINSPOT.png) | CoinSpot | `COINSPOT` | Yes |
+| ![icon](assets/icons/INDEPENDENT_RESERVE.png) | Independent Reserve | `INDEPENDENT_RESERVE` | Yes |
+| ![icon](assets/icons/KRAKEN.png) | Kraken | `KRAKEN` | Yes |
+| ![icon](assets/icons/LUNO.png) | Luno | `LUNO` | Yes |
+| ![icon](assets/icons/OKX.png) | OKX | `OKX` | Yes |
+| ![icon](assets/icons/REVOLUTX.png) | Revolut X | `REVOLUTX` | Yes |
+| ![icon](assets/icons/SHAKEPAY.png) | Shakepay | `SHAKEPAY` | Yes |
+| ![icon](assets/icons/UPBIT.png) | Upbit | `UPBIT` | Yes |
+| ![icon](assets/icons/VALR.png) | VALR | `VALR` | Yes |
+| ![icon](assets/icons/ROBINHOOD_CRYPTO.png) | Robinhood Crypto | `ROBINHOOD_CRYPTO` | Yes |
+| ![icon](assets/icons/BTCTURK.png) | BtcTurk | `BTCTURK` | Yes |
+| ![icon](assets/icons/PARIBU.png) | Paribu | `PARIBU` | Yes |
+| ![icon](assets/icons/BITEXEN.png) | Bitexen | `BITEXEN` | Yes |
+| ![icon](assets/icons/BIT2C.png) | Bit2C | `BIT2C` | Yes |
 
 ### Fourth batch (20)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/TACHIBANA.svg) | Tachibana e-shiten | `TACHIBANA` |
-| ![icon](assets/icons/SINOPAC.svg) | SinoPac Securities | `SINOPAC` |
-| ![icon](assets/icons/FUBON.svg) | Fubon Securities | `FUBON` |
-| ![icon](assets/icons/YUANTA.svg) | Yuanta Securities | `YUANTA` |
-| ![icon](assets/icons/ESUN.svg) | E.SUN Securities | `ESUN` |
-| ![icon](assets/icons/TAISHIN.svg) | Taishin Securities | `TAISHIN` |
-| ![icon](assets/icons/KGI.svg) | KGI Securities | `KGI` |
-| ![icon](assets/icons/USMART.svg) | uSMART Securities | `USMART` |
-| ![icon](assets/icons/VALUABLE_CAPITAL.svg) | Valuable Capital | `VALUABLE_CAPITAL` |
-| ![icon](assets/icons/ARROW.svg) | Arrow | `ARROW` |
-| ![icon](assets/icons/STOXKART.svg) | Stoxkart | `STOXKART` |
-| ![icon](assets/icons/SMC.svg) | SMC Global Securities | `SMC` |
-| ![icon](assets/icons/TRADESMART.svg) | TradeSmart | `TRADESMART` |
-| ![icon](assets/icons/EFG_HERMES.svg) | EFG Hermes Younit | `EFG_HERMES` |
-| ![icon](assets/icons/BITLO.svg) | Bitlo | `BITLO` |
-| ![icon](assets/icons/BYBIT.svg) | Bybit | `BYBIT` |
-| ![icon](assets/icons/BITHUMB.svg) | Bithumb | `BITHUMB` |
-| ![icon](assets/icons/COINCHECK.svg) | Coincheck | `COINCHECK` |
-| ![icon](assets/icons/BITBANK.svg) | bitbank | `BITBANK` |
-| ![icon](assets/icons/GMOCOIN.svg) | GMO Coin | `GMOCOIN` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/TACHIBANA.png) | Tachibana e-shiten | `TACHIBANA` | Yes |
+| ![icon](assets/icons/SINOPAC.png) | SinoPac Securities | `SINOPAC` | Yes |
+| ![icon](assets/icons/FUBON.png) | Fubon Securities | `FUBON` | Yes |
+| ![icon](assets/icons/YUANTA.png) | Yuanta Securities | `YUANTA` | Yes |
+| ![icon](assets/icons/ESUN.png) | E.SUN Securities | `ESUN` | Yes |
+| ![icon](assets/icons/TAISHIN.png) | Taishin Securities | `TAISHIN` | Yes |
+| ![icon](assets/icons/KGI.png) | KGI Securities | `KGI` | Yes |
+| ![icon](assets/icons/USMART.png) | uSMART Securities | `USMART` | Yes |
+| ![icon](assets/icons/VALUABLE_CAPITAL.png) | Valuable Capital | `VALUABLE_CAPITAL` | No |
+| ![icon](assets/icons/ARROW.png) | Arrow | `ARROW` | Yes |
+| ![icon](assets/icons/STOXKART.png) | Stoxkart | `STOXKART` | Yes |
+| ![icon](assets/icons/SMC.png) | SMC Global Securities | `SMC` | Yes |
+| ![icon](assets/icons/TRADESMART.png) | TradeSmart | `TRADESMART` | Yes |
+| ![icon](assets/icons/EFG_HERMES.png) | EFG Hermes Younit | `EFG_HERMES` | Yes |
+| ![icon](assets/icons/BITLO.png) | Bitlo | `BITLO` | No |
+| ![icon](assets/icons/BYBIT.png) | Bybit | `BYBIT` | Yes |
+| ![icon](assets/icons/BITHUMB.png) | Bithumb | `BITHUMB` | Yes |
+| ![icon](assets/icons/COINCHECK.png) | Coincheck | `COINCHECK` | Yes |
+| ![icon](assets/icons/BITBANK.png) | bitbank | `BITBANK` | Yes |
+| ![icon](assets/icons/GMOCOIN.png) | GMO Coin | `GMOCOIN` | Yes |
 
 ### Fifth batch (20)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/KORBIT.svg) | Korbit | `KORBIT` |
-| ![icon](assets/icons/COINONE.svg) | Coinone | `COINONE` |
-| ![icon](assets/icons/MEGA.svg) | Mega Securities | `MEGA` |
-| ![icon](assets/icons/MASTERLINK.svg) | Masterlink | `MASTERLINK` |
-| ![icon](assets/icons/CONCORD.svg) | Concord Securities | `CONCORD` |
-| ![icon](assets/icons/HUANAN.svg) | Huanan Securities | `HUANAN` |
-| ![icon](assets/icons/FIRSTSEC.svg) | First Securities | `FIRSTSEC` |
-| ![icon](assets/icons/PRESIDENT.svg) | President Securities | `PRESIDENT` |
-| ![icon](assets/icons/CREDITAS.svg) | Creditas | `CREDITAS` |
-| ![icon](assets/icons/FUTU.svg) | Futu | `FUTU` |
-| ![icon](assets/icons/DUKASCOPY.svg) | Dukascopy | `DUKASCOPY` |
-| ![icon](assets/icons/YUANTA_KR.svg) | Yuanta Securities (Korea) | `YUANTA_KR` |
-| ![icon](assets/icons/FUTURA.svg) | Futura Broker | `FUTURA` |
-| ![icon](assets/icons/NEWTON.svg) | Newton | `NEWTON` |
-| ![icon](assets/icons/MERITZ.svg) | Meritz Securities | `MERITZ` |
-| ![icon](assets/icons/HDFC_SECURITIES.svg) | HDFC Securities | `HDFC_SECURITIES` |
-| ![icon](assets/icons/LONGRIDGE.svg) | Longbridge | `LONGRIDGE` |
-| ![icon](assets/icons/KABU.svg) | Kabu | `KABU` |
-| ![icon](assets/icons/RAKUTEN_WALLET.svg) | Rakuten Wallet | `RAKUTEN_WALLET` |
-| ![icon](assets/icons/EGXAPI.svg) | EGXAPI | `EGXAPI` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/KORBIT.png) | Korbit | `KORBIT` | Yes |
+| ![icon](assets/icons/COINONE.png) | Coinone | `COINONE` | Yes |
+| ![icon](assets/icons/MEGA.png) | Mega Securities | `MEGA` | Yes |
+| ![icon](assets/icons/MASTERLINK.png) | Masterlink | `MASTERLINK` | No |
+| ![icon](assets/icons/CONCORD.png) | Concord Securities | `CONCORD` | No |
+| ![icon](assets/icons/HUANAN.png) | Huanan Securities | `HUANAN` | No |
+| ![icon](assets/icons/FIRSTSEC.png) | First Securities | `FIRSTSEC` | No |
+| ![icon](assets/icons/PRESIDENT.png) | President Securities | `PRESIDENT` | No |
+| ![icon](assets/icons/CREDITAS.png) | Creditas | `CREDITAS` | No |
+| ![icon](assets/icons/FUTU.png) | Futu | `FUTU` | Yes |
+| ![icon](assets/icons/DUKASCOPY.png) | Dukascopy | `DUKASCOPY` | Yes |
+| ![icon](assets/icons/YUANTA_KR.png) | Yuanta Securities (Korea) | `YUANTA_KR` | Yes |
+| ![icon](assets/icons/FUTURA.png) | Futura Broker | `FUTURA` | No |
+| ![icon](assets/icons/NEWTON.png) | Newton | `NEWTON` | No |
+| ![icon](assets/icons/MERITZ.png) | Meritz Securities | `MERITZ` | No |
+| ![icon](assets/icons/HDFC_SECURITIES.png) | HDFC Securities | `HDFC_SECURITIES` | No |
+| ![icon](assets/icons/LONGRIDGE.png) | Longbridge | `LONGRIDGE` | No |
+| ![icon](assets/icons/KABU.png) | Kabu | `KABU` | No |
+| ![icon](assets/icons/RAKUTEN_WALLET.png) | Rakuten Wallet | `RAKUTEN_WALLET` | No |
+| ![icon](assets/icons/EGXAPI.png) | EGXAPI | `EGXAPI` | No |
 
 ### Sixth batch (20)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/SCHWAB.svg) | Charles Schwab | `SCHWAB` |
-| ![icon](assets/icons/ETRADE.svg) | E*TRADE | `ETRADE` |
-| ![icon](assets/icons/TASTYTRADE.svg) | tastytrade | `TASTYTRADE` |
-| ![icon](assets/icons/ANAND_RATHI.svg) | Anand Rathi | `ANAND_RATHI` |
-| ![icon](assets/icons/TRADEPLUS.svg) | Tradeplus | `TRADEPLUS` |
-| ![icon](assets/icons/TOSS.svg) | Toss Securities | `TOSS` |
-| ![icon](assets/icons/TRADEWIZE.svg) | TradeWize | `TRADEWIZE` |
-| ![icon](assets/icons/DARVAS.svg) | Darvas | `DARVAS` |
-| ![icon](assets/icons/GOTRADE.svg) | Gotrade | `GOTRADE` |
-| ![icon](assets/icons/TRADEVILLE.svg) | TradeVille | `TRADEVILLE` |
-| ![icon](assets/icons/DIRECTA.svg) | Directa SIM | `DIRECTA` |
-| ![icon](assets/icons/SELLA.svg) | Banca Sella | `SELLA` |
-| ![icon](assets/icons/COINSQUARE.svg) | Coinsquare | `COINSQUARE` |
-| ![icon](assets/icons/BITBUY.svg) | Bitbuy | `BITBUY` |
-| ![icon](assets/icons/KOMERCNI.svg) | Komerční banka | `KOMERCNI` |
-| ![icon](assets/icons/AIRBANK.svg) | Air Bank | `AIRBANK` |
-| ![icon](assets/icons/MONETA.svg) | MONETA | `MONETA` |
-| ![icon](assets/icons/CSOB.svg) | ČSOB | `CSOB` |
-| ![icon](assets/icons/CESKA.svg) | Česká spořitelna | `CESKA` |
-| ![icon](assets/icons/BANCO_INVEST.svg) | Banco Invest | `BANCO_INVEST` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/SCHWAB.png) | Charles Schwab | `SCHWAB` | Yes |
+| ![icon](assets/icons/ETRADE.png) | E*TRADE | `ETRADE` | Yes |
+| ![icon](assets/icons/TASTYTRADE.png) | tastytrade | `TASTYTRADE` | Yes |
+| ![icon](assets/icons/ANAND_RATHI.png) | Anand Rathi | `ANAND_RATHI` | Yes |
+| ![icon](assets/icons/TRADEPLUS.png) | Tradeplus | `TRADEPLUS` | Yes |
+| ![icon](assets/icons/TOSS.png) | Toss Securities | `TOSS` | Yes |
+| ![icon](assets/icons/TRADEWIZE.png) | TradeWize | `TRADEWIZE` | Yes |
+| ![icon](assets/icons/DARVAS.png) | Darvas | `DARVAS` | No |
+| ![icon](assets/icons/GOTRADE.png) | Gotrade | `GOTRADE` | Yes |
+| ![icon](assets/icons/TRADEVILLE.png) | TradeVille | `TRADEVILLE` | No |
+| ![icon](assets/icons/DIRECTA.png) | Directa SIM | `DIRECTA` | Yes |
+| ![icon](assets/icons/SELLA.png) | Banca Sella | `SELLA` | Yes |
+| ![icon](assets/icons/COINSQUARE.png) | Coinsquare | `COINSQUARE` | No |
+| ![icon](assets/icons/BITBUY.png) | Bitbuy | `BITBUY` | Yes |
+| ![icon](assets/icons/KOMERCNI.png) | Komerční banka | `KOMERCNI` | No |
+| ![icon](assets/icons/AIRBANK.png) | Air Bank | `AIRBANK` | No |
+| ![icon](assets/icons/MONETA.png) | MONETA | `MONETA` | No |
+| ![icon](assets/icons/CSOB.png) | ČSOB | `CSOB` | No |
+| ![icon](assets/icons/CESKA.png) | Česká spořitelna | `CESKA` | No |
+| ![icon](assets/icons/BANCO_INVEST.png) | Banco Invest | `BANCO_INVEST` | No |
 
 ### Demo (1)
 
-| | Broker | Id |
-| --- | --- | --- |
-| ![icon](assets/icons/DEMO.svg) | Demo (fake) | `DEMO` |
+| | Broker | Id | Write access |
+| --- | --- | --- | --- |
+| ![icon](assets/icons/DEMO.png) | Demo (fake) | `DEMO` | No |
+
+## Brokers with no verified write access
+
+The following brokers are marked `No` in the Write access column: their official APIs are read-only, have no documented order-placement endpoint, or write access could not be verified from official documentation.
+
+`AIRBANK`, `BANCO_INVEST`, `BITLO`, `CESKA`, `COINSQUARE`, `CONCORD`, `CREDITAS`, `CSOB`, `DARVAS`, `DEMO`, `EGXAPI`, `FIO`, `FIRSTSEC`, `FUTURA`, `HDFC_SECURITIES`, `HUANAN`, `INDEXA`, `KABU`, `KOMERCNI`, `LONGRIDGE`, `MASTERLINK`, `MERITZ`, `MONETA`, `NEWTON`, `PRESIDENT`, `RAKUTEN_WALLET`, `TRADEVILLE`, `VALUABLE_CAPITAL`
 
 ## Live checks
 
