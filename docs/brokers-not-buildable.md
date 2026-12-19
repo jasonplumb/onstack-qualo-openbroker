@@ -53,4 +53,30 @@ Representative examples (full list in `global-brokers.md` §3):
 
 Reasons include: no public developer portal or API; retired/closed APIs (TD Ameritrade, XTB retail xAPI); Windows-only COM/Excel add-ins instead of web APIs; bank open-banking APIs covering payment accounts but not brokerage holdings; broker explicitly states no API is offered (Wealthsimple, DEGIRO); aggregator-only access.
 
-See `docs/global-brokers.md` section "3. Not viable" for the complete table with per-broker detail and SnapTrade status.
+
+## Additional verified blockers (2026-12-19 global expansion audit)
+
+Verified against official documentation during the 2026-12-19 global expansion pass. None of these brokers met the safe self-serve criteria (official, documented, self-serve read-only API with user keys or OAuth), so no connector was added.
+
+| Broker | Country / region | Reason not buildable self-serve |
+| --- | --- | --- |
+| Derayah Financial | Saudi Arabia | Open API (web.derayah.com/en/open-api) is a business/partner integration program (fintechs/institutions); sandbox credentials and production keys issued after an integration request, no self-serve retail registration |
+| Philstocks Financial | Philippines | Token-based API (dev-api.philstocks.ph/Help) documents token auth but no public token-issuance procedure for retail clients; portfolio/balance endpoints not publicly documented |
+| Monex | Japan | Official account-data API exists but is routed through approved FinTech providers (OAuth with provider contract); no self-serve retail developer portal or personal API keys |
+| Pluang | Indonesia | MCP-only access (no REST broker API for retail accounts) |
+| Ndovu | Kenya | Partner-gated API; no self-serve retail keys |
+| Thndr | Egypt | MCP-only consumer connector; no general REST API |
+| EasyEquities | South Africa | No public retail API; partner APIs only (Capitec/Discovery/Telkom) |
+| MyStocks | Nigeria | Institutional/B2B only |
+| Mono | Nigeria | Unconfirmed; no verified self-serve retail portfolio API |
+| Drahmi | Morocco | Not broker-verified; no confirmed broker-issued read API |
+| NASD (PLC) | Nigeria | Exchange level; no retail portfolio endpoint |
+| Axi (Malaysia) | Malaysia | No self-serve retail broker API; Bursa CDS API is for participating organisations only |
+| Bursa Malaysia retail brokers | Malaysia | No retail broker API found beyond moomoo/Webull/Gotrade (already shipped) |
+| Indonesian retail brokers | Indonesia | No self-serve broker account API found |
+| Fintual | Chile, Mexico | Access discretionary under T&Cs (Stage 0 pilot) |
+| GBM / Actinver / GBX | Mexico | Email approval or B2B/commercial only |
+| Pakistani retail brokers (Bhayani, pyPSX, StockIntel) | Pakistan | Vendor onboarding, aggregator, or closed onboarding; no self-serve retail API |
+| Bangladeshi / Sri Lankan brokers | Bangladesh, Sri Lanka | No self-serve retail API found |
+
+Result: no new connectors were added in this pass. Connector total remains **153**.
