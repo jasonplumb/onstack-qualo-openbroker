@@ -1,57 +1,19 @@
-name: package-ci
+name: CI
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  build-test:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Repair tree
-        run: |
-          node scripts/repair.mjs
-          node scripts/fix-core.mjs
-      - name: Install, build and test
-        if: always()
-        run: |
-          set +e
-          npm install --ignore-scripts --no-audit --no-fund > ci-report.txt 2>&1
-          echo "INSTALL_EXIT:$?" >> ci-report.txt
-          npm test >> ci-report.txt 2>&1
-          TEST_EXIT=$?
-          echo "TEST_EXIT:$TEST_EXIT" >> ci-report.txt
-          npm run typecheck >> ci-report.txt 2>&1
-          TYPECHECK_EXIT=$?
-          echo "TYPECHECK_EXIT:$TYPECHECK_EXIT" >> ci-report.txt
-          grep -E 'error TS|not ok|_EXIT|# (tests|pass|fail)' ci-report.txt | head -100
-          grep -A 16 'not ok' ci-report.txt | head -120
-          if [ "$TEST_EXIT" != "0" ] || [ "$TYPECHECK_EXIT" != "0" ]; then exit 1; fi
-      - name: Fetch real broker logos
-        if: always()
-        run: |
-          set +e
-          npm install --no-save --no-audit --no-fund sharp > icons-log.txt 2>&1
-          node scripts/icons.mjs >> icons-log.txt 2>&1
-          ICONS_EXIT=$?
-          echo "ICONS_EXIT:$ICONS_EXIT" >> icons-log.txt
-          cat icons-report.txt 2>/dev/null || tail -30 icons-log.txt
-          exit $ICONS_EXIT
-      - name: Commit results
-        if: always()
-        run: |
-          git config user.name "onstack-bot"
-          git config user.email "bot@onstack.local"
-          git add -A
-          git commit -m "Repair package tree, fetch logos and record build/test report" || true
-          git pull --rebase || true
-          git push
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
