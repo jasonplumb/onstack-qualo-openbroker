@@ -1,20 +1,20 @@
 
-added 9 packages in 3s
+added 9 packages in 2s
 ALPACA	OK	https://alpaca.markets/icon.svg?icon.1dwli_jc6vl-f.svg
 INTERACTIVE_BROKERS	OK	https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png
-MOOMOO	MISSING	https://cdn.futustatic.com/moomoo_common/images/favicon.ico?t=1770362354684 (decode); https://www.moomoo.com/apple-touch-icon.png (download); https://www.moomoo.com/favicon.ico (decode)
+MOOMOO	OK	https://www.google.com/s2/favicons?domain=www.moomoo.com&sz=128
 QUESTRADE	OK	https://www.questrade.com/apple-touch-icon.png
-TRADESTATION	MISSING	https://www.tradestation.com/favicon.ico (decode); https://www.tradestation.com/apple-touch-icon.png (download)
+TRADESTATION	OK	https://www.google.com/s2/favicons?domain=www.tradestation.com&sz=128
 TRADIER	OK	https://tradier.com/favicon-96x96.png?v=20260826
-WEBULL	OK	https://wbstatic.webullfintech.com/v0/web/favicon.ico
+WEBULL	OK	https://wbstatic.webullfintech.com/app/picture/10013412eaf600e19ce46544f91cb5d8.png
 ETORO	OK	https://marketing.etorostatic.com/etoro-website/static/35ac8cda-8129-4088-a76d-2bfa7bb5c8f4/_next/static/media/favicon.56e734d3.svg
 TRADING212	OK	https://www.trading212.com/apple-touch-icon.png
-BINANCE	MISSING	https://www.binance.com/apple-touch-icon.png (download); https://www.binance.com/favicon.ico (download)
+BINANCE	OK	https://www.google.com/s2/favicons?domain=www.binance.com&sz=128
 COINBASE	OK	https://www.coinbase.com/apple-touch-icon.png
 KRAKEN	OK	https://assets-cms.kraken.com/images/51n36hrp/facade/fb86af2991b03527d71fa951c1b11c2329abca90-16x16.png
 UPSTOX	OK	https://upstox.com/marketing-page-assets/favicon/favicon-196x196.png
 ZERODHA	OK	https://zerodha.com/static/images/favicon.png
-CLEAR	MISSING	https://web.xpi.com.br/clear/wp-content/themes/xpi-acquisition-clear/assets/images/favicon/128.png (download); https://web.xpi.com.br/clear-new/wp-content/themes/xpi-clear/assets/images/favicon/128.png (download); https://www.clear.com.br/apple-touch-icon.png (download); https://www.clear.com.br/favicon.ico (download)
+CLEAR	OK	https://web.xpi.com.br/clear/wp-content/themes/xpi-acquisition-clear/assets/images/favicon/128.png
 DEMO	monogram (no official logo) OK
-MISSING_COUNT: 4
+MISSING_COUNT: 0
 ICONS_EXIT:0
