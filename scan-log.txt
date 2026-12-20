@@ -1,8 +1,8 @@
 8.30.1
-[90m3:41PM[0m [32mINF[0m [1m260 commits scanned.[0m
-[90m3:41PM[0m [32mINF[0m [1mscanned ~2300466 bytes (2.30 MB) in 443ms[0m
-[90m3:41PM[0m [33mWRN[0m [1mleaks found: 16[0m
+[90m3:42PM[0m [32mINF[0m [1m263 commits scanned.[0m
+[90m3:42PM[0m [32mINF[0m [1mscanned ~2306373 bytes (2.31 MB) in 724ms[0m
+[90m3:42PM[0m [33mWRN[0m [1mleaks found: 16[0m
 HISTORY_EXIT:1
-[90m3:41PM[0m [32mINF[0m [1mscanned ~602005 bytes (602.01 KB) in 107ms[0m
-[90m3:41PM[0m [33mWRN[0m [1mleaks found: 28[0m
+[90m3:42PM[0m [32mINF[0m [1mscanned ~606685 bytes (606.68 KB) in 227ms[0m
+[90m3:42PM[0m [33mWRN[0m [1mleaks found: 28[0m
 TREE_EXIT:1
