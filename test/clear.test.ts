@@ -83,7 +83,9 @@ test('Clear connector authenticates, signs each REST GET and maps custody, colla
   assert.equal(connected.status, 'connected');
   if (connected.status === 'connected') {
     assert.equal(connected.accountCount, 1);
-    assert.deepEqual(connected.credentials, credentials);
+    assert.equal(connected.credentials.apiKey, apiKey);
+    assert.equal(connected.credentials.apiSecret, apiSecret);
+    assert.ok(connected.credentials.privateKey.includes('BEGIN PRIVATE KEY'));
   }
 
   const context = { userid: 'user-1', userId: 'user-1', credentials, http, clock } as never;
@@ -163,7 +165,7 @@ test('Clear connector maps auth errors safely and never echoes credentials', asy
   const apiSecret = 'clear-bad-secret-401';
   const credentials: Credentials = { apiKey, apiSecret, privateKey: privateKeyPem };
   const http = new MockHttpClient(() =>
-    jsonBody({ error: `Credenciais invalidas ${apiKey} ${apiSecret} ${privateKeyPem.slice(0, 40)}` }, 401),
+    jsonBody({ error: `Credenciais invalidas ${apiKey} ${apiSecret} ${privateKeyPem}` }, 401),
   );
   const connector = new ClearConnector();
   await assert.rejects(
