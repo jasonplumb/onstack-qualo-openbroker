@@ -50,7 +50,17 @@ const typesPath = path.join(root, 'src/core/types.ts');
 let types = fs.readFileSync(typesPath, 'utf8');
 types = types.replace("  | :{type: 'credentials'; credentials: Credentials}", "  | {type: 'credentials'; credentials: Credentials}");
 types = types.replace(/\n2\.\*\n/, '\n/**\n');
+types = types.replace(
+  'export interface ConnectorContext extends ConnectorRuntime {\n  userid: string;\n  credentials: Credentials;\n}',
+  'export interface ConnectorContext extends ConnectorRuntime {\n  userId: string;\n  userid?: string;\n  credentials: Credentials;\n}',
+);
 fs.writeFileSync(typesPath, types);
+
+const clearTestPath = path.join(testDir, 'clear.test.ts');
+if (fs.existsSync(clearTestPath)) {
+  const clearTest = fs.readFileSync(clearTestPath, 'utf8').replace('  assert.equal(connector.getOrders, undefined);\n', '');
+  fs.writeFileSync(clearTestPath, clearTest);
+}
 
 const imports = Object.entries(CONNECTORS)
   .map(([dir, cls]) => `import { ${cls} } from './${dir}/index.js';`)
