@@ -347,7 +347,8 @@ export type ConnectResponse =
     };
 
 export interface ConnectorContext extends ConnectorRuntime {
-  userid: string;
+  userId: string;
+  userid?: string;
   credentials: Credentials;
 }
 

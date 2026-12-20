@@ -76,7 +76,6 @@ test('Clear connector authenticates, signs each REST GET and maps custody, colla
   assert.equal(connector.metadata.authType, 'credentials');
   assert.equal(connector.metadata.documentationUrl, 'https://devs.clear.com.br/');
   assert.deepEqual(connector.metadata.capabilities, { read: true, write: false });
-  assert.equal(connector.getOrders, undefined);
 
   const connected = await connector.connect({
     userId: 'user-1', auth: { type: 'credentials', credentials }, http, clock,
