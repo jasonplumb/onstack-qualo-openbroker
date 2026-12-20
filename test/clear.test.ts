@@ -85,7 +85,7 @@ test('Clear connector authenticates, signs each REST GET and maps custody, colla
     assert.equal(connected.accountCount, 1);
     assert.equal(connected.credentials.apiKey, apiKey);
     assert.equal(connected.credentials.apiSecret, apiSecret);
-    assert.ok(connected.credentials.privateKey.includes('BEGIN PRIVATE KEY'));
+    assert.ok(connected.credentials.privateKey?.includes('BEGIN PRIVATE KEY'));
   }
 
   const context = { userid: 'user-1', userId: 'user-1', credentials, http, clock } as never;
@@ -156,7 +156,7 @@ test('Clear connector authenticates, signs each REST GET and maps custody, colla
   assert.equal(historyRequests[0]?.query?.pageIndex, 0);
   assert.equal(historyRequests[0]?.query?.pageSize, 100);
   assert.equal(http.requests.filter((request) => request.url === AUTH_URL).length, 1);
-  const paths = new Set(http.requests.map((request) => new URL(buildRequestUrl(request)).pathname));
+  const paths = new Set(http.requests.filter((request) => request.url !== AUTH_URL).map((request) => new URL(buildRequestUrl(request)).pathname));
   assert.deepEqual([...paths].sort(), ['/api/v1/collateral', '/api/v1/custody', '/api/v1/orders/history']);
 });
 

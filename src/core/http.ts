@@ -50,7 +50,8 @@ const SENSITIVE_HEADERS = new Set([
 
 function redact(text: string, sensitiveValues: string[]): string {
   let output = text;
-  const ordered = [...new Set(sensitiveValues)]
+  const expanded = sensitiveValues.flatMap((value) => [value, value.replace(/\s+/g, ' ')]);
+  const ordered = [...new Set(expanded)]
     .filter((value) => value.length >= 4)
     .sort((a, b) => b.length - a.length);
   for (const value of ordered) {

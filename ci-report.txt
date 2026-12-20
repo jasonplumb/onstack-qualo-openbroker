@@ -13,11 +13,141 @@ INSTALL_EXIT:0
 > @onstack/openbroker@1.0.0 clean
 > node -e "require('node:fs').rmSync('dist',{recursive:true,force:true})"
 
-test/clear.test.ts(88,15): error TS18048: 'connected.credentials.privateKey' is possibly 'undefined'.
-TEST_EXIT:2
+TAP version 13
+# Subtest: Clear connector authenticates, signs each REST GET and maps custody, collateral and order history
+ok 1 - Clear connector authenticates, signs each REST GET and maps custody, collateral and order history
+  ---
+  duration_ms: 17.715363
+  type: 'test'
+  ...
+# Subtest: Clear connector maps auth errors safely and never echoes credentials
+not ok 2 - Clear connector maps auth errors safely and never echoes credentials
+  ---
+  duration_ms: 8.088152
+  type: 'test'
+  location: '/home/runner/work/onstack-qualo-openbroker/onstack-qualo-openbroker/dist/test/clear.test.js:150:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(!serialized.includes('BEGIN PRIVATE KEY'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    Object.<anonymous> (file:///home/runner/work/onstack-qualo-openbroker/onstack-qualo-openbroker/dist/test/clear.test.js:163:16)
+    expectedException (node:assert:576:17)
+    expectsError (node:assert:701:21)
+    Function.rejects (node:assert:767:3)
+    async TestContext.<anonymous> (file:///home/runner/work/onstack-qualo-openbroker/onstack-qualo-openbroker/dist/test/clear.test.js:156:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: Clear connector validates credentials and transaction dates
+ok 3 - Clear connector validates credentials and transaction dates
+  ---
+  duration_ms: 1.466752
+  type: 'test'
+  ...
+# Subtest: Clear is registered as a read-only broker in the default registry
+ok 4 - Clear is registered as a read-only broker in the default registry
+  ---
+  duration_ms: 0.536418
+  type: 'test'
+  ...
+# Subtest: Trading 212 connector fulfills the contract against mocked HTTP
+ok 5 - Trading 212 connector fulfills the contract against mocked HTTP
+  ---
+  duration_ms: 6.674609
+  type: 'test'
+  ...
+# Subtest: Trading 212 connector maps HTTP errors and never echoes credentials
+ok 6 - Trading 212 connector maps HTTP errors and never echoes credentials
+  ---
+  duration_ms: 1.725207
+  type: 'test'
+  ...
+# Subtest: eToro connector fulfills the contract against mocked HTTP
+ok 7 - eToro connector fulfills the contract against mocked HTTP
+  ---
+  duration_ms: 3.044048
+  type: 'test'
+  ...
+# Subtest: eToro connector maps auth and permission errors and never echoes credentials
+ok 8 - eToro connector maps auth and permission errors and never echoes credentials
+  ---
+  duration_ms: 0.817446
+  type: 'test'
+  ...
+# Subtest: Alpaca connector fulfills the contract against mocked HTTP
+ok 9 - Alpaca connector fulfills the contract against mocked HTTP
+  ---
+  duration_ms: 8.09317
+  type: 'test'
+  ...
+# Subtest: Alpaca connector maps errors, validates input and uses the live host by default
+ok 10 - Alpaca connector maps errors, validates input and uses the live host by default
+  ---
+  duration_ms: 2.192282
+  type: 'test'
+  ...
+# Subtest: credentials are encrypted per user and fail closed on tampering or wrong user
+ok 11 - credentials are encrypted per user and fail closed on tampering or wrong user
+  ---
+  duration_ms: 5.08881
+  type: 'test'
+  ...
+# Subtest: live-check env parser handles comments, exports and quotes without running code
+ok 12 - live-check env parser handles comments, exports and quotes without running code
+  ---
+  duration_ms: 2.055658
+  type: 'test'
+  ...
+# Subtest: live-check picks requested or single complete broker and rejects ambiguity
+ok 13 - live-check picks requested or single complete broker and rejects ambiguity
+  ---
+  duration_ms: 0.85379
+  type: 'test'
+  ...
+# Subtest: live-check runs DEMO and prints a safe summary
+ok 14 - live-check runs DEMO and prints a safe summary
+  ---
+  duration_ms: 4.83998
+  type: 'test'
+  ...
+# Subtest: live-check runs Alpaca connect and sync with env credentials
+ok 15 - live-check runs Alpaca connect and sync with env credentials
+  ---
+  duration_ms: 3.612564
+  type: 'test'
+  ...
+# Subtest: live-check reports missing env names and broker errors without echoing credentials
+ok 16 - live-check reports missing env names and broker errors without echoing credentials
+  ---
+  duration_ms: 1.129701
+  type: 'test'
+  ...
+# Subtest: OAuth begin and complete encrypt tokens and store a connection
+ok 17 - OAuth begin and complete encrypt tokens and store a connection
+  ---
+  duration_ms: 6.084371
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 16
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 667.330205
+TEST_EXIT:1
 
 > @onstack/openbroker@1.0.0 typecheck
 > tsc -p tsconfig.json --noEmit
 
-test/clear.test.ts(88,15): error TS18048: 'connected.credentials.privateKey' is possibly 'undefined'.
-TYPECHECK_EXIT:2
+TYPECHECK_EXIT:0
