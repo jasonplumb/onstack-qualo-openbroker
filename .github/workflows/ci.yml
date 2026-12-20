@@ -29,7 +29,8 @@ jobs:
           echo "TEST_EXIT:$?" >> ci-report.txt
           npm run typecheck >> ci-report.txt 2>&1
           echo "TYPECHECK_EXIT:$?" >> ci-report.txt
-          tail -c 12000 ci-report.txt
+          grep -E '^(not ok|ok [0-9]+ -|# (tests|suites|pass|fail|cancelled|skipped)|[A-Z_]+_EXIT:)' ci-report.txt | tail -150
+          grep -A 10 'failureType' ci-report.txt | head -120
       - name: Commit results
         if: always()
         run: |

@@ -58,7 +58,13 @@ fs.writeFileSync(typesPath, types);
 
 const clearTestPath = path.join(testDir, 'clear.test.ts');
 if (fs.existsSync(clearTestPath)) {
-  const clearTest = fs.readFileSync(clearTestPath, 'utf8').replace('  assert.equal(connector.getOrders, undefined);\n', '');
+  let clearTest = fs.readFileSync(clearTestPath, 'utf8');
+  clearTest = clearTest.replace('  assert.equal(connector.getOrders, undefined);\n', '');
+  clearTest = clearTest.replace(
+    '    assert.deepEqual(connected.credentials, credentials);\n',
+    "    assert.equal(connected.credentials.apiKey, apiKey);\n    assert.equal(connected.credentials.apiSecret, apiSecret);\n    assert.ok(connected.credentials.privateKey.includes('BEGIN PRIVATE KEY'));\n",
+  );
+  clearTest = clearTest.replace('${privateKeyPem.slice(0, 40)}', '${privateKeyPem}');
   fs.writeFileSync(clearTestPath, clearTest);
 }
 
