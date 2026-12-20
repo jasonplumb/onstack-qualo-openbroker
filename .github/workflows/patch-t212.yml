@@ -1,0 +1,31 @@
+name: Patch T212 cache
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Patch
+        run: node scripts/patch-t212-cache.mjs
+      - name: Build and test
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+          npm run typecheck
+      - name: Commit
+        run: |
+          git config user.name "onstack-bot"
+          git config user.email "bot@onstack.local"
+          git add -A
+          git commit -m "Reuse Trading 212 account summary across listAccounts and getBalances in one sync"
+          git pull --rebase || true
+          git push
