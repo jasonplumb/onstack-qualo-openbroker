@@ -1,5 +1,5 @@
 
-added 9 packages in 4s
+added 9 packages in 2s
 ALPACA	OK	https://alpaca.markets/icon.svg?icon.1dwli_jc6vl-f.svg
 INTERACTIVE_BROKERS	OK	https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png
 MOOMOO	OK	https://www.google.com/s2/favicons?domain=www.moomoo.com&sz=128

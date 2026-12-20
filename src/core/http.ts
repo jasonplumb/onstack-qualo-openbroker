@@ -19,13 +19,13 @@ function buildUrl(url: string, query?: HttpRequest['query']): string {
 }
 
 function extractBrokerMessage(data: unknown): string | undefined {
-  if (typeof data === 'string') return data.replace(/\s+/g, ' ').trim().slice(0, 300) || undefined;
+  if (typeof data === 'string') return data.replace(/\s+/g, ' ').trim() || undefined;
   if (typeof data !== 'object' || data === null) return undefined;
   const record = data as Record<string, unknown>;
   for (const key of ['message', 'error', 'errorMessage', 'title', 'detail']) {
     const value = record[key];
     if (typeof value === 'string' && value.trim().length > 0) {
-      return value.replace(/\s+/g, ' ').trim().slice(0, 300);
+      return value.replace(/\s+/g, ' ').trim();
     }
   }
   return undefined;
