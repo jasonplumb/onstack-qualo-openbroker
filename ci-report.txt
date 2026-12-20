@@ -1,5 +1,5 @@
 
-added 3 packages in 839ms
+added 3 packages in 2s
 INSTALL_EXIT:0
 
 > @onstack/openbroker@1.0.0 test
