@@ -34,12 +34,24 @@ jobs:
             const fs = require('fs');
             const load = (p) => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return []; } };
             const hist = load('gl-history.json');
-            const tree = load('gl-tree.json');
-            const lines = ['# Secrets scan', '', 'Tool: gitleaks (full git history and current tree)', '', 'History findings: ' + hist.length, 'Current tree findings: ' + tree.length, ''];
+            const treeAll = load('gl-tree.json');
+            const tree = treeAll.filter((f) => !/^(gl-|ci-report|SECURITY|scan-log)/.test(f.File || ''));
+            const lines = ['# Secrets scan', '', 'Tool: gitleaks (full git history and current tree)', '', 'History findings: ' + hist.length, 'Current tree findings (excluding scan artefacts): ' + tree.length, ''];
             const add = (title, list) => { if (!list.length) return; lines.push('## ' + title, '', '| Rule | File | Commit | Line |', '| --- | --- | --- | --- |'); for (const f of list) lines.push('| ' + f.RuleID + ' | ' + (f.File || '') + ' | ' + String(f.Commit || '').slice(0, 12) + ' | ' + (f.StartLine || '') + ' |'); lines.push(''); };
             add('History', hist);
             add('Current tree', tree);
-            lines.push('Secret values are intentionally not written to this report.');
+            lines.push('## Redacted match context', '');
+            const seen = new Set();
+            for (const f of [...hist, ...tree]) {
+              const key = f.RuleID + '|' + (f.File || '') + '|' + (f.StartLine || '');
+              if (seen.has(key)) continue;
+              seen.add(key);
+              let m = String(f.Match || '');
+              if (f.Secret) m = m.split(String(f.Secret)).join('[redacted]');
+              m = m.replace(/\s+/g, ' ').slice(0, 140);
+              lines.push('- ' + f.RuleID + ' | ' + (f.File || '') + ':' + (f.StartLine || '') + ' | ' + m);
+            }
+            lines.push('', 'Secret values are intentionally not written to this report.');
             fs.writeFileSync('SECURITY-SCAN.md', lines.join('\n') + '\n');
           "
           cat SECURITY-SCAN.md
