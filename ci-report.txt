@@ -1,0 +1,141 @@
+
+added 3 packages in 2s
+INSTALL_EXIT:0
+
+> @onstack/openbroker@1.0.0 test
+> npm run build && node --test dist/test/*.test.js
+
+
+> @onstack/openbroker@1.0.0 build
+> npm run clean && tsc -p tsconfig.json
+
+
+> @onstack/openbroker@1.0.0 clean
+> node -e "require('node:fs').rmSync('dist',{recursive:true,force:true})"
+
+src/core/openbroker.ts(311,7): error TS2561: Object literal may only specify known properties, but 'userId' does not exist in type 'ConnectorContext'. Did you mean to write 'userid'?
+src/core/openbroker.ts(459,55): error TS2345: Argument of type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+src/core/openbroker.ts(462,56): error TS2345: Argument of type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+src/core/openbroker.ts(463,58): error TS2345: Argument of type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+src/core/openbroker.ts(464,64): error TS2345: Argument of type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+src/core/openbroker.ts(518,11): error TS2561: Object literal may only specify known properties, but 'userId' does not exist in type 'ConnectorContext'. Did you mean to write 'userid'?
+test/clear.test.ts(79,26): error TS2339: Property 'getOrders' does not exist on type 'ClearConnector'.
+test/connector-contract.test.ts(155,49): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(163,48): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(173,50): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(191,56): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(272,34): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(280,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(371,49): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(379,48): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(389,50): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(409,56): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(487,34): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(667,49): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(676,48): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(688,53): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(724,56): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(795,51): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(807,49): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(835,30): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(911,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(917,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(925,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(937,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(962,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(984,5): error TS2561: Object literal may only specify known properties, but 'userId' does not exist in type 'ConnectorContext'. Did you mean to write 'userid'?
+test/connector-contract.test.ts(991,30): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+TEST_EXIT:2
+
+> @onstack/openbroker@1.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+src/core/openbroker.ts(311,7): error TS2561: Object literal may only specify known properties, but 'userId' does not exist in type 'ConnectorContext'. Did you mean to write 'userid'?
+src/core/openbroker.ts(459,55): error TS2345: Argument of type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+src/core/openbroker.ts(462,56): error TS2345: Argument of type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+src/core/openbroker.ts(463,58): error TS2345: Argument of type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+src/core/openbroker.ts(464,64): error TS2345: Argument of type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: Credentials; http: HttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+src/core/openbroker.ts(518,11): error TS2561: Object literal may only specify known properties, but 'userId' does not exist in type 'ConnectorContext'. Did you mean to write 'userid'?
+test/clear.test.ts(79,26): error TS2339: Property 'getOrders' does not exist on type 'ClearConnector'.
+test/connector-contract.test.ts(155,49): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(163,48): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(173,50): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(191,56): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(272,34): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(280,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; accountType: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(371,49): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(379,48): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(389,50): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(409,56): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(487,34): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; userKey: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(667,49): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(676,48): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(688,53): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(724,56): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(795,51): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(807,49): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(835,30): error TS2345: Argument of type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; http: MockHttpClient; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(911,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(917,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(925,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(937,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(962,34): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+test/connector-contract.test.ts(984,5): error TS2561: Object literal may only specify known properties, but 'userId' does not exist in type 'ConnectorContext'. Did you mean to write 'userid'?
+test/connector-contract.test.ts(991,30): error TS2345: Argument of type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' is not assignable to parameter of type 'ConnectorContext'.
+  Property 'userid' is missing in type '{ http: MockHttpClient; userId: string; credentials: { apiKey: string; apiSecret: string; environment: string; }; clock: () => Date; }' but required in type 'ConnectorContext'.
+TYPECHECK_EXIT:2

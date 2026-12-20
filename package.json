@@ -1,7 +1,7 @@
 {
-  "name": "openbroker",
-  "version": "0.1.0",
-  "description": "Reusable read-first broker connector library with normalized accounts, balances, positions and transactions.",
+  "name": "@onstack/openbroker",
+  "version": "1.0.0",
+  "description": "Read-only broker connector library with normalized accounts, balances, positions and transactions.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/src/index.js",
@@ -15,17 +15,18 @@
   },
   "files": [
     "dist/src",
-    "docs",
+    "assets",
+    "examples",
     "README.md",
     "LICENSE"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jasonplumb/openbroker.git"
+    "url": "git+https://github.com/jasonplumb/onstack-qualo-openbroker.git"
   },
-  "homepage": "https://github.com/jasonplumb/openbroker#readme",
+  "homepage": "https://github.com/jasonplumb/onstack-qualo-openbroker#readme",
   "bugs": {
-    "url": "https://github.com/jasonplumb/openbroker/issues"
+    "url": "https://github.com/jasonplumb/onstack-qualo-openbroker/issues"
   },
   "engines": {
     "node": ">=20"
@@ -34,19 +35,23 @@
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "npm run clean && tsc -p tsconfig.json",
     "prepare": "npm run build",
+    "prepack": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && node --test dist/test/*.test.js",
     "example": "npm run build && node dist/examples/demo-sync.js",
-    "live-check": "npm run build && node dist/src/cli/live-check.js",
-    "prepack": "npm run build"
+    "live-check": "npm run build && node dist/src/cli/live-check.js"
   },
   "keywords": [
     "broker",
     "portfolio",
+    "openbroker",
+    "onstack",
+    "read-only",
     "trading212",
     "etoro",
     "alpaca",
-    "openbroker"
+    "clear",
+    "xp"
   ],
   "devDependencies": {
     "@types/node": "^24.0.0",

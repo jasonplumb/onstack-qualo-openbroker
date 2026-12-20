@@ -291,7 +291,7 @@ export interface ConnectionSummary {
 }
 
 export type AuthRequest =
-  | :{type: 'credentials'; credentials: Credentials}
+  | {type: 'credentials'; credentials: Credentials}
   | {type: 'oauth'; stage: 'begin'; redirectUri?: string}
   | {
       type: 'oauth';
@@ -351,7 +351,7 @@ export interface ConnectorContext extends ConnectorRuntime {
   credentials: Credentials;
 }
 
-2.*
+/**
  * The one interface every broker connector implements.
  * Read methods return normalized data. Keys arrive only in memory through CustomerContext.
  */
