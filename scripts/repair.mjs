@@ -3,28 +3,15 @@ import path from 'node:path';
 
 const root = process.cwd();
 const CONNECTORS = {
-  alpaca: 'AlpacaConnector',
-  binance: 'BinanceConnector',
-  clear: 'ClearConnector',
-  coinbase: 'CoinbaseConnector',
-  demo: 'DemoConnector',
-  etoro: 'EtoroConnector',
-  generic: 'GenericBrokerConnector',
-  'interactive-brokers': 'InteractiveBrokersConnector',
-  kraken: 'KrakenConnector',
-  moomoo: 'MoomooConnector',
-  questrade: 'QuestradeConnector',
-  tradestation: 'TradeStationConnector',
-  tradier: 'TradierConnector',
-  trading212: 'Trading212Connector',
-  upstox: 'UpstoxConnector',
-  webull: 'WebullConnector',
-  zerodha: 'ZerodhaConnector',
+  alpaca: 'AlpacaConnector', binance: 'BinanceConnector', clear: 'ClearConnector', coinbase: 'CoinbaseConnector',
+  demo: 'DemoConnector', etoro: 'EtoroConnector', generic: 'GenericBrokerConnector',
+  'interactive-brokers': 'InteractiveBrokersConnector', kraken: 'KrakenConnector', moomoo: 'MoomooConnector',
+  questrade: 'QuestradeConnector', tradestation: 'TradeStationConnector', tradier: 'TradierConnector',
+  trading212: 'Trading212Connector', upstox: 'UpstoxConnector', webull: 'WebullConnector', zerodha: 'ZerodhaConnector',
 };
 const REGISTERED = [
-  'demo', 'trading212', 'etoro', 'alpaca', 'interactive-brokers', 'questrade',
-  'coinbase', 'moomoo', 'binance', 'kraken', 'tradestation', 'tradier',
-  'upstox', 'webull', 'zerodha', 'clear',
+  'demo', 'trading212', 'etoro', 'alpaca', 'interactive-brokers', 'questrade', 'coinbase', 'moomoo',
+  'binance', 'kraken', 'tradestation', 'tradier', 'upstox', 'webull', 'zerodha', 'clear',
 ];
 
 const connectorsDir = path.join(root, 'src/connectors');
@@ -36,10 +23,8 @@ for (const entry of fs.readdirSync(connectorsDir, { withFileTypes: true })) {
     fs.rmSync(path.join(connectorsDir, name), { force: true });
   }
 }
+for (const p of ['docs', 'notbuildable.md', 'tmp_test.txt']) fs.rmSync(path.join(root, p), { recursive: true, force: true });
 
-for (const p of ['docs', 'notbuildable.md', 'tmp_test.txt']) {
-  fs.rmSync(path.join(root, p), { recursive: true, force: true });
-}
 const keepTests = new Set(['helpers.ts', 'keys.test.ts', 'oauth.test.ts', 'live-check.test.ts', 'connector-contract.test.ts', 'clear.test.ts']);
 const testDir = path.join(root, 'test');
 for (const name of fs.readdirSync(testDir)) {
@@ -62,15 +47,13 @@ if (fs.existsSync(clearTestPath)) {
   clearTest = clearTest.replace('  assert.equal(connector.getOrders, undefined);\n', '');
   clearTest = clearTest.replace(
     '    assert.deepEqual(connected.credentials, credentials);\n',
-    "    assert.equal(connected.credentials.apiKey, apiKey);\n    assert.equal(connected.credentials.apiSecret, apiSecret);\n    assert.ok(connected.credentials.privateKey.includes('BEGIN PRIVATE KEY'));\n",
+    "    assert.equal(connected.credentials.apiKey, apiKey);\n    assert.equal(connected.credentials.apiSecret, apiSecret);\n    assert.ok(connected.credentials.privateKey?.includes('BEGIN PRIVATE KEY'));\n",
   );
   clearTest = clearTest.replace('${privateKeyPem.slice(0, 40)}', '${privateKeyPem}');
   fs.writeFileSync(clearTestPath, clearTest);
 }
 
-const imports = Object.entries(CONNECTORS)
-  .map(([dir, cls]) => `import { ${cls} } from './${dir}/index.js';`)
-  .join('\n');
+const imports = Object.entries(CONNECTORS).map(([dir, cls]) => `import { ${cls} } from './${dir}/index.js';`).join('\n');
 const registryLines = REGISTERED.map((dir) => `    .register(new ${CONNECTORS[dir]}())`).join('\n');
 fs.writeFileSync(
   path.join(connectorsDir, 'index.ts'),
@@ -100,10 +83,7 @@ const pkg = {
   type: 'module',
   main: './dist/src/index.js',
   types: './dist/src/index.d.ts',
-  exports: {
-    '.': { types: './dist/src/index.d.ts', default: './dist/src/index.js' },
-    './package.json': './package.json',
-  },
+  exports: { '.': { types: './dist/src/index.d.ts', default: './dist/src/index.js' }, './package.json': './package.json' },
   files: ['dist/src', 'assets', 'examples', 'README.md', 'LICENSE'],
   repository: { type: 'git', url: 'git+https://github.com/jasonplumb/onstack-qualo-openbroker.git' },
   homepage: 'https://github.com/jasonplumb/onstack-qualo-openbroker#readme',

@@ -30,11 +30,19 @@ jobs:
           npm run typecheck >> ci-report.txt 2>&1
           echo "TYPECHECK_EXIT:$?" >> ci-report.txt
           grep -E 'error TS|not ok|_EXIT|# (tests|pass|fail)' ci-report.txt | head -100
+      - name: Fetch real broker logos
+        if: always()
+        run: |
+          set +e
+          npm install --no-save --no-audit --no-fund sharp > icons-log.txt 2>&1
+          node scripts/icons.mjs >> icons-log.txt 2>&1
+          echo "ICONS_EXIT:$?" >> icons-log.txt
+          cat icons-report.txt 2>/dev/null || tail -30 icons-log.txt
       - name: Commit results
         if: always()
         run: |
           git config user.name "onstack-bot"
           git config user.email "bot@onstack.local"
           git add -A
-          git commit -m "Repair package tree and record build/test report" || true
+          git commit -m "Repair package tree, fetch logos and record build/test report" || true
           git push
