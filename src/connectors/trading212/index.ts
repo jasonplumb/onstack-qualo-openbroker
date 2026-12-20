@@ -264,6 +264,20 @@ async function fetchSummary(
   return summary;
 }
 
+const summaryCache = new WeakMap<object, Promise<T212AccountSummary>>();
+
+function fetchSummaryCached(
+  context: ConnectorContext,
+  credentials: T212Credentials,
+): Promise<T212AccountSummary> {
+  let pending = summaryCache.get(context);
+  if (pending === undefined) {
+    pending = fetchSummary(context.http, credentials);
+    summaryCache.set(context, pending);
+  }
+  return pending;
+}
+
 async function fetchOptionalPages<T>(
   http: HttpClient,
   path: string,
@@ -637,13 +651,13 @@ export class Trading212Connector implements Connector {
 
   async listAccounts(context: ConnectorContext): Promise<Account[]> {
     const credentials = normalizeCredentials(context.credentials);
-    const summary = await fetchSummary(context.http, credentials);
+    const summary = await fetchSummaryCached(context, credentials);
     return [mapAccount(summary, credentials.accountType, credentials.environment)];
   }
 
   async getBalances(context: ConnectorContext, _accountId: string): Promise<Balance[]> {
     const credentials = normalizeCredentials(context.credentials);
-    const summary = await fetchSummary(context.http, credentials);
+    const summary = await fetchSummaryCached(context, credentials);
     const currency = requireString(BROKER_ID, summary.currency, 'account.currency');
     const available = optionalNumber(summary.cash?.availableToTrade);
     const inPies = optionalNumber(summary.cash?.inPies);
