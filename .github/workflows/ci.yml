@@ -20,7 +20,9 @@ jobs:
       - name: Repair tree
         run: node scripts/repair.mjs
       - name: Install, build and test
+        if: always()
         run: |
+          set +e
           npm install --ignore-scripts --no-audit --no-fund > ci-report.txt 2>&1
           echo "INSTALL_EXIT:$?" >> ci-report.txt
           npm test >> ci-report.txt 2>&1
@@ -29,6 +31,7 @@ jobs:
           echo "TYPECHECK_EXIT:$?" >> ci-report.txt
           tail -c 12000 ci-report.txt
       - name: Commit results
+        if: always()
         run: |
           git config user.name "onstack-bot"
           git config user.email "bot@onstack.local"
