@@ -1,0 +1,28 @@
+name: Restore test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore and patch test
+        run: |
+          git show 59de102e96014931550866553e732cbcdeccba6f:test/connector-contract.test.ts > test/connector-contract.test.ts
+          sed -i "s/assert.deepEqual(instrumentRequest?.query?.instrumentIds, \['1001'\]);/assert.equal(instrumentRequest?.query?.instrumentIds, '1001');/" test/connector-contract.test.ts
+          grep -n "instrumentIds" test/connector-contract.test.ts
+      - name: Commit
+        run: |
+          git config user.name "onstack-bot"
+          git config user.email "bot@onstack.local"
+          git add -A
+          git commit -m "Restore connector contract test and assert comma-separated eToro instrumentIds"
+          git pull --rebase || true
+          git push
