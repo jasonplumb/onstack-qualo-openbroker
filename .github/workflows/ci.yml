@@ -19,8 +19,8 @@ jobs:
           node-version: 22
       - name: Repair tree
         run: |
-          sed -i "s/connected.credentials.privateKey.includes/connected.credentials.privateKey?.includes/" test/clear.test.ts
           node scripts/repair.mjs
+          node scripts/fix-core.mjs
       - name: Install, build and test
         if: always()
         run: |
@@ -34,6 +34,7 @@ jobs:
           TYPECHECK_EXIT=$?
           echo "TYPECHECK_EXIT:$TYPECHECK_EXIT" >> ci-report.txt
           grep -E 'error TS|not ok|_EXIT|# (tests|pass|fail)' ci-report.txt | head -100
+          grep -A 16 'not ok' ci-report.txt | head -120
           if [ "$TEST_EXIT" != "0" ] || [ "$TYPECHECK_EXIT" != "0" ]; then exit 1; fi
       - name: Fetch real broker logos
         if: always()
@@ -52,4 +53,5 @@ jobs:
           git config user.email "bot@onstack.local"
           git add -A
           git commit -m "Repair package tree, fetch logos and record build/test report" || true
+          git pull --rebase || true
           git push
