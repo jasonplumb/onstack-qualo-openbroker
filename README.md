@@ -1,50 +1,51 @@
-# OpenBroker
+# @onstack/openbroker
 
-OpenBroker is a reusable, read-only broker connector library for Node.js and TypeScript. A host app connects a user's broker accounts with the user's own API keys or OAuth tokens. It then returns one normalized model for accounts, balances, positions and transactions. The host app does not need broker-specific code. OpenBroker does not place orders.
+OpenBroker is a reusable, read-only broker connector library for Node.js and TypeScript.
+It normalises accounts, balances, positions, transactions and (where the broker reports them
+read-only) orders from official broker APIs into one small, type-safe interface. It also provides
+encrypted credential storage, a connector registry and a sync service. No connector places,
+changes or cancels orders.
 
-It is the start of a replacement for a hosted brokerage aggregator. Today it ships 153 read-only connectors across the United States, Canada, the United Kingdom, Europe, India, Asia-Pacific, Latin America and global crypto exchanges, plus a key-free `DEMO` connector. It reads accounts, balances, positions, transactions and (where the broker exposes them) orders. Write access is not implemented.
-
-> **Unofficial project.** OpenBroker is not affiliated with, endorsed by, or sponsored by Alpaca, Trading 212, eToro, or any other broker. All trademarks belong to their owners.
-
-## What it does
-
-- **One connector interface.** Every broker implements `connect`, `listAccounts`, `getBalances`, `getPositions`, `getTransactions` and `disconnect`. Brokers that expose orders also implement `getOrders`.
-- **One normalized model.** Accounts, balances, positions, transactions and orders use decimal strings, ISO currencies and ISO timestamps. Fields a broker cannot supply are `null` and explained in `fieldNotes`.
-- **One broker registry.** A host calls `openbroker.connect('TRADING212', userId, keys)` and `openbroker.sync(userId)`. Adding a broker adds one folder under `src/connectors/` and one line in the registry.
-- **Host-owned storage.** The host supplies a `StorageAdapter`. No database is shipped.
-- **Encrypted credentials.** Keys are encrypted per user with AES-256-GCM before storage. They are never logged, and broker error messages are redacted.
-- **Key-free demo.** The `DEMO` connector runs the whole flow with no broker account.
+It powers the broker layer of [Qualo](https://qualo.io) and is distributed as a GitHub package only
+(no npm registry release): `@onstack/openbroker` builds itself on install with the `prepare` script.
 
 ## Install
 
-The package is not published on npm yet. Install it from GitHub (the repo is private, so the account needs access):
-
 ```bash
-npm install github:jasonplumb/openbroker
+npm install github:jasonplumb/onstack-qualo-openbroker#v1.0.0
 ```
 
-After an npm release:
+Pin the tag `v1.0.0`. npm runs `prepare` (`npm run build`) so `dist/src` is compiled on install.
 
-```bash
-npm install openbroker
+## What it does
+
+- **One interface.** Every connector implements `Connector` with `connect`, `listAccounts`,
+  `getBalances`, `getPositions`, `getTransactions`, optional read-only `getOrders` and `disconnect`.
+- **Normalised output.** Amounts are canonical decimal strings, timestamps are ISO 8601 UTC,
+  ids and broker ids are stable, and every derived or missing field carries a `fieldNotes` entry.
+- **Safe by default.** Connectors are read-only (`capabilities: { read: true, write: false }`),
+  never log credentials, redact secrets from broker error messages and throw `OpenBrokerError`
+  values with stable codes.
+- **Encrypted credentials.** API keys are encrypted with AES-256-GCM per user and broker through a
+  pluggable `StorageAdapter` (`MemoryStorage` is included for tests and demos).
+- **Testable transport.** Connectors receive an injectable `HttpClient`, so every connector is
+  unit tested against mocked responses with no network access.
+
+## How it works
+
+```
+src/core/            types, errors, decimal math, encryption, HTTP, registry, OpenBroker service
+src/connectors/      one folder per broker plus the registry (src/connectors/index.ts)
+test/                node:test suites with MockHttpClient
+assets/icons/        64x64 PNG logos for the supported brokers
 ```
 
-To work on the library itself:
-
-```bash
-git clone https://github.com/jasonplumb/openbroker.git
-cd openbroker
-npm install
-npm test
-npm run example
-```
-
-## Quick start
-
-This script needs no broker keys. It connects the demo connector, syncs both demo accounts and prints normalized data.
+The host creates one `OpenBroker` instance with a storage adapter and a stable encryption key,
+connects each user's brokers, then calls `sync(userId)`. `OpenBroker` decrypts the credentials in
+memory, passes a `ConnectorContext` to the connector and returns a `SyncResult`.
 
 ```js
-import { createOpenBroker, generateEncryptionKey, MemoryStorage } from 'openbroker';
+import { createOpenBroker, generateEncryptionKey, MemoryStorage } from '@onstack/openbroker';
 
 // MemoryStorage and a random key are for this local demo only.
 // Production: use your database StorageAdapter and a stable key from a secret manager.
@@ -57,11 +58,10 @@ const userId = 'user_123';
 
 await openbroker.connect('DEMO', userId);
 const result = await openbroker.sync(userId);
-
 console.log(JSON.stringify(result, null, 2));
 ```
 
-Connect a real broker with the user's own key:
+Connect a real broker with the user's own credentials:
 
 ```js
 await openbroker.connect('TRADING212', userId, {
@@ -70,322 +70,141 @@ await openbroker.connect('TRADING212', userId, {
   accountType: 'invest', // or 'isa'
 });
 
-await openbroker.connect('ETORO', userId, {
-  apiKey: process.env.ETORO_API_KEY, // x-api-key
-  userKey: process.env.ETORO_USER_KEY, // x-user-key
-});
-
-await openbroker.connect('ALPACA', userId, {
-  apiKey: process.env.ALPACA_API_KEY,
-  apiSecret: process.env.ALPACA_API_SECRET,
-  environment: 'live', // or 'paper' for paper keys
-});
-
-await openbroker.connect('INTERACTIVE_BROKERS', userId, {
-  token: process.env.IBKR_FLEX_TOKEN,
-  queryId: process.env.IBKR_FLEX_QUERY_ID,
-});
-
-await openbroker.connect('QUESTRADE', userId, {
-  refreshToken: process.env.QUESTRADE_REFRESH_TOKEN,
-  // or: accessToken: '...', apiServer: 'https://api01.iq.questrade.com/'
-});
-
-await openbroker.connect('COINBASE', userId, {
-  apiKeyName: process.env.COINBASE_API_KEY_NAME,
-  privateKey: process.env.COINBASE_PRIVATE_KEY,
-});
-
-await openbroker.connect('MOOMOO', userId, { accessToken: process.env.MOOMOO_ACCESS_TOKEN });
-
-await openbroker.connect('BINANCE', userId, {
-  apiKey: process.env.BINANCE_API_KEY,
-  apiSecret: process.env.BINANCE_API_SECRET,
-  symbols: 'BTCUSDT,ETHUSDT', // optional, used for trade/order history
-});
-
-await openbroker.connect('KRAKEN', userId, {
-  apiKey: process.env.KRAKEN_API_KEY,
-  apiSecret: process.env.KRAKEN_API_SECRET, // base64 private key from Kraken
-});
-
-await openbroker.connect('TRADESTATION', userId, {
-  accessToken: process.env.TRADESTATION_ACCESS_TOKEN,
-  environment: 'live', // or 'sim' for TradeStation Simulated Trading
-});
-
-await openbroker.connect('TRADIER', userId, {
-  accessToken: process.env.TRADIER_ACCESS_TOKEN,
-  environment: 'live', // or 'sandbox'
-});
-
-await openbroker.connect('UPSTOX', userId, { accessToken: process.env.UPSTOX_ACCESS_TOKEN });
-
-await openbroker.connect('WEBULL', userId, {
-  appKey: process.env.WEBULL_APP_KEY,
-  appSecret: process.env.WEBULL_APP_SECRET,
-  accessToken: process.env.WEBULL_ACCESS_TOKEN,
-  environment: 'live', // or 'sandbox'
-});
-
-await openbroker.connect('ZERODHA', userId, {
-  apiKey: process.env.ZERODHA_API_KEY,
-  accessToken: process.env.ZERODHA_ACCESS_TOKEN,
+await openbroker.connect('CLEAR', userId, {
+  apiKey: process.env.CLEAR_API_KEY,
+  apiSecret: process.env.CLEAR_API_SECRET,
+  privateKey: process.env.CLEAR_PRIVATE_KEY, // RSA private key in PEM format
 });
 ```
 
-A runnable version of the demo is in [`examples/demo-sync.ts`](examples/demo-sync.ts). Run it with `npm run example`. Set `ALPACA_API_KEY` and `ALPACA_API_SECRET` (and optionally `ALPACA_ENVIRONMENT=paper`) to include a real Alpaca account in that sync.
+A runnable demo is in [`examples/demo-sync.ts`](examples/demo-sync.ts). Run it with
+`npm run example`. Set `ALPACA_API_KEY` and `ALPACA_API_SECRET` (and optionally
+`ALPACA_ENVIRONMENT=paper`) to include a real Alpaca account in that sync.
+
+## Required environment names
+
+The library reads no environment variables itself. These are the names Qualo and the example use;
+no key values are committed to this repository. Use a secret manager in production.
+
+| Broker | Environment names | Credential fields |
+| --- | --- | --- |
+| host | `OPENBROKER_ENCRYPTION_KEY` (32 bytes hex/base64 or 32 chars) | `encryptionKey` option |
+| `DEMO` | none | none |
+| `ALPACA` | `ALPACA_API_KEY`, `ALPACA_API_SECRET`, `ALPACA_ENVIRONMENT` (optional, `paper` or `live`) | `apiKey`, `apiSecret`, `environment` |
+| `INTERACTIVE_BROKERS` | `IBKR_FLEX_TOKEN`, `IBKR_FLEX_QUERY_ID` | `token`, `queryId` |
+| `MOOMOO` | `MOOMOO_ACCESS_TOKEN` | `accessToken` |
+| `QUESTRADE` | `QUESTRADE_REFRESH_TOKEN` | `refreshToken` (or `accessToken` + `apiServer`) |
+| `TRADESTATION` | `TRADESTATION_ACCESS_TOKEN` | `accessToken`, `environment` (`live` or `sim`) |
+| `TRADIER` | `TRADIER_ACCESS_TOKEN` | `accessToken`, `environment` (`live` or `sandbox`) |
+| `WEBULL` | `WEBULL_APP_KEY`, `WEBULL_APP_SECRET`, `WEBULL_ACCESS_TOKEN` | `appKey`, `appSecret`, `accessToken`, `environment` |
+| `ETORO` | `ETORO_API_KEY`, `ETORO_USER_KEY` | `apiKey`, `userKey` |
+| `TRADING212` | `T212_API_KEY`, `T212_API_SECRET` | `apiKey`, `apiSecret`, `accountType` (`invest` or `isa`) |
+| `BINANCE` | `BINANCE_API_KEY`, `BINANCE_API_SECRET` | `apiKey`, `apiSecret`, optional `symbols` |
+| `COINBASE` | `COINBASE_API_KEY_NAME`, `COINBASE_PRIVATE_KEY` | `apiKeyName`, `privateKey` |
+| `KRAKEN` | `KRAKEN_API_KEY`, `KRAKEN_API_SECRET` | `apiKey`, `apiSecret` |
+| `UPSTOX` | `UPSTOX_ACCESS_TOKEN` | `accessToken` |
+| `ZERODHA` | `ZERODHA_API_KEY`, `ZERODHA_ACCESS_TOKEN` | `apiKey`, `accessToken` |
+| `CLEAR` | `CLEAR_API_KEY`, `CLEAR_API_SECRET`, `CLEAR_PRIVATE_KEY` | `apiKey`, `apiSecret`, `privateKey` (RSA PEM) |
+
+`CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
+(https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **153 connectors** (including a key-free `DEMO` connector). Each broker below has a connector in `src/connectors/` and an icon in `assets/icons/`. Connectors are read-only: they never place orders.
+OpenBroker ships **15 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
+read-only: they never place orders.
 
-**Write access column.** This column states whether that broker's *official API* allows write access to place or change orders. `Yes` means the official API supports placing or amending orders, even though OpenBroker connectors stay read-only today and never use that capability. `No` means the official API is read-only, has no documented order-placement endpoint, or write access could not be verified from official documentation. OpenBroker itself remains read-only: no connector places or changes orders.
+### United States & Canada (7)
 
-### United States & Canada (9)
-
-| | Broker | Id | Write access |
+| | Broker | Id | Auth |
 | --- | --- | --- | --- |
-| ![icon](assets/icons/ALPACA.png) | Alpaca | `ALPACA` | Yes |
-| ![icon](assets/icons/INTERACTIVE_BROKERS.png) | Interactive Brokers | `INTERACTIVE_BROKERS` | Yes |
-| ![icon](assets/icons/MOOMOO.png) | moomoo | `MOOMOO` | Yes |
-| ![icon](assets/icons/PUBLIC.png) | Public | `PUBLIC` | Yes |
-| ![icon](assets/icons/QUESTRADE.png) | Questrade | `QUESTRADE` | Yes |
-| ![icon](assets/icons/TRADESTATION.png) | TradeStation | `TRADESTATION` | Yes |
-| ![icon](assets/icons/TRADIER.png) | Tradier | `TRADIER` | Yes |
-| ![icon](assets/icons/WEBULL.png) | Webull | `WEBULL` | Yes |
-| ![icon](assets/icons/NDAX.png) | NDAX | `NDAX` | Yes |
+| ![Alpaca](assets/icons/ALPACA.png) | Alpaca | `ALPACA` | API key + secret |
+| ![Interactive Brokers](assets/icons/INTERACTIVE_BROKERS.png) | Interactive Brokers | `INTERACTIVE_BROKERS` | Flex token + query id |
+| ![moomoo](assets/icons/MOOMOO.png) | moomoo | `MOOMOO` | Access token |
+| ![Questrade](assets/icons/QUESTRADE.png) | Questrade | `QUESTRADE` | OAuth refresh token |
+| ![TradeStation](assets/icons/TRADESTATION.png) | TradeStation | `TRADESTATION` | OAuth access token |
+| ![Tradier](assets/icons/TRADIER.png) | Tradier | `TRADIER` | OAuth access token |
+| ![Webull](assets/icons/WEBULL.png) | Webull | `WEBULL` | App key + secret + access token |
 
-### United Kingdom & Europe (7)
+### United Kingdom & Europe (2)
 
-| | Broker | Id | Write access |
+| | Broker | Id | Auth |
 | --- | --- | --- | --- |
-| ![icon](assets/icons/CAPITAL_COM.png) | Capital.com | `CAPITAL_COM` | Yes |
-| ![icon](assets/icons/FIO.png) | Fio banka | `FIO` | No |
-| ![icon](assets/icons/FREEDOM.png) | Freedom Broker | `FREEDOM` | Yes |
-| ![icon](assets/icons/INDEXA.png) | Indexa Capital | `INDEXA` | No |
-| ![icon](assets/icons/KUZEY.png) | Kuzey Menkul | `KUZEY` | Yes |
-| ![icon](assets/icons/TRADING212.png) | Trading 212 | `TRADING212` | Yes |
-| ![icon](assets/icons/COMDIRECT.png) | comdirect | `COMDIRECT` | Yes |
+| ![eToro](assets/icons/ETORO.png) | eToro | `ETORO` | API key + user key |
+| ![Trading 212](assets/icons/TRADING212.png) | Trading 212 | `TRADING212` | API key + secret |
 
-### Global / multi-region (6)
+### Global crypto exchanges (3)
 
-| | Broker | Id | Write access |
+| | Broker | Id | Auth |
 | --- | --- | --- | --- |
-| ![icon](assets/icons/ETORO.png) | eToro | `ETORO` | Yes |
-| ![icon](assets/icons/IG.png) | IG | `IG` | Yes |
-| ![icon](assets/icons/OANDA.png) | OANDA | `OANDA` | Yes |
-| ![icon](assets/icons/TIGER.png) | Tiger Brokers | `TIGER` | Yes |
-| ![icon](assets/icons/SAXO.png) | Saxo Bank | `SAXO` | Yes |
-| ![icon](assets/icons/EXNESS.png) | Exness | `EXNESS` | Yes |
+| ![Binance](assets/icons/BINANCE.png) | Binance | `BINANCE` | API key + secret |
+| ![Coinbase](assets/icons/COINBASE.png) | Coinbase | `COINBASE` | API key name + private key |
+| ![Kraken](assets/icons/KRAKEN.png) | Kraken | `KRAKEN` | API key + private key |
 
-### India (35)
+### India (2)
 
-| | Broker | Id | Write access |
+| | Broker | Id | Auth |
 | --- | --- | --- | --- |
-| ![icon](assets/icons/ALICEBLUE.png) | Alice Blue | `ALICEBLUE` | Yes |
-| ![icon](assets/icons/ANGEL_ONE.png) | Angel One | `ANGEL_ONE` | Yes |
-| ![icon](assets/icons/DHAN.png) | Dhan | `DHAN` | Yes |
-| ![icon](assets/icons/ESPRESSO.png) | Espresso | `ESPRESSO` | Yes |
-| ![icon](assets/icons/FIVEPAISA.png) | 5paisa | `FIVEPAISA` | Yes |
-| ![icon](assets/icons/FLATTRADE.png) | Flattrade | `FLATTRADE` | Yes |
-| ![icon](assets/icons/FYERS.png) | Fyers | `FYERS` | Yes |
-| ![icon](assets/icons/ICICI_DIRECT.png) | ICICI Direct | `ICICI_DIRECT` | Yes |
-| ![icon](assets/icons/IIFL.png) | IIFL Securities | `IIFL` | Yes |
-| ![icon](assets/icons/INDMONEY.png) | INDmoney | `INDMONEY` | Yes |
-| ![icon](assets/icons/JMFINANCIAL.png) | JM Financial | `JMFINANCIAL` | Yes |
-| ![icon](assets/icons/KOTAK.png) | Kotak Securities | `KOTAK` | Yes |
-| ![icon](assets/icons/MOTILAL_OSWAL.png) | Motilal Oswal | `MOTILAL_OSWAL` | Yes |
-| ![icon](assets/icons/MSTOCK.png) | m.Stock (Mirae Asset) | `MSTOCK` | Yes |
-| ![icon](assets/icons/NUBRA.png) | Nubra | `NUBRA` | Yes |
-| ![icon](assets/icons/NUVAMA.png) | Nuvama Wealth | `NUVAMA` | Yes |
-| ![icon](assets/icons/PAYTM_MONEY.png) | Paytm Money | `PAYTM_MONEY` | Yes |
-| ![icon](assets/icons/PLCAPITAL.png) | PL Capital | `PLCAPITAL` | Yes |
-| ![icon](assets/icons/RUPEEZY.png) | Rupeezy | `RUPEEZY` | Yes |
-| ![icon](assets/icons/SAHI.png) | Sahi | `SAHI` | Yes |
-| ![icon](assets/icons/SAMCO.png) | SAMCO Securities | `SAMCO` | Yes |
-| ![icon](assets/icons/SHAREKHAN.png) | Sharekhan | `SHAREKHAN` | Yes |
-| ![icon](assets/icons/SHOONYA.png) | Shoonya (Finvasia) | `SHOONYA` | Yes |
-| ![icon](assets/icons/TRADEJINI.png) | Tradejini | `TRADEJINI` | Yes |
-| ![icon](assets/icons/UPSTOX.png) | Upstox | `UPSTOX` | Yes |
-| ![icon](assets/icons/VENTURA.png) | Ventura Securities | `VENTURA` | Yes |
-| ![icon](assets/icons/ZERODHA.png) | Zerodha | `ZERODHA` | Yes |
-| ![icon](assets/icons/GROWW.png) | Groww | `GROWW` | Yes |
-| ![icon](assets/icons/ZEBU.png) | Zebu (MYNT) | `ZEBU` | Yes |
-| ![icon](assets/icons/BIGUL.png) | Bigul | `BIGUL` | Yes |
-| ![icon](assets/icons/FIRSTOCK.png) | Firstock | `FIRSTOCK` | Yes |
-| ![icon](assets/icons/POCKETFUL.png) | Pocketful | `POCKETFUL` | Yes |
-| ![icon](assets/icons/DEFINEDGE.png) | Definedge Securities | `DEFINEDGE` | Yes |
-| ![icon](assets/icons/INDIRA.png) | Indira Securities | `INDIRA` | Yes |
-| ![icon](assets/icons/NIRMAL_BANG.png) | Nirmal Bang | `NIRMAL_BANG` | Yes |
+| ![Upstox](assets/icons/UPSTOX.png) | Upstox | `UPSTOX` | OAuth access token |
+| ![Zerodha](assets/icons/ZERODHA.png) | Zerodha | `ZERODHA` | API key + access token |
 
-### Asia-Pacific (12)
+### Brazil / South America (1)
 
-| | Broker | Id | Write access |
+| | Broker | Id | Auth |
 | --- | --- | --- | --- |
-| ![icon](assets/icons/DB_SECURITIES.png) | DB Securities | `DB_SECURITIES` | Yes |
-| ![icon](assets/icons/DNSE.png) | DNSE | `DNSE` | Yes |
-| ![icon](assets/icons/INNOVESTX.png) | InnovestX | `INNOVESTX` | Yes |
-| ![icon](assets/icons/KIS.png) | Korea Investment & Securities | `KIS` | Yes |
-| ![icon](assets/icons/KIWOOM.png) | Kiwoom Securities | `KIWOOM` | Yes |
-| ![icon](assets/icons/LS_SECURITIES.png) | LS Securities | `LS_SECURITIES` | Yes |
-| ![icon](assets/icons/NH_INVESTMENT.png) | NH Investment | `NH_INVESTMENT` | Yes |
-| ![icon](assets/icons/POEMS.png) | POEMS | `POEMS` | Yes |
-| ![icon](assets/icons/SSI.png) | SSI Securities | `SSI` | Yes |
-| ![icon](assets/icons/TCBS.png) | TCBS | `TCBS` | Yes |
-| ![icon](assets/icons/KB_SECURITIES.png) | KB Securities | `KB_SECURITIES` | Yes |
-| ![icon](assets/icons/SETTRADE.png) | Settrade Open API | `SETTRADE` | Yes |
+| ![Clear (XP)](assets/icons/CLEAR.png) | Clear (XP) | `CLEAR` | API key + secret + RSA private key (request body signing) |
 
-### Latin America (3)
-
-| | Broker | Id | Write access |
-| --- | --- | --- | --- |
-| ![icon](assets/icons/IOL.png) | InvertirOnline | `IOL` | Yes |
-| ![icon](assets/icons/PPI.png) | PPI | `PPI` | Yes |
-| ![icon](assets/icons/CLEAR.png) | Clear (XP) | `CLEAR` | Yes |
-
-### Crypto exchanges (20)
-
-| | Broker | Id | Write access |
-| --- | --- | --- | --- |
-| ![icon](assets/icons/BINANCE.png) | Binance | `BINANCE` | Yes |
-| ![icon](assets/icons/BITFLYER.png) | bitFlyer | `BITFLYER` | Yes |
-| ![icon](assets/icons/BITPANDA.png) | Bitpanda | `BITPANDA` | Yes |
-| ![icon](assets/icons/BTC_MARKETS.png) | BTC Markets | `BTC_MARKETS` | Yes |
-| ![icon](assets/icons/COINBASE.png) | Coinbase | `COINBASE` | Yes |
-| ![icon](assets/icons/COINJAR.png) | CoinJar | `COINJAR` | Yes |
-| ![icon](assets/icons/COINSPOT.png) | CoinSpot | `COINSPOT` | Yes |
-| ![icon](assets/icons/INDEPENDENT_RESERVE.png) | Independent Reserve | `INDEPENDENT_RESERVE` | Yes |
-| ![icon](assets/icons/KRAKEN.png) | Kraken | `KRAKEN` | Yes |
-| ![icon](assets/icons/LUNO.png) | Luno | `LUNO` | Yes |
-| ![icon](assets/icons/OKX.png) | OKX | `OKX` | Yes |
-| ![icon](assets/icons/REVOLUTX.png) | Revolut X | `REVOLUTX` | Yes |
-| ![icon](assets/icons/SHAKEPAY.png) | Shakepay | `SHAKEPAY` | Yes |
-| ![icon](assets/icons/UPBIT.png) | Upbit | `UPBIT` | Yes |
-| ![icon](assets/icons/VALR.png) | VALR | `VALR` | Yes |
-| ![icon](assets/icons/ROBINHOOD_CRYPTO.png) | Robinhood Crypto | `ROBINHOOD_CRYPTO` | Yes |
-| ![icon](assets/icons/BTCTURK.png) | BtcTurk | `BTCTURK` | Yes |
-| ![icon](assets/icons/PARIBU.png) | Paribu | `PARIBU` | Yes |
-| ![icon](assets/icons/BITEXEN.png) | Bitexen | `BITEXEN` | Yes |
-| ![icon](assets/icons/BIT2C.png) | Bit2C | `BIT2C` | Yes |
-
-### Fourth batch (20)
-
-| | Broker | Id | Write access |
-| --- | --- | --- | --- |
-| ![icon](assets/icons/TACHIBANA.png) | Tachibana e-shiten | `TACHIBANA` | Yes |
-| ![icon](assets/icons/SINOPAC.png) | SinoPac Securities | `SINOPAC` | Yes |
-| ![icon](assets/icons/FUBON.png) | Fubon Securities | `FUBON` | Yes |
-| ![icon](assets/icons/YUANTA.png) | Yuanta Securities | `YUANTA` | Yes |
-| ![icon](assets/icons/ESUN.png) | E.SUN Securities | `ESUN` | Yes |
-| ![icon](assets/icons/TAISHIN.png) | Taishin Securities | `TAISHIN` | Yes |
-| ![icon](assets/icons/KGI.png) | KGI Securities | `KGI` | Yes |
-| ![icon](assets/icons/USMART.png) | uSMART Securities | `USMART` | Yes |
-| ![icon](assets/icons/VALUABLE_CAPITAL.png) | Valuable Capital | `VALUABLE_CAPITAL` | No |
-| ![icon](assets/icons/ARROW.png) | Arrow | `ARROW` | Yes |
-| ![icon](assets/icons/STOXKART.png) | Stoxkart | `STOXKART` | Yes |
-| ![icon](assets/icons/SMC.png) | SMC Global Securities | `SMC` | Yes |
-| ![icon](assets/icons/TRADESMART.png) | TradeSmart | `TRADESMART` | Yes |
-| ![icon](assets/icons/EFG_HERMES.png) | EFG Hermes Younit | `EFG_HERMES` | Yes |
-| ![icon](assets/icons/BITLO.png) | Bitlo | `BITLO` | No |
-| ![icon](assets/icons/BYBIT.png) | Bybit | `BYBIT` | Yes |
-| ![icon](assets/icons/BITHUMB.png) | Bithumb | `BITHUMB` | Yes |
-| ![icon](assets/icons/COINCHECK.png) | Coincheck | `COINCHECK` | Yes |
-| ![icon](assets/icons/BITBANK.png) | bitbank | `BITBANK` | Yes |
-| ![icon](assets/icons/GMOCOIN.png) | GMO Coin | `GMOCOIN` | Yes |
-
-### Fifth batch (20)
-
-| | Broker | Id | Write access |
-| --- | --- | --- | --- |
-| ![icon](assets/icons/KORBIT.png) | Korbit | `KORBIT` | Yes |
-| ![icon](assets/icons/COINONE.png) | Coinone | `COINONE` | Yes |
-| ![icon](assets/icons/MEGA.png) | Mega Securities | `MEGA` | Yes |
-| ![icon](assets/icons/MASTERLINK.png) | Masterlink | `MASTERLINK` | No |
-| ![icon](assets/icons/CONCORD.png) | Concord Securities | `CONCORD` | No |
-| ![icon](assets/icons/HUANAN.png) | Huanan Securities | `HUANAN` | No |
-| ![icon](assets/icons/FIRSTSEC.png) | First Securities | `FIRSTSEC` | No |
-| ![icon](assets/icons/PRESIDENT.png) | President Securities | `PRESIDENT` | No |
-| ![icon](assets/icons/CREDITAS.png) | Creditas | `CREDITAS` | No |
-| ![icon](assets/icons/FUTU.png) | Futu | `FUTU` | Yes |
-| ![icon](assets/icons/DUKASCOPY.png) | Dukascopy | `DUKASCOPY` | Yes |
-| ![icon](assets/icons/YUANTA_KR.png) | Yuanta Securities (Korea) | `YUANTA_KR` | Yes |
-| ![icon](assets/icons/FUTURA.png) | Futura Broker | `FUTURA` | No |
-| ![icon](assets/icons/NEWTON.png) | Newton | `NEWTON` | No |
-| ![icon](assets/icons/MERITZ.png) | Meritz Securities | `MERITZ` | No |
-| ![icon](assets/icons/HDFC_SECURITIES.png) | HDFC Securities | `HDFC_SECURITIES` | No |
-| ![icon](assets/icons/LONGRIDGE.png) | Longbridge | `LONGRIDGE` | No |
-| ![icon](assets/icons/KABU.png) | Kabu | `KABU` | No |
-| ![icon](assets/icons/RAKUTEN_WALLET.png) | Rakuten Wallet | `RAKUTEN_WALLET` | No |
-| ![icon](assets/icons/EGXAPI.png) | EGXAPI | `EGXAPI` | No |
-
-### Sixth batch (20)
-
-| | Broker | Id | Write access |
-| --- | --- | --- | --- |
-| ![icon](assets/icons/SCHWAB.png) | Charles Schwab | `SCHWAB` | Yes |
-| ![icon](assets/icons/ETRADE.png) | E*TRADE | `ETRADE` | Yes |
-| ![icon](assets/icons/TASTYTRADE.png) | tastytrade | `TASTYTRADE` | Yes |
-| ![icon](assets/icons/ANAND_RATHI.png) | Anand Rathi | `ANAND_RATHI` | Yes |
-| ![icon](assets/icons/TRADEPLUS.png) | Tradeplus | `TRADEPLUS` | Yes |
-| ![icon](assets/icons/TOSS.png) | Toss Securities | `TOSS` | Yes |
-| ![icon](assets/icons/TRADEWIZE.png) | TradeWize | `TRADEWIZE` | Yes |
-| ![icon](assets/icons/DARVAS.png) | Darvas | `DARVAS` | No |
-| ![icon](assets/icons/GOTRADE.png) | Gotrade | `GOTRADE` | Yes |
-| ![icon](assets/icons/TRADEVILLE.png) | TradeVille | `TRADEVILLE` | No |
-| ![icon](assets/icons/DIRECTA.png) | Directa SIM | `DIRECTA` | Yes |
-| ![icon](assets/icons/SELLA.png) | Banca Sella | `SELLA` | Yes |
-| ![icon](assets/icons/COINSQUARE.png) | Coinsquare | `COINSQUARE` | No |
-| ![icon](assets/icons/BITBUY.png) | Bitbuy | `BITBUY` | Yes |
-| ![icon](assets/icons/KOMERCNI.png) | Komerční banka | `KOMERCNI` | No |
-| ![icon](assets/icons/AIRBANK.png) | Air Bank | `AIRBANK` | No |
-| ![icon](assets/icons/MONETA.png) | MONETA | `MONETA` | No |
-| ![icon](assets/icons/CSOB.png) | ČSOB | `CSOB` | No |
-| ![icon](assets/icons/CESKA.png) | Česká spořitelna | `CESKA` | No |
-| ![icon](assets/icons/BANCO_INVEST.png) | Banco Invest | `BANCO_INVEST` | No |
+The Clear connector uses the official Smart Trader API (https://devs.clear.com.br/). It reads B3
+variable income custody positions and average cost, guarantees (collateral) and order history.
+Every REST request is signed with the customer's RSA private key (`BODY_SIGNATURE`, RSA-SHA256,
+PKCS#1 v1.5, base64). It does not implement or call any order sending, replacement or cancellation
+endpoint. The API has no cash balance or market price endpoint, so `cash` is `'0'`, `price` and
+`marketValue` are `null`, and `buyingPower` maps `AvailableCollateral` per module; each of these
+fields carries a `fieldNotes` explanation. Live testing needs a funded Clear account and the
+customer's own keys from the Clear portal (https://portal.clear.com.br/smart-trader-api).
 
 ### Demo (1)
 
-| | Broker | Id | Write access |
+| | Broker | Id | Auth |
 | --- | --- | --- | --- |
-| ![icon](assets/icons/DEMO.png) | Demo (fake) | `DEMO` | No |
+| ![Demo](assets/icons/DEMO.png) | Demo | `DEMO` | none |
 
-## Brokers with no verified write access
+### Brokers held back
 
-The following brokers are marked `No` in the Write access column: their official APIs are read-only, have no documented order-placement endpoint, or write access could not be verified from official documentation.
+The earlier draft of this repository listed 153 connectors. A connector audit found that only the
+15 brokers above had a verified, official, documented, read-only API and a working connector.
+The remaining entries were placeholder stubs (some with fixed `0`/`[]` responses and invented
+endpoints) and were removed. Do not add a broker back until its official documentation and a
+passing mocked test exist. Clear itself was previously an empty stub and is now implemented.
 
-`AIRBANK`, `BANCO_INVEST`, `BITLO`, `CESKA`, `COINSQUARE`, `CONCORD`, `CREDITAS`, `CSOB`, `DARVAS`, `DEMO`, `EGXAPI`, `FIO`, `FIRSTSEC`, `FUTURA`, `HDFC_SECURITIES`, `HUANAN`, `INDEXA`, `KABU`, `KOMERCNI`, `LONGRIDGE`, `MASTERLINK`, `MERITZ`, `MONETA`, `NEWTON`, `PRESIDENT`, `RAKUTEN_WALLET`, `TRADEVILLE`, `VALUABLE_CAPITAL`
+## Add a broker
 
-## Live checks
+1. Confirm the broker has an official, documented, read-only API that issues the customer their
+   own keys or OAuth token. No scraping, no unofficial portals, no reverse-engineered private
+   endpoints. Do not add order endpoints or order sending.
+2. Create `src/connectors/<id>/index.ts` with a class that implements `Connector`:
+   - `metadata` with `id`, `name`, `version`, `authType`, `capabilities: { read: true, write: false }`,
+     `documentationUrl` and `icon: 'assets/icons/<ID>.png'`.
+   - `connect` validates and normalises credentials (never logs them).
+   - Read methods call `requestJson(http, request, BROKER_ID, sensitiveValues)` and map responses
+     with the helpers in `src/connectors/util.ts`. Use `notes()` for derived or missing fields.
+3. Add `test/<id>.test.ts` using `MockHttpClient` and `jsonBody` from `test/helpers.ts`. Cover
+   metadata, connect validation, each read method, auth/permission/rate-limit errors and that
+   credentials never leak into errors.
+4. Add a 64x64 PNG logo at `assets/icons/<ID>.png` (official site favicon or logo; a monogram
+   only when the broker has no obtainable logo).
+5. Register the connector in `src/connectors/index.ts`, export it from `src/index.ts`, and add a
+   row to the supported-broker table above under its region.
+6. Run `npm test` and `npm run typecheck`.
 
-`npm run live-check` connects one connector with your own keys, runs one real `sync`, and prints a short JSON summary: account count, balance count, position count, transaction count, or a safe error. It does not print or save keys, and it never commits them.
+## Tests, build and licence
 
 ```bash
-npm run live-check -- --broker ALPACA
-npm run live-check -- --broker TRADING212
-npm run live-check -- --broker ETORO
-npm run live-check -- --broker INTERACTIVE_BROKERS
-npm run live-check -- --broker QUESTRADE
-npm run live-check -- --broker COINBASE
-npm run live-check -- --broker MOOMOO
-npm run live-check -- --broker BINANCE
-npm run live-check -- --broker KRAKEN
-npm run live-check -- --broker TRADESTATION
-npm run live-check -- --broker TRADIER
-npm run live-check -- --broker UPSTOX
-npm run live-check -- --broker WEBULL
-npm run live-check -- --broker ZERODHA
-npm run live-check -- --broker DEMO
-npm run live-check -- --broker ALPACA --file .env.live-check
-npm run live-check -- --help
+npm install          # runs prepare -> build
+npm test             # builds and runs node --test dist/test/*.test.js
+npm run typecheck
+npm run example      # key-free DEMO sync
 ```
 
-Put keys in environment variables or in `.env.live-check` in the repo root. `.env.live-check` is ignored by Git. Process environment variables override values from the file.
-
-## Contributing
-
-Contributions are welcome. To add a broker, create a folder under `src/connectors/<broker-id>/`, implement the `Connector` interface, register it in `src/connectors/index.ts` and `src/index.ts`, add an icon at `assets/icons/<BROKER_ID>.svg`, and update `test/demo-sync.test.ts`. Run `npm run typecheck`, `npm run build` and `npm test` before opening a pull request. Only add brokers with an official, documented, read-only-capable API and self-serve credentials. Never commit real keys.
-
-## Licence
-
-Licence not yet decided. The repository is private for now; it will be open-sourced later. All trademarks belong to their respective owners.
+The package is [MIT licensed](LICENSE). No credentials, user data or internal URLs are committed.
