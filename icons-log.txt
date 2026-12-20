@@ -1,5 +1,5 @@
 
-added 9 packages in 2s
+added 9 packages in 3s
 ALPACA	OK	https://alpaca.markets/icon.svg?icon.1dwli_jc6vl-f.svg
 INTERACTIVE_BROKERS	OK	https://www.interactivebrokers.com/images/web/favicons/home-screen-icon-192x192.png
 MOOMOO	MISSING	https://cdn.futustatic.com/moomoo_common/images/favicon.ico?t=1770362354684 (decode); https://www.moomoo.com/apple-touch-icon.png (download); https://www.moomoo.com/favicon.ico (decode)
