@@ -264,6 +264,28 @@ async function fetchSummary(
   return summary;
 }
 
+async function fetchOptionalPages<T>(
+  http: HttpClient,
+  path: string,
+  query: Record<string, string | number | undefined>,
+  headers: Record<string, string>,
+  maxPages: number,
+  secrets: string[],
+  base: string,
+): Promise<T[]> {
+  try {
+    return await fetchPages<T>(http, path, query, headers, maxPages, secrets, base);
+  } catch (error) {
+    if (
+      error instanceof OpenBrokerError &&
+      (error.code === 'PERMISSION_DENIED' || error.code === 'NOT_FOUND')
+    ) {
+      return [];
+    }
+    throw error;
+  }
+}
+
 async function fetchPages<T>(
   http: HttpClient,
   path: string,
@@ -743,7 +765,7 @@ export class Trading212Connector implements Connector {
     const range = parseQueryRange(query);
 
     const base = baseUrl(credentials);
-    const orderItems = await fetchPages<T212HistoricalOrder>(
+    const orderItems = await fetchOptionalPages<T212HistoricalOrder>(
       context.http,
       '/equity/history/orders',
       { limit: MAX_PAGE_SIZE },
@@ -752,7 +774,7 @@ export class Trading212Connector implements Connector {
       sensitiveValues(credentials),
       base,
     );
-    const cashItems = await fetchPages<T212CashMovement>(
+    const cashItems = await fetchOptionalPages<T212CashMovement>(
       context.http,
       '/equity/history/transactions',
       { limit: MAX_PAGE_SIZE, time: query?.from },
@@ -761,7 +783,7 @@ export class Trading212Connector implements Connector {
       sensitiveValues(credentials),
       base,
     );
-    const dividendItems = await fetchPages<T212Dividend>(
+    const dividendItems = await fetchOptionalPages<T212Dividend>(
       context.http,
       '/equity/history/dividends',
       { limit: MAX_PAGE_SIZE },
