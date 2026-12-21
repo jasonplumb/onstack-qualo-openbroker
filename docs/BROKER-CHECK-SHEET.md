@@ -8,17 +8,19 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 2)
+## Tally (end of day 3)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
 | Built before day 1 (15 brokers + `DEMO`) | 16 | 16 | 0 | 16 | 0 |
 | Jay's chosen six (day 1) | 6 | 6 | 0 | 6 | 0 |
-| Crypto list, 26 named exchanges | 26 | 25 | 1 | 25 | 0 |
-| Rest of global candidate list | 0 | 0 | 0 | 0 | 0 (day 3+) |
-| **Total checked** | **48** | **47** | **1** | **47** | **0** |
+| Crypto list, 26 named exchanges (day 1-2) | 26 | 25 | 1 | 25 | 0 |
+| US/Canada list (day 3) | 5 | 3 | 2 | 3 | 0 |
+| UK/Europe list (day 3) | 19 | 6 | 13 | 4 | 2 |
+| Rest of global candidate list | 0 | 0 | 0 | 0 | 0 (day 4+) |
+| **Total checked** | **72** | **56** | **16** | **54** | **2** |
 
-Built connectors now: 47 (`DEMO` + 46 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. The tally adds up: 47 pass-built + 1 fail = 48 checked.
+Built connectors now: 54 (`DEMO` + 53 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. Day 3 checked 24 US/Canada and UK/Europe names: 7 connectors built, 15 blocked, 2 pass but still queued (`EXNESS`, `COMDIRECT`). The tally adds up: 54 built + 2 queued = 56 pass; 56 pass + 16 fail = 72 checked.
 
 ## Already built before day 1 (skip)
 
@@ -74,15 +76,58 @@ Day 1 built 5 of these. Day 2 built the other 20. All 25 passing exchanges are n
 
 Crypto build status after day 2: all 25 passing exchanges are built. 1 failed (`COINJAR`). Notes from the day 2 doc check: Korbit docs now use the Digital X (Mirae Asset) host `https://api.digitalx.miraeasset.com`; MEXC, HTX, Korbit, Phemex and XT need an optional `symbol` credential for trade history; Coinone needs optional `quoteCurrency` and `targetCurrency`; Phemex defaults to the `USD` contract account unless `currency` is set.
 
-## Rest of the global candidate list (day 3+)
+## Day 3 — United States/Canada and United Kingdom/Europe (2026-12-21)
 
-Source: the earlier 153-entry draft list in git history. These are **not checked yet**; they are queued for day 3 onward, region by region. No connector is built for them until the rule is confirmed.
+### Built in batch 3 (7)
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Public.com | `PUBLIC` | US | pass | Official API docs; personal secret token in Account Settings > Security > API, no approval required; accounts, portfolio v2 (balance, positions), history | Yes | Yes | Yes | https://public.com/api/docs |
+| tastytrade | `TASTYTRADE` | US | pass | Official developer docs; personal OAuth application in account with `read` scope and refresh-token grant; accounts, balances, positions, transactions | Yes | Yes | Yes | https://developer.tastytrade.com/ |
+| NDAX | `NDAX` | Canada | pass | Official v3 REST docs (public); API key created in the NDAX account with permissions; key + secret + passphrase HMAC signing; accounts, positions, account movements | Yes | Yes | Yes | https://docs.ndax.in/ |
+| Capital.com | `CAPITAL_COM` | UK/Europe | pass | Official OpenAPI docs; API key in Settings > API integrations plus login; accounts, positions, transaction history | Yes | Yes | Yes | https://open-api.capital.com/ |
+| Freedom24 | `FREEDOM` | UK/Europe | pass | Official Tradernet API docs; customer-generated public/private API key pair, HMAC-SHA256 signing; `getPositionJson` cash and positions | Yes | Yes | Yes | https://freedom24.com/tradernet-api |
+| Fio banka | `FIO` | Czechia | pass | Official API PDF; token created by the customer in Internetbanking with account-monitoring (read) permission; account statement and movements | Yes | Yes (bank API) | Yes | https://www.fio.cz/bankovni-sluzby/api-bankovnictvi |
+| Indexa Capital | `INDEXA` | Spain | pass | Official API REST docs; read-only personal token in User settings > Applications, GET only; accounts, portfolio overview and positions | Yes | Yes | Yes | https://indexacapital.com/en/api-rest-v1 |
+
+Day 3 notes: `FREEDOM` and `INDEXA` return `[]` from `getTransactions` because their official docs publish no transaction-history endpoint or schema. `FIO` is a bank-account token API, so `getPositions` returns `[]`. `NDAX` uses the documented `X-NDAX-*` headers and HMAC-SHA256 over timestamp + method + route + body with the base64-decoded secret. `CAPITAL_COM` exchanges the API key and login for `CST` and `X-SECURITY-TOKEN` session headers.
+
+### Pass but still queued to build (2)
+
+| Broker | Id | Why queued |
+| --- | --- | --- |
+| Exness | `EXNESS` | Pass: official API docs, self-serve API key with a Trading Read-only scope, Ed25519 request signing and access-point discovery. The official snapshot endpoint docs are script-rendered and the `account_state` / position field names could not be read from public docs, so no field mapping was written yet. |
+| comdirect | `COMDIRECT` | Pass: official REST API page says customers register in the personal area and download OAuth client credentials; Swagger documents balances, depot positions and transactions. The login needs a session-TAN second factor. A connector needs a design for the TAN step before build. |
+
+### Blocked in batch 3 (15)
+
+| Broker | Region | Reason |
+| --- | --- | --- |
+| Charles Schwab | US | Individual Developer role exists, but Trader API product access and app approval are reviewed by Schwab (about two business days); refresh token lasts 7 days. Not self-serve at the access step. |
+| E*TRADE | US | Official docs require a key request/questionnaire and production key issuance; not instant self-serve. |
+| Saxo Bank | Europe | OpenAPI live application needs an application request and may need evaluation and approval; simulation is open. |
+| Dukascopy | Europe | JForex is a Java client SDK, not a documented self-serve REST API key. |
+| Directa SIM | Italy | API needs a service agreement and is subject to provider control; no public self-serve key REST docs found. |
+| TradeVille | Romania | API for personal use needs a signed contract addendum through the helpdesk. |
+| Futu / moomoo group | Europe/Asia | Futu OpenAPI is a local OpenD gateway plus SDK with questionnaire and agreements; the newer REST OAuth client self-registration for retail users was not confirmed. |
+| Kuzey Menkul | Turkey | API key issuance is not shown as self-serve and access has a monthly fee unless a commission threshold is met. |
+| Banca Sella | Italy | PSD2/OpenAPI access is through Fabrick/third-party onboarding, not a retail self-serve key. |
+| Komercni banka | Czechia | PSD2 AIS API needs a PSD2 licence and qualified certificate; business add-on is fee-based. |
+| Air Bank | Czechia | Official AISP docs: access only for entities with a PSD2 licence. |
+| MONETA Money Bank | Czechia | API token is for business accounts only, with service activation and contract. |
+| CSOB | Czechia | Real-data API needs a Czech National Bank licence and certificate. |
+| Ceska sporitelna | Czechia | Premium Accounts API v3 exists, but portal says production credentials are generated after approval and Premium APIs may need a bank contract; natural-person self-serve production access is not confirmed. |
+| Banco Invest | Portugal | Portal registration and sandbox exist, but live PSD2 use needs an eIDAS certificate and TPP status. |
+
+## Rest of the global candidate list (day 4+)
+
+Source: the earlier 153-entry draft list in git history. These are **not checked yet**; they are queued for day 4 onward, region by region. No connector is built for them until the rule is confirmed.
 
 ### United States & Canada
-`PUBLIC`, `NDAX`, `SCHWAB`, `ETRADE`, `TASTYTRADE`
+All 5 names were checked on day 3 (3 built, 2 blocked). No names remain.
 
 ### United Kingdom & Europe
-`CAPITAL_COM`, `FIO`, `FREEDOM`, `INDEXA`, `KUZEY`, `COMDIRECT`, `SAXO`, `EXNESS`, `DUKASCOPY`, `DIRECTA`, `SELLA`, `TRADEVILLE`, `FUTU`, `KOMERCNI`, `AIRBANK`, `MONETA`, `CSOB`, `CESKA`, `BANCO_INVEST`
+All 19 names were checked on day 3 (4 built, 2 pass queued, 13 blocked). No names remain.
 
 ### India
 `ALICEBLUE`, `DHAN`, `ESPRESSO`, `FIVEPAISA`, `FLATTRADE`, `FYERS`, `ICICI_DIRECT`, `IIFL`, `INDMONEY`, `JMFINANCIAL`, `KOTAK`, `MOTILAL_OSWAL`, `MSTOCK`, `NUBRA`, `NUVAMA`, `PAYTM_MONEY`, `PLCAPITAL`, `RUPEEZY`, `SAHI`, `SAMCO`, `SHAREKHAN`, `SHOONYA`, `TRADEJINI`, `VENTURA`, `GROWW`, `ZEBU`, `BIGUL`, `FIRSTOCK`, `POCKETFUL`, `DEFINEDGE`, `INDIRA`, `NIRMAL_BANG`, `ANAND_RATHI`, `TRADEPLUS`, `STOXKART`, `SMC`, `TRADESMART`
@@ -99,3 +144,4 @@ Source: the earlier 153-entry draft list in git history. These are **not checked
 ## Blocked / failed summary
 
 - `COINJAR` — no public documented self-serve retail API found. Blocked; no stub built.
+- Day 3 blocked (15): `SCHWAB`, `ETRADE`, `SAXO`, `DUKASCOPY`, `DIRECTA`, `TRADEVILLE`, `FUTU`, `KUZEY`, `SELLA`, `KOMERCNI`, `AIRBANK`, `MONETA`, `CSOB`, `CESKA`, `BANCO_INVEST`. Reasons in the day 3 table.
