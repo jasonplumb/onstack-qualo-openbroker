@@ -11,6 +11,7 @@ import { BitmartConnector } from './bitmart/index.js';
 import { BitstampConnector } from './bitstamp/index.js';
 import { BtcMarketsConnector } from './btcmarkets/index.js';
 import { BybitConnector } from './bybit/index.js';
+import { CapitalComConnector } from './capitalcom/index.js';
 import { ClearConnector } from './clear/index.js';
 import { CoinbaseConnector } from './coinbase/index.js';
 import { CoincheckConnector } from './coincheck/index.js';
@@ -19,11 +20,14 @@ import { CryptoComConnector } from './cryptocom/index.js';
 import { DemoConnector } from './demo/index.js';
 import { DeribitConnector } from './deribit/index.js';
 import { EtoroConnector } from './etoro/index.js';
+import { FioConnector } from './fio/index.js';
+import { FreedomConnector } from './freedom/index.js';
 import { GateioConnector } from './gateio/index.js';
 import { GeminiConnector } from './gemini/index.js';
 import { GenericBrokerConnector } from './generic/index.js';
 import { HtxConnector } from './htx/index.js';
 import { IgConnector } from './ig/index.js';
+import { IndexaConnector } from './indexa/index.js';
 import { IndependentReserveConnector } from './independentreserve/index.js';
 import { InteractiveBrokersConnector } from './interactive-brokers/index.js';
 import { KiwoomConnector } from './kiwoom/index.js';
@@ -33,14 +37,17 @@ import { KuCoinConnector } from './kucoin/index.js';
 import { LbankConnector } from './lbank/index.js';
 import { MexcConnector } from './mexc/index.js';
 import { MoomooConnector } from './moomoo/index.js';
+import { NdaxConnector } from './ndax/index.js';
 import { OandaConnector } from './oanda/index.js';
 import { OkxConnector } from './okx/index.js';
 import { PhemexConnector } from './phemex/index.js';
 import { PpiConnector } from './ppi/index.js';
+import { PublicConnector } from './public/index.js';
 import { QuestradeConnector } from './questrade/index.js';
 import { TradeStationConnector } from './tradestation/index.js';
 import { TradierConnector } from './tradier/index.js';
 import { TigerConnector } from './tiger/index.js';
+import { TastytradeConnector } from './tastytrade/index.js';
 import { Trading212Connector } from './trading212/index.js';
 import { UpbitConnector } from './upbit/index.js';
 import { UpstoxConnector } from './upstox/index.js';
@@ -97,5 +104,12 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new LbankConnector())
     .register(new XtConnector())
     .register(new PhemexConnector())
-    .register(new IndependentReserveConnector());
+    .register(new IndependentReserveConnector())
+    .register(new PublicConnector())
+    .register(new TastytradeConnector())
+    .register(new CapitalComConnector())
+    .register(new NdaxConnector())
+    .register(new FreedomConnector())
+    .register(new FioConnector())
+    .register(new IndexaConnector());
 }
