@@ -136,17 +136,24 @@ no key values are committed to this repository. Use a secret manager in producti
 | `XT` | `XT_API_KEY`, `XT_API_SECRET`, `XT_SYMBOL` | `apiKey`, `apiSecret`, optional `symbol` |
 | `PHEMEX` | `PHEMEX_API_KEY`, `PHEMEX_API_SECRET`, `PHEMEX_CURRENCY`, `PHEMEX_SYMBOL` | `apiKey`, `apiSecret`, optional `currency` (default USD), optional `symbol` |
 | `INDEPENDENT_RESERVE` | `INDEPENDENT_RESERVE_API_KEY`, `INDEPENDENT_RESERVE_API_SECRET` | `apiKey`, `apiSecret` |
+| `PUBLIC` | `PUBLIC_API_KEY` | `apiKey` (personal secret token), optional `currency` (default USD) |
+| `TASTYTRADE` | `TASTYTRADE_CLIENT_ID`, `TASTYTRADE_CLIENT_SECRET`, `TASTYTRADE_REFRESH_TOKEN` | `clientId`, `clientSecret`, `refreshToken` |
+| `CAPITAL_COM` | `CAPITAL_COM_API_KEY`, `CAPITAL_COM_IDENTIFIER`, `CAPITAL_COM_PASSWORD`, `CAPITAL_COM_ENVIRONMENT` | `apiKey`, `identifier`, `password`, `environment` (`live` or `demo`) |
+| `NDAX` | `NDAX_API_KEY`, `NDAX_API_SECRET`, `NDAX_PASSPHRASE` | `apiKey`, `apiSecret`, `passphrase` |
+| `FREEDOM` | `FREEDOM_API_KEY`, `FREEDOM_API_SECRET` | `apiKey` (public key), `apiSecret` (private key) |
+| `FIO` | `FIO_API_KEY` | `apiKey` (Fio API token) |
+| `INDEXA` | `INDEXA_API_KEY` | `apiKey` (read-only personal token) |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **46 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **53 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
-### United States & Canada (7)
+### United States & Canada (10)
 
 | | Broker | Id | Auth |
 | --- | --- | --- | --- |
@@ -157,14 +164,21 @@ read-only: they never place orders.
 | ![TradeStation](assets/icons/TRADESTATION.png) | TradeStation | `TRADESTATION` | OAuth access token |
 | ![Tradier](assets/icons/TRADIER.png) | Tradier | `TRADIER` | OAuth access token |
 | ![Webull](assets/icons/WEBULL.png) | Webull | `WEBULL` | App key + secret + access token |
+| ![Public.com](assets/icons/PUBLIC.png) | Public.com | `PUBLIC` | Personal secret token |
+| ![tastytrade](assets/icons/TASTYTRADE.png) | tastytrade | `TASTYTRADE` | OAuth2 personal app (read scope) |
+| ![NDAX](assets/icons/NDAX.png) | NDAX | `NDAX` | API key + secret + passphrase |
 
-### United Kingdom & Europe (3)
+### United Kingdom & Europe (7)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
 | ![eToro](assets/icons/ETORO.png) | eToro | `ETORO` | API key + user key | Yes | [docs](https://api-portal.etoro.com/) |
 | ![Trading 212](assets/icons/TRADING212.png) | Trading 212 | `TRADING212` | API key + secret | Yes | [docs](https://t212public-api-docs.redoc.ly/) |
 | ![IG](assets/icons/IG.png) | IG | `IG` | API key + login (self-serve session tokens) | Yes | [docs](https://labs.ig.com/rest-trading-api-guide.html) |
+| ![Capital.com](assets/icons/CAPITAL_COM.png) | Capital.com | `CAPITAL_COM` | API key + login (session tokens) | Yes | [docs](https://open-api.capital.com/) |
+| ![Freedom24](assets/icons/FREEDOM.png) | Freedom24 | `FREEDOM` | Public key + private key (HMAC-SHA256) | Yes | [docs](https://freedom24.com/tradernet-api) |
+| ![Fio banka](assets/icons/FIO.png) | Fio banka | `FIO` | Internetbanking API token (account monitoring) | Yes | [docs](https://www.fio.cz/bankovni-sluzby/api-bankovnictvi) |
+| ![Indexa Capital](assets/icons/INDEXA.png) | Indexa Capital | `INDEXA` | Read-only personal token (GET only) | Yes | [docs](https://indexacapital.com/en/api-rest-v1) |
 
 ### Global / multi-region (2)
 
@@ -206,7 +220,7 @@ read-only: they never place orders.
 | ![Phemex](assets/icons/PHEMEX.png) | Phemex | `PHEMEX` | API key + secret | Yes | [docs](https://phemex-docs.github.io/) |
 | ![Independent Reserve](assets/icons/INDEPENDENT_RESERVE.png) | Independent Reserve | `INDEPENDENT_RESERVE` | API key + secret | Yes | [docs](https://www.independentreserve.com/API) |
 
-Some exchanges require a symbol or currency for history queries: MEXC, HTX, Korbit, Phemex and XT use the optional `symbol` credential, Coinone uses optional `quoteCurrency` and `targetCurrency` for completed orders, and Phemex uses optional `currency` for the contract account. Without the optional field, `getTransactions` for symbol-scoped endpoints returns an empty list. All crypto connectors are read-only and never call order endpoints.
+Some exchanges require a symbol or currency for history queries: MEXC, HTX, Korbit, Phemex and XT use the optional `symbol` credential, Coinone uses optional `quoteCurrency` and `targetCurrency` for completed orders, and Phemex uses optional `currency` for the contract account. Without the optional field, `getTransactions` for symbol-scoped endpoints returns an empty list. All crypto connectors are read-only and never call order endpoints. Batch 3 notes: `FREEDOM` and `INDEXA` return an empty transaction list because their official docs publish no transaction-history endpoint or schema; `FIO` is a bank-account API, so it returns no securities positions. `PUBLIC` balances use the reported portfolio `cash`, `buyingPower`, position value sum and `totalAccountValue`; `tastytrade` uses the OAuth2 `refresh_token` grant with a personal app and the `read` scope.
 
 ### India (3)
 
