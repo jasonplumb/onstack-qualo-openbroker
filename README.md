@@ -116,13 +116,33 @@ no key values are committed to this repository. Use a secret manager in producti
 | `BITFLYER` | `BITFLYER_API_KEY`, `BITFLYER_API_SECRET` | `apiKey`, `apiSecret` |
 | `GEMINI` | `GEMINI_API_KEY`, `GEMINI_API_SECRET`, `GEMINI_ENVIRONMENT` | `apiKey`, `apiSecret`, `environment` (`live` or `sandbox`) |
 | `BTC_MARKETS` | `BTCMARKETS_API_KEY`, `BTCMARKETS_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITSTAMP` | `BITSTAMP_API_KEY`, `BITSTAMP_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITFINEX` | `BITFINEX_API_KEY`, `BITFINEX_API_SECRET` | `apiKey`, `apiSecret` |
+| `KUCOIN` | `KUCOIN_API_KEY`, `KUCOIN_API_SECRET`, `KUCOIN_PASSPHRASE` | `apiKey`, `apiSecret`, `passphrase` |
+| `GATEIO` | `GATEIO_API_KEY`, `GATEIO_API_SECRET` | `apiKey`, `apiSecret`, optional `symbol` |
+| `CRYPTO_COM` | `CRYPTO_COM_API_KEY`, `CRYPTO_COM_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITGET` | `BITGET_API_KEY`, `BITGET_API_SECRET`, `BITGET_PASSPHRASE` | `apiKey`, `apiSecret`, `passphrase` |
+| `MEXC` | `MEXC_API_KEY`, `MEXC_API_SECRET`, `MEXC_SYMBOL` | `apiKey`, `apiSecret`, optional `symbol` |
+| `HTX` | `HTX_API_KEY`, `HTX_API_SECRET`, `HTX_SYMBOL` | `apiKey`, `apiSecret`, optional `symbol` |
+| `UPBIT` | `UPBIT_API_KEY`, `UPBIT_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITHUMB` | `BITHUMB_API_KEY`, `BITHUMB_API_SECRET` | `apiKey`, `apiSecret` |
+| `COINONE` | `COINONE_API_KEY`, `COINONE_API_SECRET`, `COINONE_QUOTE_CURRENCY`, `COINONE_TARGET_CURRENCY` | `apiKey`, `apiSecret`, optional `quoteCurrency`, `targetCurrency` |
+| `KORBIT` | `KORBIT_API_KEY`, `KORBIT_API_SECRET`, `KORBIT_SYMBOL` | `apiKey`, `apiSecret`, optional `symbol` |
+| `COINCHECK` | `COINCHECK_API_KEY`, `COINCHECK_API_SECRET` | `apiKey`, `apiSecret` |
+| `BACKPACK` | `BACKPACK_API_KEY`, `BACKPACK_API_SECRET` | `apiKey` (public key), `apiSecret` (base64 Ed25519 secret) |
+| `DERIBIT` | `DERIBIT_CLIENT_ID`, `DERIBIT_CLIENT_SECRET` | `apiKey`, `apiSecret` (OAuth2 client id and secret) |
+| `BITMART` | `BITMART_API_KEY`, `BITMART_API_SECRET`, `BITMART_MEMO` | `apiKey`, `apiSecret`, optional `memo` |
+| `LBANK` | `LBANK_API_KEY`, `LBANK_API_SECRET` | `apiKey`, `apiSecret` |
+| `XT` | `XT_API_KEY`, `XT_API_SECRET`, `XT_SYMBOL` | `apiKey`, `apiSecret`, optional `symbol` |
+| `PHEMEX` | `PHEMEX_API_KEY`, `PHEMEX_API_SECRET`, `PHEMEX_CURRENCY`, `PHEMEX_SYMBOL` | `apiKey`, `apiSecret`, optional `currency` (default USD), optional `symbol` |
+| `INDEPENDENT_RESERVE` | `INDEPENDENT_RESERVE_API_KEY`, `INDEPENDENT_RESERVE_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **26 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **46 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -153,7 +173,7 @@ read-only: they never place orders.
 | ![Tiger Brokers](assets/icons/TIGER.png) | Tiger Brokers | `TIGER` | OAuth client credentials + Tiger UID | Yes | [docs](https://enterprise-docs.itigerup.com/reference/overview) |
 | ![OANDA](assets/icons/OANDA.png) | OANDA | `OANDA` | Personal API token | Yes | [docs](https://developer.oanda.com/rest-live-v20/introduction/) |
 
-### Global crypto exchanges (8) — more checked in [docs/BROKER-CHECK-SHEET.md](docs/BROKER-CHECK-SHEET.md)
+### Global crypto exchanges (28) — checked list in [docs/BROKER-CHECK-SHEET.md](docs/BROKER-CHECK-SHEET.md)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
@@ -165,6 +185,28 @@ read-only: they never place orders.
 | ![bitFlyer](assets/icons/BITFLYER.png) | bitFlyer | `BITFLYER` | API key + secret | Yes | [docs](https://lightning.bitflyer.com/docs) |
 | ![Gemini](assets/icons/GEMINI.png) | Gemini | `GEMINI` | API key + secret | Yes | [docs](https://docs.gemini.com/rest-api/) |
 | ![BTC Markets](assets/icons/BTC_MARKETS.png) | BTC Markets | `BTC_MARKETS` | API key + secret | Yes | [docs](https://docs.btcmarkets.net/) |
+| ![Bitstamp](assets/icons/BITSTAMP.png) | Bitstamp | `BITSTAMP` | API key + secret | Yes | [docs](https://www.bitstamp.net/api/) |
+| ![Bitfinex](assets/icons/BITFINEX.png) | Bitfinex | `BITFINEX` | API key + secret | Yes | [docs](https://docs.bitfinex.com/docs) |
+| ![KuCoin](assets/icons/KUCOIN.png) | KuCoin | `KUCOIN` | API key + secret + passphrase | Yes | [docs](https://www.kucoin.com/docs/beginners/introduction) |
+| ![Gate.io](assets/icons/GATEIO.png) | Gate.io | `GATEIO` | API key + secret | Yes | [docs](https://www.gate.io/docs/developers/apiv4/en/) |
+| ![Crypto.com Exchange](assets/icons/CRYPTO_COM.png) | Crypto.com Exchange | `CRYPTO_COM` | API key + secret | Yes | [docs](https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html) |
+| ![Bitget](assets/icons/BITGET.png) | Bitget | `BITGET` | API key + secret + passphrase | Yes | [docs](https://www.bitget.com/api-doc/common/intro) |
+| ![MEXC](assets/icons/MEXC.png) | MEXC | `MEXC` | API key + secret | Yes | [docs](https://www.mexc.com/api-docs/spot-v3/overview) |
+| ![HTX](assets/icons/HTX.png) | HTX | `HTX` | API key + secret | Yes | [docs](https://www.htx.com/en-us/opend/newApiPages/) |
+| ![Upbit](assets/icons/UPBIT.png) | Upbit | `UPBIT` | API key + secret (JWT) | Yes | [docs](https://docs.upbit.com/) |
+| ![Bithumb](assets/icons/BITHUMB.png) | Bithumb | `BITHUMB` | API key + secret (JWT) | Yes | [docs](https://apidocs.bithumb.com/) |
+| ![Coinone](assets/icons/COINONE.png) | Coinone | `COINONE` | API key + secret | Yes | [docs](https://docs.coinone.co.kr/) |
+| ![Korbit](assets/icons/KORBIT.png) | Korbit (Digital X) | `KORBIT` | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.korbit.co.kr/) |
+| ![Coincheck](assets/icons/COINCHECK.png) | Coincheck | `COINCHECK` | API key + secret | Yes | [docs](https://coincheck.com/documents/exchange/api) |
+| ![Backpack](assets/icons/BACKPACK.png) | Backpack Exchange | `BACKPACK` | API key + Ed25519 secret | Yes | [docs](https://docs.backpack.exchange/) |
+| ![Deribit](assets/icons/DERIBIT.png) | Deribit | `DERIBIT` | OAuth2 client credentials (read scopes) | Yes | [docs](https://docs.deribit.com/) |
+| ![BitMart](assets/icons/BITMART.png) | BitMart | `BITMART` | API key + secret + optional memo | Yes | [docs](https://developer-pro.bitmart.com/en/) |
+| ![LBank](assets/icons/LBANK.png) | LBank | `LBANK` | API key + secret | Yes | [docs](https://www.lbank.com/apidocs/guides/integration) |
+| ![XT](assets/icons/XT.png) | XT | `XT` | API key + secret | Yes | [docs](https://doc.xt.com/) |
+| ![Phemex](assets/icons/PHEMEX.png) | Phemex | `PHEMEX` | API key + secret | Yes | [docs](https://phemex-docs.github.io/) |
+| ![Independent Reserve](assets/icons/INDEPENDENT_RESERVE.png) | Independent Reserve | `INDEPENDENT_RESERVE` | API key + secret | Yes | [docs](https://www.independentreserve.com/API) |
+
+Some exchanges require a symbol or currency for history queries: MEXC, HTX, Korbit, Phemex and XT use the optional `symbol` credential, Coinone uses optional `quoteCurrency` and `targetCurrency` for completed orders, and Phemex uses optional `currency` for the contract account. Without the optional field, `getTransactions` for symbol-scoped endpoints returns an empty list. All crypto connectors are read-only and never call order endpoints.
 
 ### India (3)
 
