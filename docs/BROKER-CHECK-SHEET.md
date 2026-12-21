@@ -8,17 +8,17 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 1)
+## Tally (end of day 2)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
 | Built before day 1 (15 brokers + `DEMO`) | 16 | 16 | 0 | 16 | 0 |
-| Jay's chosen six | 6 | 6 | 0 | 6 | 0 |
-| Crypto list (26 named exchanges) | 26 | 25 | 1 | 5 | 20 |
-| Rest of global candidate list | 0 | 0 | 0 | 0 | 0 (day 2+) |
-| **Total checked** | **48** | **47** | **1** | **27** | **20** |
+| Jay's chosen six (day 1) | 6 | 6 | 0 | 6 | 0 |
+| Crypto list, 26 named exchanges | 26 | 25 | 1 | 25 | 0 |
+| Rest of global candidate list | 0 | 0 | 0 | 0 | 0 (day 3+) |
+| **Total checked** | **48** | **47** | **1** | **47** | **0** |
 
-Built connectors now: 27 (`DEMO` + 26 live read-only connectors). Day 1 added 11 connectors: 6 chosen brokers and 5 crypto exchanges.
+Built connectors now: 47 (`DEMO` + 46 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. The tally adds up: 47 pass-built + 1 fail = 48 checked.
 
 ## Already built before day 1 (skip)
 
@@ -41,40 +41,42 @@ PPI notes: the official production host used by the connector is `https://client
 
 ## Batch 2 — Crypto exchanges (26 named in the brief)
 
+Day 1 built 5 of these. Day 2 built the other 20. All 25 passing exchanges are now built.
+
 | Exchange | Id | Result | Why | Write (docs) | Built | Docs |
 | --- | --- | --- | --- | --- | --- | --- |
-| Bitstamp | `BITSTAMP` | pass | Official REST API v2, self-serve API key + secret, balance and user transactions | Yes | No | https://www.bitstamp.net/api/ |
-| Bitfinex | `BITFINEX` | pass | Official v2 REST API, self-serve key + secret, wallets and funding/transactions | Yes | No | https://docs.bitfinex.com/docs |
+| Bitstamp | `BITSTAMP` | pass | Official REST API v2, self-serve API key + secret, balance and user transactions | Yes | Yes | https://www.bitstamp.net/api/ |
+| Bitfinex | `BITFINEX` | pass | Official v2 REST API, self-serve key + secret, wallets, positions and trade history | Yes | Yes | https://docs.bitfinex.com/docs |
 | OKX | `OKX` | pass | Official v5 REST API, self-serve key + secret + passphrase, balances, positions, fills, bills | Yes | Yes | https://www.okx.com/docs-v5/en/ |
 | Bybit | `BYBIT` | pass | Official v5 REST API, self-serve key + secret, wallet balance, positions, executions | Yes | Yes | https://bybit-exchange.github.io/docs/v5/intro |
-| KuCoin | `KUCOIN` | pass | Official REST API, self-serve key + secret + passphrase, accounts, ledgers, fills | Yes | No | https://www.kucoin.com/docs/beginners/introduction |
-| Gate.io | `GATEIO` | pass | Official API v4, self-serve key + secret, spot accounts, positions, my trades | Yes | No | https://www.gate.io/docs/developers/apiv4/en/ |
+| KuCoin | `KUCOIN` | pass | Official REST API, self-serve key + secret + passphrase, accounts, fills | Yes | Yes | https://www.kucoin.com/docs/beginners/introduction |
+| Gate.io | `GATEIO` | pass | Official API v4, self-serve key + secret, spot accounts, spot trades | Yes | Yes | https://www.gate.io/docs/developers/apiv4/en/ |
 | Gemini | `GEMINI` | pass | Official REST API, self-serve key + secret, balances, positions, transfers | Yes | Yes | https://docs.gemini.com/rest-api/ |
-| Crypto.com Exchange | `CRYPTO_COM` | pass | Official Exchange API v2, self-serve key + secret, account, positions, trades | Yes | No | https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html |
-| Bitget | `BITGET` | pass | Official v2 REST API, self-serve key + secret + passphrase, spot assets, positions, fills | Yes | No | https://www.bitget.com/api-doc/common/intro |
-| MEXC | `MEXC` | pass | Official REST API v3, self-serve key + secret, account balance, my trades | Yes | No | https://www.mexc.com/api-docs/spot-v3/overview |
-| HTX (Huobi) | `HTX` | pass | Official REST API v1/v2, self-serve key + secret, accounts, balance, ledger, match results | Yes | No | https://www.htx.com/en-us/opend/newApiPages/ |
-| Upbit | `UPBIT` | pass | Official REST API, self-serve key + secret, JWT HS256, accounts/balances, deposits and withdrawals | Yes | No | https://docs.upbit.com/ |
-| Bithumb | `BITHUMB` | pass | Official REST API, self-serve key + secret, JWT HS256, accounts and orders | Yes | No | https://apidocs.bithumb.com/ |
-| Coinone | `COINONE` | pass | Official REST API v2, self-serve access token + secret, balances and transactions | Yes | No | https://docs.coinone.co.kr/ |
-| Korbit | `KORBIT` | pass | Official REST API, self-serve key + secret, balances and transactions | Yes | No | https://docs.korbit.co.kr/ |
-| Coincheck | `COINCHECK` | pass | Official REST API, self-serve key + secret, balance and account history | Yes | No | https://coincheck.com/documents/exchange/api |
+| Crypto.com Exchange | `CRYPTO_COM` | pass | Official Exchange API v2, self-serve key + secret, account, positions, trades | Yes | Yes | https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html |
+| Bitget | `BITGET` | pass | Official v2 REST API, self-serve key + secret + passphrase, assets, positions, fills | Yes | Yes | https://www.bitget.com/api-doc/common/intro |
+| MEXC | `MEXC` | pass | Official REST API v3, self-serve key + secret, account balance, my trades (symbol required) | Yes | Yes | https://www.mexc.com/api-docs/spot-v3/overview |
+| HTX (Huobi) | `HTX` | pass | Official REST API, self-serve key + secret, accounts, balance, match results (symbol required) | Yes | Yes | https://www.htx.com/en-us/opend/newApiPages/ |
+| Upbit | `UPBIT` | pass | Official REST API, self-serve key + secret, JWT HS256, accounts/balances, closed orders | Yes | Yes | https://docs.upbit.com/ |
+| Bithumb | `BITHUMB` | pass | Official REST API v1, self-serve key + secret, JWT HS256, accounts and orders | Yes | Yes | https://apidocs.bithumb.com/ |
+| Coinone | `COINONE` | pass | Official REST API v2.1, self-serve key + secret, balances and completed orders | Yes | Yes | https://docs.coinone.co.kr/ |
+| Korbit | `KORBIT` | pass | Official REST API v2 (Digital X, Mirae Asset), self-serve key + secret, balances and my trades | Yes | Yes | https://docs.korbit.co.kr/ |
+| Coincheck | `COINCHECK` | pass | Official REST API, self-serve key + secret, balance and transaction history | Yes | Yes | https://coincheck.com/documents/exchange/api |
 | bitFlyer | `BITFLYER` | pass | Official REST API, self-serve key + secret, balance, positions, executions | Yes | Yes | https://lightning.bitflyer.com/docs |
-| Backpack | `BACKPACK` | pass | Official exchange API, self-serve API key + Ed25519 secret, balances and fills | Yes | No | https://docs.backpack.exchange/ |
-| Deribit | `DERIBIT` | pass | Official JSON-RPC API, OAuth2 client credentials with read-only scope, account summaries and transaction log | Yes | No | https://docs.deribit.com/ |
-| BitMart | `BITMART` | pass | Official REST API, self-serve key + secret + memo, wallet and trades | Yes | No | https://developer-pro.bitmart.com/en/ |
-| LBank | `LBANK` | pass | Official REST API, self-serve key + secret, user info and trade history | Yes | No | https://www.lbank.com/en-US/opend/apiDocument.html |
-| XT | `XT` | pass | Official REST API, self-serve key + secret, account balances and fills | Yes | No | https://doc.xt.com/ |
-| Phemex | `PHEMEX` | pass | Official REST API, self-serve key + secret, account positions and transactions | Yes | No | https://phemex-docs.github.io/ |
+| Backpack | `BACKPACK` | pass | Official exchange API, self-serve API key + Ed25519 secret, capital, positions, fills | Yes | Yes | https://docs.backpack.exchange/ |
+| Deribit | `DERIBIT` | pass | Official JSON-RPC API, OAuth2 client credentials with read-only scopes, summaries, positions, transaction log | Yes | Yes | https://docs.deribit.com/ |
+| BitMart | `BITMART` | pass | Official REST API, self-serve key + secret + memo, spot wallet and trades | Yes | Yes | https://developer-pro.bitmart.com/en/ |
+| LBank | `LBANK` | pass | Official REST API v3, self-serve key + secret, wallet balance, positions, trade history | Yes | Yes | https://www.lbank.com/apidocs/guides/integration |
+| XT | `XT` | pass | Official REST API v4, self-serve key + secret, balances and trade history | Yes | Yes | https://doc.xt.com/ |
+| Phemex | `PHEMEX` | pass | Official REST API, self-serve key + secret, account positions and spot trades | Yes | Yes | https://phemex-docs.github.io/ |
 | CoinJar | — | fail | No public documented self-serve retail API found (no open developer docs or self-serve key portal) | — | No | — |
-| Independent Reserve | `INDEPENDENT_RESERVE` | pass | Official REST API, self-serve key + secret, accounts and transactions | Yes | No | https://www.independentreserve.com/API |
+| Independent Reserve | `INDEPENDENT_RESERVE` | pass | Official REST API, self-serve key + secret, accounts, balances and transactions | Yes | Yes | https://www.independentreserve.com/API |
 | BTC Markets | `BTC_MARKETS` | pass | Official REST API v3, self-serve key + secret, balances and trades | Yes | Yes | https://docs.btcmarkets.net/ |
 
-Crypto build status after batch 2: 5 built (`OKX`, `BYBIT`, `BITFLYER`, `GEMINI`, `BTC_MARKETS`), 20 pass but still queued for the next daily batch, 1 failed (`COINJAR`).
+Crypto build status after day 2: all 25 passing exchanges are built. 1 failed (`COINJAR`). Notes from the day 2 doc check: Korbit docs now use the Digital X (Mirae Asset) host `https://api.digitalx.miraeasset.com`; MEXC, HTX, Korbit, Phemex and XT need an optional `symbol` credential for trade history; Coinone needs optional `quoteCurrency` and `targetCurrency`; Phemex defaults to the `USD` contract account unless `currency` is set.
 
-## Rest of the global candidate list (day 2+)
+## Rest of the global candidate list (day 3+)
 
-Source: the earlier 153-entry draft list in git history. These are **not checked yet**; they are queued for day 2 onward, region by region. No connector is built for them until the rule is confirmed.
+Source: the earlier 153-entry draft list in git history. These are **not checked yet**; they are queued for day 3 onward, region by region. No connector is built for them until the rule is confirmed.
 
 ### United States & Canada
 `PUBLIC`, `NDAX`, `SCHWAB`, `ETRADE`, `TASTYTRADE`
