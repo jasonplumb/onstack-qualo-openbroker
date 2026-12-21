@@ -54,6 +54,11 @@ import { UpstoxConnector } from './upstox/index.js';
 import { WebullConnector } from './webull/index.js';
 import { XtConnector } from './xt/index.js';
 import { ZerodhaConnector } from './zerodha/index.js';
+import { BitbankConnector } from './bitbank/index.js';
+import { DhanConnector } from './dhan/index.js';
+import { FyersConnector } from './fyers/index.js';
+import { GmocoinConnector } from './gmocoin/index.js';
+import { TradejiniConnector } from './tradejini/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -111,5 +116,10 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new NdaxConnector())
     .register(new FreedomConnector())
     .register(new FioConnector())
-    .register(new IndexaConnector());
+    .register(new IndexaConnector())
+    .register(new DhanConnector())
+    .register(new FyersConnector())
+    .register(new TradejiniConnector())
+    .register(new BitbankConnector())
+    .register(new GmocoinConnector());
 }
