@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 3)
+## Tally (end of day 4)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -17,10 +17,12 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | Crypto list, 26 named exchanges (day 1-2) | 26 | 25 | 1 | 25 | 0 |
 | US/Canada list (day 3) | 5 | 3 | 2 | 3 | 0 |
 | UK/Europe list (day 3) | 19 | 6 | 13 | 4 | 2 |
-| Rest of global candidate list | 0 | 0 | 0 | 0 | 0 (day 4+) |
-| **Total checked** | **72** | **56** | **16** | **54** | **2** |
+| India list (day 4) | 37 | 11 | 26 | 3 | 8 |
+| Asia-Pacific list (day 4) | 40 | 2 | 38 | 2 | 0 |
+| Rest of global candidate list | 0 | 0 | 0 | 0 | 0 (day 5+) |
+| **Total checked** | **149** | **69** | **80** | **59** | **10** |
 
-Built connectors now: 54 (`DEMO` + 53 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. Day 3 checked 24 US/Canada and UK/Europe names: 7 connectors built, 15 blocked, 2 pass but still queued (`EXNESS`, `COMDIRECT`). The tally adds up: 54 built + 2 queued = 56 pass; 56 pass + 16 fail = 72 checked.
+Built connectors now: 59 (`DEMO` + 58 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. Day 3 added 7 (US/Canada and UK/Europe). Day 4 checked 77 India and Asia-Pacific names: 5 connectors built (`DHAN`, `FYERS`, `TRADEJINI`, `BITBANK`, `GMOCOIN`), 64 blocked, 8 pass but still queued (`ALICEBLUE`, `ZEBU`, `FIRSTOCK`, `POCKETFUL`, `DEFINEDGE`, `STOXKART`, `SMC`, `TRADESMART`). `EXNESS` and `COMDIRECT` stay queued. The tally adds up: 59 built + 10 queued = 69 pass; 69 pass + 80 fail = 149 checked.
 
 ## Already built before day 1 (skip)
 
@@ -119,9 +121,50 @@ Day 3 notes: `FREEDOM` and `INDEXA` return `[]` from `getTransactions` because t
 | Ceska sporitelna | Czechia | Premium Accounts API v3 exists, but portal says production credentials are generated after approval and Premium APIs may need a bank contract; natural-person self-serve production access is not confirmed. |
 | Banco Invest | Portugal | Portal registration and sandbox exist, but live PSD2 use needs an eIDAS certificate and TPP status. |
 
-## Rest of the global candidate list (day 4+)
+## Day 4 — India and Asia-Pacific (2026-12-21)
 
-Source: the earlier 153-entry draft list in git history. These are **not checked yet**; they are queued for day 4 onward, region by region. No connector is built for them until the rule is confirmed.
+### Built in batch 4 (5)
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Dhan | `DHAN` | India | pass | Official DhanHQ v2 docs: individual user generates an access token at web.dhan.co, trading APIs are free; `/profile`, `/holdings`, `/positions`, `/fundlimit`, `/ledger` | Yes | Yes | Yes | https://dhanhq.co/docs/v2/ |
+| FYERS | `FYERS` | India | pass | Official API v3 docs: individual app created in the API dashboard, standard API access is free; `/profile`, `/funds`, `/holdings`, `/positions` | Yes | Yes | Yes | https://fyers.in/api-docs/v3/api/ |
+| Tradejini | `TRADEJINI` | India | pass | Official developer docs: active retail account registers an Individual app, token exchange, static IP whitelist; `/api/oms/limits`, `/holdings`, `/positions`, `/trades` | Yes | Yes | Yes | https://developer.tradejini.com/docs |
+| bitbank | `BITBANK` | Japan | pass | Official bitbank API docs: self-serve API key and secret, HMAC-SHA256 nonce signing; `/user/assets`, `/user/spot/trade_history` | Yes | Yes | Yes | https://github.com/bitbankinc/bitbank-api-docs/blob/master/rest-api.md |
+| GMO Coin | `GMOCOIN` | Japan | pass | Official GMO Coin docs: account holder creates API keys in the member page with permissions, HMAC-SHA256 signing; `/v1/account/assets`, `/v1/latestExecutions` | Yes | Yes | Yes | https://api.coin.z.com/docs/en |
+
+Day 4 notes: `DHAN` reads the ledger for transactions. `FYERS` returns `[]` from `getTransactions` because the public reference does not state the ledger request path or HTTP method. `TRADEJINI` returns `[]` from `getTransactions` because its trades rows carry a time of day without a date. `BITBANK` takes an optional `pair` credential for trade history. `GMOCOIN` uses the documented `API-KEY` / `API-TIMESTAMP` / `API-SIGN` headers.
+
+### Pass but still queued to build (8 India names)
+
+| Broker | Id | Why queued |
+| --- | --- | --- |
+| Alice Blue | `ALICEBLUE` | Pass: individual app key and secret are self-serve. The v2 API read endpoint paths and response fields were not verified in public docs in this pass. |
+| Zebu | `ZEBU` | Pass: client id and secret key are generated in the MYNT app. OAuth code exchange and token refresh need a redirect-flow design. |
+| Firstock | `FIRSTOCK` | Pass: self-serve API key, login with SHA-256 password and TOTP; limits and position book fields verified, holdings fields incomplete in docs. |
+| Pocketful | `POCKETFUL` | Pass: app id and secret created in Pocketful Web, API described as free. Endpoint paths and fields not verified yet. |
+| Definedge | `DEFINEDGE` | Pass: credentials from MyAccount > API Config. Holdings, positions and trades paths listed; login detail not fully verified. |
+| Stoxkart | `STOXKART` | Pass: Superr API signup, API described as free. Login redirect and token exchange need a design pass. |
+| SMC | `SMC` | Pass: ACE API signup, FAQ says free. Token exchange detail not verified yet. |
+| TradeSmart | `TRADESMART` | Pass: v2 docs say personal apps work with no review and API access is free. Endpoint paths and fields not verified yet. |
+
+### Blocked in batch 4 (64) and reason kind
+
+**No official public retail API found (32):** `ESPRESSO`, `IIFL`, `INDMONEY`, `JMFINANCIAL`, `KOTAK`, `MOTILAL_OSWAL`, `MSTOCK`, `NUBRA`, `NUVAMA`, `PAYTM_MONEY`, `PLCAPITAL`, `RUPEEZY`, `SAHI`, `SAMCO`, `VENTURA`, `TRADEPLUS` (India); `GOTRADE`, `KABU`, `YUANTA_KR`, `TACHIBANA`, `SINOPAC`, `KGI`, `VALUABLE_CAPITAL`, `ARROW`, `CONCORD`, `HUANAN`, `FIRSTSEC`, `CREDITAS`, `FUTURA`, `NEWTON`, `HDFC_SECURITIES`, `RAKUTEN_WALLET` (Asia-Pacific).
+
+**Approval, contract or partner access (18):** `FIVEPAISA` (Developer API tied to an all-in-one account, self-serve issuance not confirmed), `FLATTRADE` (API key creation follows an order-frequency procedure), `SHAREKHAN` (email and signed terms, manual activation), `NIRMAL_BANG` (App Key and Secret Key need admin approval), `ANAND_RATHI` (dashboard subscription and broker approval); `KIS` (terms describe use through an intermediary or partner), `POEMS` (API portal aimed at partner integrations), `SSI` (FastConnect for clients and partners), `TCBS` (retail self-serve not confirmed), `SETTRADE` (customer must request activation through the broker, market-data fees may apply), `LONGRIDGE` (developer verification and OpenAPI permission application), `YUANTA` (risk disclosure, API test and broker assistance), `ESUN` (API application and risk declaration), `TAISHIN` (online risk signing and API verification), `USMART` (application and API authorization agreement), `MEGA` (risk declaration, application and emailed approval), `MASTERLINK` (API permission application), `PRESIDENT` (application and approval after testing).
+
+**Paid plan or fee (1):** `GROWW` (official docs require an active Trading API subscription that the user buys).
+
+**Needs Jay's decision or verification (13):** `SHOONYA` (key from PRISM portal, but API subscription pricing and free status not confirmed), `BIGUL` (individual apps exist, IP whitelisting and API eligibility terms need confirmation), `ICICI_DIRECT` (Breeze API exists; retail self-serve key issuance and complete read schema not confirmed), `INDIRA` (REST docs exist; self-serve credential issuance not confirmed); `DB_SECURITIES` (online app with account-specific key, read-only scope not confirmed), `DNSE` (self-serve key, read-only-only scope not confirmed), `INNOVESTX` (self-serve key, brokerage data coverage not confirmed), `LS_SECURITIES` (needs XingAPI application), `NH_INVESTMENT` (account-holder API application, read-only scope not confirmed), `KB_SECURITIES` (personal-customer API beta with online application), `TOSS` (key issuance for account holders, read-only-only permission not confirmed), `FUBON` (certificate login, self-serve key issuance not confirmed), `MERITZ` (free app key for individuals, exact read fields not verified).
+
+### EXNESS and COMDIRECT recheck
+
+Both stay queued. `EXNESS`: the snapshot endpoint and top-level keys (`account_state`, `positions`, `orders`) are public, but the nested balance and position field lists are still not shown in public docs. `COMDIRECT`: the official guide confirms a TAN second factor is needed to set up the API session before any read call, so the connector needs a TAN design.
+
+## Rest of the global candidate list (day 5+)
+
+Source: the earlier 153-entry draft list in git history. These are **not checked yet**; they are queued for day 5 onward. No connector is built for them until the rule is confirmed.
 
 ### United States & Canada
 All 5 names were checked on day 3 (3 built, 2 blocked). No names remain.
@@ -130,10 +173,10 @@ All 5 names were checked on day 3 (3 built, 2 blocked). No names remain.
 All 19 names were checked on day 3 (4 built, 2 pass queued, 13 blocked). No names remain.
 
 ### India
-`ALICEBLUE`, `DHAN`, `ESPRESSO`, `FIVEPAISA`, `FLATTRADE`, `FYERS`, `ICICI_DIRECT`, `IIFL`, `INDMONEY`, `JMFINANCIAL`, `KOTAK`, `MOTILAL_OSWAL`, `MSTOCK`, `NUBRA`, `NUVAMA`, `PAYTM_MONEY`, `PLCAPITAL`, `RUPEEZY`, `SAHI`, `SAMCO`, `SHAREKHAN`, `SHOONYA`, `TRADEJINI`, `VENTURA`, `GROWW`, `ZEBU`, `BIGUL`, `FIRSTOCK`, `POCKETFUL`, `DEFINEDGE`, `INDIRA`, `NIRMAL_BANG`, `ANAND_RATHI`, `TRADEPLUS`, `STOXKART`, `SMC`, `TRADESMART`
+All 37 names were checked on day 4 (3 built, 8 pass queued, 26 blocked). No names remain.
 
 ### Asia-Pacific
-`DB_SECURITIES`, `DNSE`, `INNOVESTX`, `KIS`, `LS_SECURITIES`, `NH_INVESTMENT`, `POEMS`, `SSI`, `TCBS`, `KB_SECURITIES`, `SETTRADE`, `TOSS`, `GOTRADE`, `LONGRIDGE`, `KABU`, `YUANTA_KR`, `TACHIBANA`, `SINOPAC`, `FUBON`, `YUANTA`, `ESUN`, `TAISHIN`, `KGI`, `USMART`, `VALUABLE_CAPITAL`, `ARROW`, `MEGA`, `MASTERLINK`, `CONCORD`, `HUANAN`, `FIRSTSEC`, `PRESIDENT`, `CREDITAS`, `FUTURA`, `NEWTON`, `MERITZ`, `HDFC_SECURITIES`, `RAKUTEN_WALLET`, `BITBANK`, `GMOCOIN`
+All 40 names were checked on day 4 (2 built, 38 blocked). No names remain.
 
 ### Latin America
 `IOL`
@@ -145,3 +188,10 @@ All 19 names were checked on day 3 (4 built, 2 pass queued, 13 blocked). No name
 
 - `COINJAR` — no public documented self-serve retail API found. Blocked; no stub built.
 - Day 3 blocked (15): `SCHWAB`, `ETRADE`, `SAXO`, `DUKASCOPY`, `DIRECTA`, `TRADEVILLE`, `FUTU`, `KUZEY`, `SELLA`, `KOMERCNI`, `AIRBANK`, `MONETA`, `CSOB`, `CESKA`, `BANCO_INVEST`. Reasons in the day 3 table.
+- Day 4 blocked (64): split above by reason kind (32 no public API, 18 approval or partner, 1 fee, 13 needs Jay's decision).
+
+## Remaining worldwide list (day 5+)
+
+- Latin America: `IOL`.
+- Other crypto / digital asset candidates from the old draft: `BITPANDA`, `COINSPOT`, `LUNO`, `REVOLUTX`, `SHAKEPAY`, `VALR`, `ROBINHOOD_CRYPTO`, `BTCTURK`, `PARIBU`, `BITEXEN`, `BIT2C`, `BITLO`, `COINSQUARE`, `BITBUY`, `TRADEWISE`, `DARVAS`, `EFG_HERMES`, `EGXAPI`.
+- Queued passes to build: the 8 India names above, plus `EXNESS` and `COMDIRECT`.
