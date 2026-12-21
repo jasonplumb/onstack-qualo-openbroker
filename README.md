@@ -105,13 +105,24 @@ no key values are committed to this repository. Use a secret manager in producti
 | `UPSTOX` | `UPSTOX_ACCESS_TOKEN` | `accessToken` |
 | `ZERODHA` | `ZERODHA_API_KEY`, `ZERODHA_ACCESS_TOKEN` | `apiKey`, `accessToken` |
 | `CLEAR` | `CLEAR_API_KEY`, `CLEAR_API_SECRET`, `CLEAR_PRIVATE_KEY` | `apiKey`, `apiSecret`, `privateKey` (RSA PEM) |
+| `TIGER` | `TIGER_CLIENT_ID`, `TIGER_CLIENT_SECRET`, `TIGER_UID` | `clientId`, `clientSecret`, `uid`, optional `accountId`, `baseUrl` |
+| `OANDA` | `OANDA_API_TOKEN`, `OANDA_ACCOUNT_ID` (optional), `OANDA_ENVIRONMENT` | `apiToken`, `environment` (`live` or `practice`), optional `accountId` |
+| `IG` | `IG_API_KEY`, `IG_IDENTIFIER`, `IG_PASSWORD`, `IG_ENVIRONMENT` | `apiKey`, `identifier`, `password`, `environment` (`live` or `demo`) |
+| `ANGEL_ONE` | `ANGEL_ONE_API_KEY`, `ANGEL_ONE_CLIENT_CODE`, `ANGEL_ONE_PASSWORD`, `ANGEL_ONE_TOTP_SECRET` | `apiKey`, `clientCode`, `password`, `totp` or `totpSecret`, optional `accessToken` |
+| `KIWOOM` | `KIWOOM_APP_KEY`, `KIWOOM_APP_SECRET`, `KIWOOM_ENVIRONMENT` | `appKey`, `appSecret`, optional `environment` (`live` or `mock`), optional `accountId` |
+| `PPI` | `PPI_API_KEY`, `PPI_API_SECRET`, `PPI_AUTHORIZED_CLIENT`, `PPI_CLIENT_KEY`, `PPI_ENVIRONMENT` | `apiKey`, `apiSecret`, `authorizedClient`, `clientKey`, `environment` (`live` or `sandbox`) |
+| `OKX` | `OKX_API_KEY`, `OKX_API_SECRET`, `OKX_PASSPHRASE` | `apiKey`, `apiSecret`, `passphrase` |
+| `BYBIT` | `BYBIT_API_KEY`, `BYBIT_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITFLYER` | `BITFLYER_API_KEY`, `BITFLYER_API_SECRET` | `apiKey`, `apiSecret` |
+| `GEMINI` | `GEMINI_API_KEY`, `GEMINI_API_SECRET`, `GEMINI_ENVIRONMENT` | `apiKey`, `apiSecret`, `environment` (`live` or `sandbox`) |
+| `BTC_MARKETS` | `BTCMARKETS_API_KEY`, `BTCMARKETS_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **15 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **26 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -127,33 +138,54 @@ read-only: they never place orders.
 | ![Tradier](assets/icons/TRADIER.png) | Tradier | `TRADIER` | OAuth access token |
 | ![Webull](assets/icons/WEBULL.png) | Webull | `WEBULL` | App key + secret + access token |
 
-### United Kingdom & Europe (2)
+### United Kingdom & Europe (3)
 
-| | Broker | Id | Auth |
-| --- | --- | --- | --- |
-| ![eToro](assets/icons/ETORO.png) | eToro | `ETORO` | API key + user key |
-| ![Trading 212](assets/icons/TRADING212.png) | Trading 212 | `TRADING212` | API key + secret |
+| | Broker | Id | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- |
+| ![eToro](assets/icons/ETORO.png) | eToro | `ETORO` | API key + user key | Yes | [docs](https://api-portal.etoro.com/) |
+| ![Trading 212](assets/icons/TRADING212.png) | Trading 212 | `TRADING212` | API key + secret | Yes | [docs](https://t212public-api-docs.redoc.ly/) |
+| ![IG](assets/icons/IG.png) | IG | `IG` | API key + login (self-serve session tokens) | Yes | [docs](https://labs.ig.com/rest-trading-api-guide.html) |
 
-### Global crypto exchanges (3)
+### Global / multi-region (2)
 
-| | Broker | Id | Auth |
-| --- | --- | --- | --- |
-| ![Binance](assets/icons/BINANCE.png) | Binance | `BINANCE` | API key + secret |
-| ![Coinbase](assets/icons/COINBASE.png) | Coinbase | `COINBASE` | API key name + private key |
-| ![Kraken](assets/icons/KRAKEN.png) | Kraken | `KRAKEN` | API key + private key |
+| | Broker | Id | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- |
+| ![Tiger Brokers](assets/icons/TIGER.png) | Tiger Brokers | `TIGER` | OAuth client credentials + Tiger UID | Yes | [docs](https://enterprise-docs.itigerup.com/reference/overview) |
+| ![OANDA](assets/icons/OANDA.png) | OANDA | `OANDA` | Personal API token | Yes | [docs](https://developer.oanda.com/rest-live-v20/introduction/) |
 
-### India (2)
+### Global crypto exchanges (8) — more checked in [docs/BROKER-CHECK-SHEET.md](docs/BROKER-CHECK-SHEET.md)
 
-| | Broker | Id | Auth |
-| --- | --- | --- | --- |
-| ![Upstox](assets/icons/UPSTOX.png) | Upstox | `UPSTOX` | OAuth access token |
-| ![Zerodha](assets/icons/ZERODHA.png) | Zerodha | `ZERODHA` | API key + access token |
+| | Broker | Id | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- |
+| ![Binance](assets/icons/BINANCE.png) | Binance | `BINANCE` | API key + secret | Yes | [docs](https://developers.binance.com/en/docs/products/spot/rest-api) |
+| ![Coinbase](assets/icons/COINBASE.png) | Coinbase | `COINBASE` | API key name + private key | Yes | [docs](https://docs.cdp.coinbase.com/) |
+| ![Kraken](assets/icons/KRAKEN.png) | Kraken | `KRAKEN` | API key + private key | Yes | [docs](https://docs.kraken.com/exchange/guides/rest/api-keys) |
+| ![OKX](assets/icons/OKX.png) | OKX | `OKX` | API key + secret + passphrase | Yes | [docs](https://www.okx.com/docs-v5/en/) |
+| ![Bybit](assets/icons/BYBIT.png) | Bybit | `BYBIT` | API key + secret | Yes | [docs](https://bybit-exchange.github.io/docs/v5/intro) |
+| ![bitFlyer](assets/icons/BITFLYER.png) | bitFlyer | `BITFLYER` | API key + secret | Yes | [docs](https://lightning.bitflyer.com/docs) |
+| ![Gemini](assets/icons/GEMINI.png) | Gemini | `GEMINI` | API key + secret | Yes | [docs](https://docs.gemini.com/rest-api/) |
+| ![BTC Markets](assets/icons/BTC_MARKETS.png) | BTC Markets | `BTC_MARKETS` | API key + secret | Yes | [docs](https://docs.btcmarkets.net/) |
 
-### Brazil / South America (1)
+### India (3)
 
-| | Broker | Id | Auth |
-| --- | --- | --- | --- |
-| ![Clear (XP)](assets/icons/CLEAR.png) | Clear (XP) | `CLEAR` | API key + secret + RSA private key (request body signing) |
+| | Broker | Id | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- |
+| ![Upstox](assets/icons/UPSTOX.png) | Upstox | `UPSTOX` | OAuth access token | Yes | [docs](https://upstox.com/developer/api-documentation/) |
+| ![Zerodha](assets/icons/ZERODHA.png) | Zerodha | `ZERODHA` | API key + access token | Yes | [docs](https://kite.trade/docs/connect/v3/) |
+| ![Angel One](assets/icons/ANGEL_ONE.png) | Angel One | `ANGEL_ONE` | SmartAPI key + client login (password and TOTP) | Yes | [docs](https://smartapi.angelone.in/docs) |
+
+### Asia-Pacific (1)
+
+| | Broker | Id | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- |
+| ![Kiwoom Securities](assets/icons/KIWOOM.png) | Kiwoom Securities | `KIWOOM` | App key + secret (OAuth token) | Yes | [docs](https://openapi.kiwoom.com/guide/apiguide?dummyVal=0) |
+
+### Brazil / South America (2)
+
+| | Broker | Id | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- |
+| ![Clear (XP)](assets/icons/CLEAR.png) | Clear (XP) | `CLEAR` | API key + secret + RSA private key (request body signing) | Yes | [docs](https://devs.clear.com.br/) |
+| ![PPI](assets/icons/PPI.png) | PPI (Portfolio Personal Inversiones) | `PPI` | API key + secret + client credentials (Bearer token) | Yes | [docs](https://itatppi.github.io/ppi-official-api-docs/api/documentacionRest/) |
 
 The Clear connector uses the official Smart Trader API (https://devs.clear.com.br/). It reads B3
 variable income custody positions and average cost, guarantees (collateral) and order history.
@@ -173,7 +205,7 @@ customer's own keys from the Clear portal (https://portal.clear.com.br/smart-tra
 ### Brokers held back
 
 The earlier draft of this repository listed 153 connectors. A connector audit found that only the
-15 brokers above had a verified, official, documented, read-only API and a working connector.
+brokers above have a verified, official, documented, read-only API and a working connector.
 The remaining entries were placeholder stubs (some with fixed `0`/`[]` responses and invented
 endpoints) and were removed. Do not add a broker back until its official documentation and a
 passing mocked test exist. Clear itself was previously an empty stub and is now implemented.
