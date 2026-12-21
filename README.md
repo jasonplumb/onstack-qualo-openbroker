@@ -143,13 +143,18 @@ no key values are committed to this repository. Use a secret manager in producti
 | `FREEDOM` | `FREEDOM_API_KEY`, `FREEDOM_API_SECRET` | `apiKey` (public key), `apiSecret` (private key) |
 | `FIO` | `FIO_API_KEY` | `apiKey` (Fio API token) |
 | `INDEXA` | `INDEXA_API_KEY` | `apiKey` (read-only personal token) |
+| `DHAN` | `DHAN_ACCESS_TOKEN` | `accessToken` (from web.dhan.co) |
+| `FYERS` | `FYERS_CLIENT_ID`, `FYERS_ACCESS_TOKEN` | `clientId` (individual app id), `accessToken` |
+| `TRADEJINI` | `TRADEJINI_API_KEY`, `TRADEJINI_ACCESS_TOKEN` | `apiKey`, `accessToken` |
+| `BITBANK` | `BITBANK_API_KEY`, `BITBANK_API_SECRET`, `BITBANK_PAIR` (optional) | `apiKey`, `apiSecret`, optional `pair` |
+| `GMOCOIN` | `GMOCOIN_API_KEY`, `GMOCOIN_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **53 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **58 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -220,21 +225,26 @@ read-only: they never place orders.
 | ![Phemex](assets/icons/PHEMEX.png) | Phemex | `PHEMEX` | API key + secret | Yes | [docs](https://phemex-docs.github.io/) |
 | ![Independent Reserve](assets/icons/INDEPENDENT_RESERVE.png) | Independent Reserve | `INDEPENDENT_RESERVE` | API key + secret | Yes | [docs](https://www.independentreserve.com/API) |
 
-Some exchanges require a symbol or currency for history queries: MEXC, HTX, Korbit, Phemex and XT use the optional `symbol` credential, Coinone uses optional `quoteCurrency` and `targetCurrency` for completed orders, and Phemex uses optional `currency` for the contract account. Without the optional field, `getTransactions` for symbol-scoped endpoints returns an empty list. All crypto connectors are read-only and never call order endpoints. Batch 3 notes: `FREEDOM` and `INDEXA` return an empty transaction list because their official docs publish no transaction-history endpoint or schema; `FIO` is a bank-account API, so it returns no securities positions. `PUBLIC` balances use the reported portfolio `cash`, `buyingPower`, position value sum and `totalAccountValue`; `tastytrade` uses the OAuth2 `refresh_token` grant with a personal app and the `read` scope.
+Some exchanges require a symbol or currency for history queries: MEXC, HTX, Korbit, Phemex and XT use the optional `symbol` credential, Coinone uses optional `quoteCurrency` and `targetCurrency` for completed orders, and Phemex uses optional `currency` for the contract account. Without the optional field, `getTransactions` for symbol-scoped endpoints returns an empty list. All crypto connectors are read-only and never call order endpoints. Batch 3 notes: `FREEDOM` and `INDEXA` return an empty transaction list because their official docs publish no transaction-history endpoint or schema; `FIO` is a bank-account API, so it returns no securities positions. `PUBLIC` balances use the reported portfolio `cash`, `buyingPower`, position value sum and `totalAccountValue`; `tastytrade` uses the OAuth2 `refresh_token` grant with a personal app and the `read` scope. Batch 4 notes: `DHAN` reads `/holdings`, `/positions`, `/fundlimit` and `/ledger`; `FYERS` reads `/profile`, `/funds`, `/holdings` and `/positions` and returns an empty transaction list because the ledger request shape is not stated on its public page; `TRADEJINI` reads `/api/oms/limits`, `/holdings` and `/positions` and returns an empty transaction list because trades report a time of day without a date; `BITBANK` reads `/user/assets` and `/user/spot/trade_history`; `GMOCOIN` reads `/v1/account/assets` and `/v1/latestExecutions`. Checked lists are in [docs/BROKER-CHECK-SHEET.md](docs/BROKER-CHECK-SHEET.md).
 
-### India (3)
+### India (6)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
 | ![Upstox](assets/icons/UPSTOX.png) | Upstox | `UPSTOX` | OAuth access token | Yes | [docs](https://upstox.com/developer/api-documentation/) |
 | ![Zerodha](assets/icons/ZERODHA.png) | Zerodha | `ZERODHA` | API key + access token | Yes | [docs](https://kite.trade/docs/connect/v3/) |
 | ![Angel One](assets/icons/ANGEL_ONE.png) | Angel One | `ANGEL_ONE` | SmartAPI key + client login (password and TOTP) | Yes | [docs](https://smartapi.angelone.in/docs) |
+| ![Dhan](assets/icons/DHAN.png) | Dhan | `DHAN` | Self-serve access token from web.dhan.co | Yes | [docs](https://dhanhq.co/docs/v2/) |
+| ![FYERS](assets/icons/FYERS.png) | FYERS | `FYERS` | Individual app id + daily access token | Yes | [docs](https://fyers.in/api-docs/v3/api/) |
+| ![Tradejini](assets/icons/TRADEJINI.png) | Tradejini | `TRADEJINI` | Individual app key + access token (static IP whitelist) | Yes | [docs](https://developer.tradejini.com/docs) |
 
-### Asia-Pacific (1)
+### Asia-Pacific (3)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
 | ![Kiwoom Securities](assets/icons/KIWOOM.png) | Kiwoom Securities | `KIWOOM` | App key + secret (OAuth token) | Yes | [docs](https://openapi.kiwoom.com/guide/apiguide?dummyVal=0) |
+| ![bitbank](assets/icons/BITBANK.png) | bitbank (Japan) | `BITBANK` | API key + secret (HMAC-SHA256) | Yes | [docs](https://github.com/bitbankinc/bitbank-api-docs/blob/master/rest-api.md) |
+| ![GMO Coin](assets/icons/GMOCOIN.png) | GMO Coin (Japan) | `GMOCOIN` | API key + secret (HMAC-SHA256) | Yes | [docs](https://api.coin.z.com/docs/en) |
 
 ### Brazil / South America (2)
 
@@ -257,6 +267,10 @@ customer's own keys from the Clear portal (https://portal.clear.com.br/smart-tra
 | | Broker | Id | Auth |
 | --- | --- | --- | --- |
 | ![Demo](assets/icons/DEMO.png) | Demo | `DEMO` | none |
+
+### Batches 3 and 4
+
+The check sheet records every India and Asia-Pacific name checked on day 4 (37 and 40 names). Built connectors: `DHAN`, `FYERS`, `TRADEJINI`, `BITBANK`, `GMOCOIN`. Blocked names stay out of the code until their access is self-serve.
 
 ### Brokers held back
 
