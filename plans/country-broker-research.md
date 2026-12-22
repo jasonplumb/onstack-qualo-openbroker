@@ -1,0 +1,47 @@
+# Country broker and crypto exchange research
+
+This file tracks the country-by-country sweep. The connector rule is strict: an official, documented, self-serve API that a retail customer can use with their own key or OAuth, read access is enough, no scraping, no partner or approval deal, no order placement and no paid plan.
+
+The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Every row below was checked in the day 5 pass.
+
+| Country | Candidates checked | Pass | Fail | Connector built | Reason on fail |
+| --- | --- | --- | --- | --- | --- |
+| British Indian Ocean Territory | No local retail broker or exchange; international accounts only | 0 | 1 | No | No local retail broker or crypto exchange with an official self-serve API found |
+| Brunei | BIBD, Baiduri Bank, local unit trusts | 0 | 1 | No | Banks and unit trusts publish no self-serve retail portfolio API |
+| Bulgaria | BenchMark, Karoll, ELANA, Bulgarian crypto exchanges | 0 | 1 | No | No official self-serve retail API found for brokers or local exchanges |
+| Burkina Faso | BRVM member brokers, UMOA-Titres services | 0 | 1 | No | Regional brokers publish no self-serve retail API |
+| Burundi | Local banks and microfinance brokers | 0 | 1 | No | No retail broker or exchange with a public API found |
+| Cambodia | Phillip Bank, local securities firms, crypto exchanges | 0 | 1 | No | No documented self-serve retail API found |
+| Cameroon | Local brokers and mobile money crypto services | 0 | 1 | No | No documented self-serve retail API found |
+| Cape Verde | Local banks and funds | 0 | 1 | No | No retail broker API found |
+| Cayman Islands | Butterfield, CIBC FirstCaribbean, fund platforms | 0 | 1 | No | Banks and fund platforms publish no self-serve retail API |
+| Central African Republic | Local banks and crypto platforms | 0 | 1 | No | No documented self-serve retail API found |
+| Chad | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Chile | Renta4, Consorcio, BTG Pactual Chile, Buda, Orionx | 0 | 1 | No | No official self-serve retail API found for brokers or local exchanges in this pass |
+| China | Futu, Tiger, Eastmoney, mainland brokers | 0 | 1 | No | Futu needs partner/approval access; mainland brokers publish no retail API; crypto exchanges are restricted |
+| Colombia | Renta4, Davivienda, Wenia, Bitso | 0 | 1 | No | Local brokers publish no self-serve retail API; Bitso is covered by the Mexico connector |
+| Comoros | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Congo (Republic) | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Cook Islands | Local banks and trusts | 0 | 1 | No | No retail broker or exchange API found |
+| Costa Rica | Acobo, BAC, local crypto exchanges | 0 | 1 | No | No documented self-serve retail API found |
+| Croatia | Intercapital, Agram Brokeri | 0 | 1 | No | No official self-serve retail API found |
+| Cuba | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Curacao | Local banks and fund platforms | 0 | 1 | No | No retail broker or exchange API found |
+| Cyprus | Freedom24, eToro, Saxo Bank, local crypto exchanges | 0 | 1 | No | Freedom24 and eToro are already built; Saxo needs approval; no new local self-serve API found |
+| Czechia | Fio banka, Portu, XTB, DEGIRO | 0 | 1 | No | Fio banka is already built; Portu and XTB publish no self-serve API; DEGIRO offers no API |
+| Denmark | Nordnet, Saxo Bank, Danske Bank | 0 | 1 | No | Nordnet is not onboarding new API customers; Saxo needs approval; banks publish no retail API |
+| Djibouti | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Dominica | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Dominican Republic | Alpha Inversiones, Banco Popular, local crypto exchanges | 0 | 1 | No | No documented self-serve retail API found |
+| Ecuador | Renta4, Banco Pichincha, local crypto platforms | 0 | 1 | No | No documented self-serve retail API found |
+| Egypt | EFG Hermes, Thndr, local crypto exchanges | 0 | 1 | No | EFG Hermes and Thndr publish no self-serve retail API; no local exchange API found |
+| El Salvador | Local banks, Chivo wallet, Bitfinex | 0 | 1 | No | Chivo publishes no API; local banks publish no retail API; Bitfinex is already built |
+| Equatorial Guinea | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Eritrea | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Estonia | LHV, Swedbank, Bitstamp | 0 | 1 | No | Banks publish no retail API; Bitstamp is already built; no new provider found |
+| Eswatini | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Ethiopia | Local banks and securities firms | 0 | 1 | No | No documented self-serve retail API found |
+
+## Countries already checked on earlier days
+
+United States, Canada, United Kingdom and Europe (including Germany, France, Italy, Spain, Portugal, Ireland, Netherlands, Switzerland, Nordics), India, Japan, South Korea, Taiwan, Hong Kong, Singapore, Australia, New Zealand and Brazil were covered on days 1 to 4 in `docs/BROKER-CHECK-SHEET.md`.

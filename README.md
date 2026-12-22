@@ -148,13 +148,21 @@ no key values are committed to this repository. Use a secret manager in producti
 | `TRADEJINI` | `TRADEJINI_API_KEY`, `TRADEJINI_ACCESS_TOKEN` | `apiKey`, `accessToken` |
 | `BITBANK` | `BITBANK_API_KEY`, `BITBANK_API_SECRET`, `BITBANK_PAIR` (optional) | `apiKey`, `apiSecret`, optional `pair` |
 | `GMOCOIN` | `GMOCOIN_API_KEY`, `GMOCOIN_API_SECRET` | `apiKey`, `apiSecret` |
+| `POCKETFUL` | `POCKETFUL_ACCESS_TOKEN`, `POCKETFUL_CLIENT_ID` | `accessToken`, `clientId` |
+| `LUNO` | `LUNO_API_KEY`, `LUNO_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITSO` | `BITSO_API_KEY`, `BITSO_API_SECRET` | `apiKey`, `apiSecret` |
+| `PARIBU` | `PARIBU_API_KEY`, `PARIBU_API_SECRET` | `apiKey`, `apiSecret` |
+| `COINDCX` | `COINDCX_API_KEY`, `COINDCX_API_SECRET` | `apiKey`, `apiSecret` |
+| `BTCTURK` | `BTCTURK_API_KEY`, `BTCTURK_API_SECRET` | `apiKey`, `apiSecret` (base64 secret) |
+| `VALR` | `VALR_API_KEY`, `VALR_API_SECRET` | `apiKey`, `apiSecret` |
+| `COINSPOT` | `COINSPOT_API_KEY`, `COINSPOT_API_SECRET` | `apiKey`, `apiSecret` (read-only key) |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **58 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **66 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -271,6 +279,21 @@ customer's own keys from the Clear portal (https://portal.clear.com.br/smart-tra
 ### Batches 3 and 4
 
 The check sheet records every India and Asia-Pacific name checked on day 4 (37 and 40 names). Built connectors: `DHAN`, `FYERS`, `TRADEJINI`, `BITBANK`, `GMOCOIN`. Blocked names stay out of the code until their access is self-serve.
+
+### Day 5 additions (8)
+
+| | Broker | Id | Region | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![Pocketful](assets/icons/POCKETFUL.png) | Pocketful | `POCKETFUL` | India | API portal access token + client id | Yes | [docs](https://api.pocketful.in/) |
+| ![Luno](assets/icons/LUNO.png) | Luno | `LUNO` | South Africa / global | API key + secret (Basic auth) | Yes | [docs](https://www.luno.com/developers/api) |
+| ![Bitso](assets/icons/BITSO.png) | Bitso | `BITSO` | Mexico / LatAm | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.bitso.com/bitso-api/docs/get-account-balance) |
+| ![Paribu](assets/icons/PARIBU.png) | Paribu | `PARIBU` | Turkey | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.paribu.com/api/getting-started/obtaining-api-keys) |
+| ![CoinDCX](assets/icons/COINDCX.png) | CoinDCX | `COINDCX` | India | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.coindcx.com/) |
+| ![BtcTurk](assets/icons/BTCTURK.png) | BtcTurk | `BTCTURK` | Turkey | API key + base64 secret (HMAC-SHA256) | Yes | [docs](https://global.btcturk.com/apidoc/general-information) |
+| ![VALR](assets/icons/VALR.png) | VALR | `VALR` | South Africa | API key + secret (HMAC-SHA512) | Yes | [docs](https://docs.valr.com/) |
+| ![CoinSpot](assets/icons/COINSPOT.png) | CoinSpot | `COINSPOT` | Australia | Read-only API key + secret (HMAC-SHA512) | Yes | [docs](https://www.coinspot.com.au/v2/api) |
+
+Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v1/positions` and `/api/v1/trades`; `LUNO` uses Basic auth on `/api/1/balance` and `/api/1/transactions`; `BITSO` signs `/api/v3/balance/` and `/api/v3/user_trades/`; `PARIBU` reads `/user/assets` and `/trades/history`; `COINDCX` posts signed JSON to `/exchange/v1/users/balances` and `/exchange/v1/orders/trade_history`; `BTCTURK` reads `/api/v1/users/balances` and `/api/v1/users/transactions/trade`; `VALR` reads `/v1/account/balances` and returns an empty transaction list because the public page does not show the account trade-history schema; `COINSPOT` posts to read-only `/my/balances` and `/my/transactions`.
 
 ### Brokers held back
 
