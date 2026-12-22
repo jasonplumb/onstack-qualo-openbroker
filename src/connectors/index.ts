@@ -59,6 +59,14 @@ import { DhanConnector } from './dhan/index.js';
 import { FyersConnector } from './fyers/index.js';
 import { GmocoinConnector } from './gmocoin/index.js';
 import { TradejiniConnector } from './tradejini/index.js';
+import { PocketfulConnector } from './pocketful/index.js';
+import { LunoConnector } from './luno/index.js';
+import { BitsoConnector } from './bitso/index.js';
+import { ParibuConnector } from './paribu/index.js';
+import { CoindcxConnector } from './coindcx/index.js';
+import { BtcturkConnector } from './btcturk/index.js';
+import { ValrConnector } from './valr/index.js';
+import { CoinspotConnector } from './coinspot/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -121,5 +129,13 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new FyersConnector())
     .register(new TradejiniConnector())
     .register(new BitbankConnector())
-    .register(new GmocoinConnector());
+    .register(new GmocoinConnector())
+    .register(new PocketfulConnector())
+    .register(new LunoConnector())
+    .register(new BitsoConnector())
+    .register(new ParibuConnector())
+    .register(new CoindcxConnector())
+    .register(new BtcturkConnector())
+    .register(new ValrConnector())
+    .register(new CoinspotConnector());
 }
