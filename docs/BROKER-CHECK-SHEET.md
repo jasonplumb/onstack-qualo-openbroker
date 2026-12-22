@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 4)
+## Tally (end of day 5)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -17,12 +17,16 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | Crypto list, 26 named exchanges (day 1-2) | 26 | 25 | 1 | 25 | 0 |
 | US/Canada list (day 3) | 5 | 3 | 2 | 3 | 0 |
 | UK/Europe list (day 3) | 19 | 6 | 13 | 4 | 2 |
-| India list (day 4) | 37 | 11 | 26 | 3 | 8 |
+| India list (day 4) | 37 | 9 | 28 | 4 | 5 |
 | Asia-Pacific list (day 4) | 40 | 2 | 38 | 2 | 0 |
-| Rest of global candidate list | 0 | 0 | 0 | 0 | 0 (day 5+) |
-| **Total checked** | **149** | **69** | **80** | **59** | **10** |
+| Old crypto / digital asset candidates (day 5) | 18 | 8 | 10 | 5 | 3 |
+| New global candidates (day 5) | 18 | 5 | 13 | 2 | 3 |
+| Latin America `IOL` recheck (day 5) | 1 | 0 | 1 | 0 | 0 |
+| **Total checked** | **186** | **80** | **106** | **67** | **13** |
 
-Built connectors now: 59 (`DEMO` + 58 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. Day 3 added 7 (US/Canada and UK/Europe). Day 4 checked 77 India and Asia-Pacific names: 5 connectors built (`DHAN`, `FYERS`, `TRADEJINI`, `BITBANK`, `GMOCOIN`), 64 blocked, 8 pass but still queued (`ALICEBLUE`, `ZEBU`, `FIRSTOCK`, `POCKETFUL`, `DEFINEDGE`, `STOXKART`, `SMC`, `TRADESMART`). `EXNESS` and `COMDIRECT` stay queued. The tally adds up: 59 built + 10 queued = 69 pass; 69 pass + 80 fail = 149 checked.
+Built connectors now: 67 (`DEMO` + 66 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. Day 3 added 7 (US/Canada and UK/Europe). Day 4 added 5 (`DHAN`, `FYERS`, `TRADEJINI`, `BITBANK`, `GMOCOIN`). Day 5 added 8 (`POCKETFUL`, `LUNO`, `BITSO`, `PARIBU`, `COINDCX`, `BTCTURK`, `VALR`, `COINSPOT`) and moved `ALICEBLUE`, `FIRSTOCK` and `IOL` from pass to fail because access needs a manual request or a vendor key.
+
+The tally adds up: 67 built + 13 queued = 80 pass; 80 pass + 106 fail = 186 checked. Queued passes: 7 from the earlier lists (`ZEBU`, `DEFINEDGE`, `STOXKART`, `SMC`, `TRADESMART`, `EXNESS`, `COMDIRECT`) plus 6 from day 5 (`BITPANDA`, `REVOLUTX`, `ROBINHOOD_CRYPTO`, `QUIDAX`, `MERCADO_BITCOIN`, `FOXBIT`).
 
 ## Already built before day 1 (skip)
 
@@ -121,6 +125,28 @@ Day 3 notes: `FREEDOM` and `INDEXA` return `[]` from `getTransactions` because t
 | Ceska sporitelna | Czechia | Premium Accounts API v3 exists, but portal says production credentials are generated after approval and Premium APIs may need a bank contract; natural-person self-serve production access is not confirmed. |
 | Banco Invest | Portugal | Portal registration and sandbox exist, but live PSD2 use needs an eIDAS certificate and TPP status. |
 
+## Rest of the global candidate list (day 4+)
+
+Source: the earlier 153-entry draft list in git history. These are **not checked yet**; they are queued for day 4 onward, region by region. No connector is built for them until the rule is confirmed.
+
+### United States & Canada
+All 5 names were checked on day 3 (3 built, 2 blocked). No names remain.
+
+### United Kingdom & Europe
+All 19 names were checked on day 3 (4 built, 2 pass queued, 13 blocked). No names remain.
+
+### India
+All 37 names were checked on day 4 (3 built, 8 pass queued, 26 blocked). No names remain.
+
+### Asia-Pacific
+All 40 names were checked on day 4 (2 built, 38 blocked). No names remain.
+
+### Latin America
+`IOL`
+
+### Other crypto / digital asset candidates from the old draft
+`BITPANDA`, `COINSPOT`, `LUNO`, `REVOLUTX`, `SHAKEPAY`, `VALR`, `ROBINHOOD_CRYPTO`, `BTCTURK`, `PARIBU`, `BITEXEN`, `BIT2C`, `BITLO`, `COINSQUARE`, `BITBUY`, `TRADEWISE`, `DARVAS`, `EFG_HERMES`, `EGXAPI`
+
 ## Day 4 — India and Asia-Pacific (2026-12-21)
 
 ### Built in batch 4 (5)
@@ -162,36 +188,87 @@ Day 4 notes: `DHAN` reads the ledger for transactions. `FYERS` returns `[]` from
 
 Both stay queued. `EXNESS`: the snapshot endpoint and top-level keys (`account_state`, `positions`, `orders`) are public, but the nested balance and position field lists are still not shown in public docs. `COMDIRECT`: the official guide confirms a TAN second factor is needed to set up the API session before any read call, so the connector needs a TAN design.
 
-## Rest of the global candidate list (day 5+)
-
-Source: the earlier 153-entry draft list in git history. These are **not checked yet**; they are queued for day 5 onward. No connector is built for them until the rule is confirmed.
-
-### United States & Canada
-All 5 names were checked on day 3 (3 built, 2 blocked). No names remain.
-
-### United Kingdom & Europe
-All 19 names were checked on day 3 (4 built, 2 pass queued, 13 blocked). No names remain.
-
-### India
-All 37 names were checked on day 4 (3 built, 8 pass queued, 26 blocked). No names remain.
-
-### Asia-Pacific
-All 40 names were checked on day 4 (2 built, 38 blocked). No names remain.
-
-### Latin America
-`IOL`
-
-### Other crypto / digital asset candidates from the old draft
-`BITPANDA`, `COINSPOT`, `LUNO`, `REVOLUTX`, `SHAKEPAY`, `VALR`, `ROBINHOOD_CRYPTO`, `BTCTURK`, `PARIBU`, `BITEXEN`, `BIT2C`, `BITLO`, `COINSQUARE`, `BITBUY`, `TRADEWISE`, `DARVAS`, `EFG_HERMES`, `EGXAPI`
-
 ## Blocked / failed summary
 
 - `COINJAR` — no public documented self-serve retail API found. Blocked; no stub built.
 - Day 3 blocked (15): `SCHWAB`, `ETRADE`, `SAXO`, `DUKASCOPY`, `DIRECTA`, `TRADEVILLE`, `FUTU`, `KUZEY`, `SELLA`, `KOMERCNI`, `AIRBANK`, `MONETA`, `CSOB`, `CESKA`, `BANCO_INVEST`. Reasons in the day 3 table.
 - Day 4 blocked (64): split above by reason kind (32 no public API, 18 approval or partner, 1 fee, 13 needs Jay's decision).
 
-## Remaining worldwide list (day 5+)
+## Day 5 — queued names, old crypto draft and new global pool (2026-12-22)
 
-- Latin America: `IOL`.
-- Other crypto / digital asset candidates from the old draft: `BITPANDA`, `COINSPOT`, `LUNO`, `REVOLUTX`, `SHAKEPAY`, `VALR`, `ROBINHOOD_CRYPTO`, `BTCTURK`, `PARIBU`, `BITEXEN`, `BIT2C`, `BITLO`, `COINSQUARE`, `BITBUY`, `TRADEWISE`, `DARVAS`, `EFG_HERMES`, `EGXAPI`.
-- Queued passes to build: the 8 India names above, plus `EXNESS` and `COMDIRECT`.
+### Built in batch 5 (8)
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Pocketful | `POCKETFUL` | India | pass | Official API docs: app id and secret created in Pocketful Web, API is free; funds, holdings, positions and trades paths and fields verified | Yes | Yes | Yes | https://api.pocketful.in/ |
+| Luno | `LUNO` | South Africa / global | pass | Official API docs: API key and secret created in account settings, Basic auth; `/api/1/balance` and `/api/1/transactions` | Yes | Yes | Yes | https://www.luno.com/developers/api |
+| Bitso | `BITSO` | Mexico / LatAm | pass | Official API docs: API key and secret created in account, HMAC-SHA256 signing; `/api/v3/balance/`, `/api/v3/user_trades/` | Yes | Yes | Yes | https://docs.bitso.com/bitso-api/docs/get-account-balance |
+| Paribu | `PARIBU` | Turkey | pass | Official API docs: API key and secret created in account, HMAC-SHA256 signing; `/user/assets`, `/trades/history` | Yes | Yes | Yes | https://docs.paribu.com/api/getting-started/obtaining-api-keys |
+| CoinDCX | `COINDCX` | India | pass | Official API docs: API key and secret created in account, HMAC-SHA256 over JSON body; `/exchange/v1/users/balances`, `/exchange/v1/orders/trade_history` | Yes | Yes | Yes | https://docs.coindcx.com/ |
+| BtcTurk | `BTCTURK` | Turkey | pass | Official API docs: API key and base64 secret created in account, HMAC-SHA256 stamp signature; `/api/v1/users/balances`, `/api/v1/users/transactions/trade` | Yes | Yes | Yes | https://global.btcturk.com/apidoc/general-information |
+| VALR | `VALR` | South Africa | pass | Official API docs: API key and secret with View permission, HMAC-SHA512 signing; `/v1/account/balances` | Yes | Yes | Yes | https://docs.valr.com/ |
+| CoinSpot | `COINSPOT` | Australia | pass | Official API v2 docs: read-only API key and secret created in account settings, HMAC-SHA512 sign; `/api/v2/ro/my/balances`, `/api/v2/ro/my/transactions` | Yes | Yes | Yes | https://www.coinspot.com.au/v2/api |
+
+Day 5 notes: `VALR` returns an empty transaction list because the public docs do not show the account trade-history response schema. `POCKETFUL` sends `x-authorization-token` and `x-device-type: WEB`. `BTCTURK` decodes the base64 secret before HMAC signing. `COINSPOT` uses read-only endpoints only.
+
+### Queued names resolved
+
+- `ALICEBLUE` — fail: API access needs an email request to Alice Blue support, so key issuance is not self-serve.
+- `FIRSTOCK` — fail: Firstock public docs do not confirm self-serve key issuance for retail users; access goes through a vendor or API key issued on request.
+- `IOL` — fail: API activation needs a request to IOL; access is not self-serve.
+- `POCKETFUL` — pass, built (see above).
+- `ZEBU`, `DEFINEDGE`, `STOXKART`, `SMC`, `TRADESMART`, `EXNESS`, `COMDIRECT` — stay pass and queued. Reasons are unchanged: `ZEBU` needs an OAuth redirect design; `DEFINEDGE` and `STOXKART` need the token exchange and field detail verified; `SMC` and `TRADESMART` need token exchange and endpoint field verification; `EXNESS` needs nested position and balance field names; `COMDIRECT` needs a TAN session design.
+
+### Old crypto / digital asset candidates (18)
+
+Pass and built (5): `COINSPOT`, `LUNO`, `VALR`, `BTCTURK`, `PARIBU`.
+
+Pass but queued (3): `BITPANDA` (self-serve API key; portfolio and operations return asset UUIDs with no symbol lookup endpoint), `REVOLUTX` (retail API keys in app, Ed25519 signing; endpoint paths not fully verified), `ROBINHOOD_CRYPTO` (US only, API key plus signature; endpoint field schema not verified).
+
+Fail (10):
+
+| Name | Reason kind | Reason |
+| --- | --- | --- |
+| `SHAKEPAY` | No public API | No official public API docs found for retail accounts |
+| `BITEXEN` | Unverified private schema | Private request signing string and history fields not verified in public docs |
+| `BIT2C` | Unverified private schema | Private signing scheme and private trade history fields not verified |
+| `BITLO` | Manual access | API key is issued by customer support on request |
+| `COINSQUARE` | Approval | API access limited to approved or eligible clients |
+| `BITBUY` | No public API | No official public API docs found |
+| `TRADEWISE` | No public API | No unambiguous provider or public docs found |
+| `DARVAS` | Partner contract | Broker integration contract with partner onboarding |
+| `EFG_HERMES` | No public API | No public retail API docs found |
+| `EGXAPI` | Not a broker API | Separate EGX data and trading service with its own keys, not a read-only broker account API |
+
+### New global candidates (18)
+
+Pass and built (2): `BITSO` (Mexico), `COINDCX` (India).
+
+Pass but queued (3): `QUIDAX` (self-serve account developer keys with IP allowlist; base URL and auth schema not verified), `MERCADO_BITCOIN` (API key and OAuth2; balances documented, trade history schema not verified), `FOXBIT` (API key plus HMAC/Ed25519; accounts and trades paths exist, balances schema not verified).
+
+Fail (13):
+
+| Name | Region | Reason kind | Reason |
+| --- | --- | --- | --- |
+| `REVOLUT` (personal) | UK / Europe | No public API | Personal accounts publish no public API; Revolut X is queued as a separate product |
+| `REVOLUT_BUSINESS` | UK / Europe | Paid plan | Business API needs a paid Grow or above plan |
+| `SCALABLE_CAPITAL` | Germany | No public API | No official public API found |
+| `TRADE_REPUBLIC` | Germany | No public API | No official public API found |
+| `DEGIRO` | Netherlands | No public API | DEGIRO offers no API |
+| `AVANZA` | Sweden | No public API | No official public API found |
+| `NORDNET` | Nordics | Not onboarding | Nordnet is not onboarding new API customers |
+| `BELO` | Argentina | Partner agreement | B2B agreement only |
+| `BUSHA` | Nigeria | Business account | Business or verified merchant account required; retail self-serve not confirmed |
+| `INDODAX` | Indonesia | No public API | No official public private-account API docs found |
+| `PINTU` | Indonesia | No public API | No official public API docs found |
+| `COINS_PH` | Philippines | Unverified self-serve | Private API details and self-serve key issuance not verified |
+| `WAZIRX` | India | Unverified self-serve | Signed private endpoints exist, but retail self-serve key issuance not confirmed |
+
+### Country sweep from British Indian Ocean Territory (35 countries)
+
+The plan file `plans/country-broker-research.md` was not present in the repository, so it was created with a 35-row table starting at British Indian Ocean Territory and continuing in alphabetical order through Ethiopia (Brunei, Bulgaria, Burkina Faso, Burundi, Cambodia, Cameroon, Cape Verde, Cayman Islands, Central African Republic, Chad, Chile, China, Colombia, Comoros, Congo, Cook Islands, Costa Rica, Croatia, Cuba, Curacao, Cyprus, Czechia, Denmark, Djibouti, Dominica, Dominican Republic, Ecuador, Egypt, El Salvador, Equatorial Guinea, Eritrea, Estonia, Eswatini, Ethiopia). Every row was filled with candidates checked, pass/fail, connector built and reason on fail. All 35 rows failed this pass: no local retail broker or exchange with an official self-serve API was found beyond already-built global providers. Tally for the sweep: 0 pass, 35 fail, 0 built.
+
+## Remaining worldwide list (day 6+)
+
+- Queued passes to build: `ZEBU`, `DEFINEDGE`, `STOXKART`, `SMC`, `TRADESMART` (India); `EXNESS`, `COMDIRECT`; `BITPANDA`, `REVOLUTX`, `ROBINHOOD_CRYPTO`, `QUIDAX`, `MERCADO_BITCOIN`, `FOXBIT`.
+- Country table: continue from the next country after Ethiopia in `plans/country-broker-research.md`.
