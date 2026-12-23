@@ -67,6 +67,18 @@ import { CoindcxConnector } from './coindcx/index.js';
 import { BtcturkConnector } from './btcturk/index.js';
 import { ValrConnector } from './valr/index.js';
 import { CoinspotConnector } from './coinspot/index.js';
+import { BitpandaConnector } from './bitpanda/index.js';
+import { RevolutxConnector } from './revolutx/index.js';
+import { RobinhoodCryptoConnector } from './robinhood/index.js';
+import { MercadoBitcoinConnector } from './mercadobitcoin/index.js';
+import { BitvavoConnector } from './bitvavo/index.js';
+import { StoxkartConnector } from './stoxkart/index.js';
+import { SmcConnector } from './smc/index.js';
+import { TradesmartConnector } from './tradesmart/index.js';
+import { FuturaConnector } from './futura/index.js';
+import { HitbtcConnector } from './hitbtc/index.js';
+import { CoinmateConnector } from './coinmate/index.js';
+import { CoinexConnector } from './coinex/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -137,5 +149,17 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new CoindcxConnector())
     .register(new BtcturkConnector())
     .register(new ValrConnector())
-    .register(new CoinspotConnector());
+    .register(new CoinspotConnector())
+    .register(new BitpandaConnector())
+    .register(new RevolutxConnector())
+    .register(new RobinhoodCryptoConnector())
+    .register(new MercadoBitcoinConnector())
+    .register(new BitvavoConnector())
+    .register(new StoxkartConnector())
+    .register(new SmcConnector())
+    .register(new TradesmartConnector())
+    .register(new FuturaConnector())
+    .register(new HitbtcConnector())
+    .register(new CoinmateConnector())
+    .register(new CoinexConnector());
 }
