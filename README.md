@@ -156,13 +156,25 @@ no key values are committed to this repository. Use a secret manager in producti
 | `BTCTURK` | `BTCTURK_API_KEY`, `BTCTURK_API_SECRET` | `apiKey`, `apiSecret` (base64 secret) |
 | `VALR` | `VALR_API_KEY`, `VALR_API_SECRET` | `apiKey`, `apiSecret` |
 | `COINSPOT` | `COINSPOT_API_KEY`, `COINSPOT_API_SECRET` | `apiKey`, `apiSecret` (read-only key) |
+| `BITPANDA` | `BITPANDA_API_KEY` | `apiKey` (account API key with balance and transaction scopes) |
+| `REVOLUTX` | `REVOLUTX_API_KEY`, `REVOLUTX_PRIVATE_KEY` | `apiKey`, `privateKey` (Ed25519 PEM) |
+| `ROBINHOOD_CRYPTO` | `ROBINHOOD_API_KEY`, `ROBINHOOD_PRIVATE_KEY` | `apiKey`, `privateKey` (Ed25519 PEM or base64 seed) |
+| `MERCADO_BITCOIN` | `MERCADO_BITCOIN_API_KEY`, `MERCADO_BITCOIN_API_SECRET` | `apiKey` (client id), `apiSecret` (client secret) |
+| `BITVAVO` | `BITVAVO_API_KEY`, `BITVAVO_API_SECRET` | `apiKey`, `apiSecret` |
+| `STOXKART` | `STOXKART_API_KEY`, `STOXKART_ACCESS_TOKEN` | `apiKey`, `accessToken` (or `apiSecret` + `reqToken` to exchange) |
+| `SMC` | `SMC_API_KEY`, `SMC_ACCESS_TOKEN` | `apiKey`, `accessToken` (or `apiSecret` + `reqToken` to exchange) |
+| `TRADESMART` | `TRADESMART_APP_KEY`, `TRADESMART_APP_SECRET`, `TRADESMART_USER_ID`, `TRADESMART_ACCESS_TOKEN` | `apiKey`, `apiSecret`, `userId`, `accessToken` (or `code` to exchange) |
+| `FUTURA` | `FUTURA_API_TOKEN` | `apiKey` (read-only token) |
+| `HITBTC` | `HITBTC_API_KEY`, `HITBTC_API_SECRET`, `HITBTC_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
+| `COINMATE` | `COINMATE_CLIENT_ID`, `COINMATE_PUBLIC_KEY`, `COINMATE_PRIVATE_KEY` | `clientId`, `publicKey`, `privateKey` |
+| `COINEX` | `COINEX_API_KEY`, `COINEX_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
-(https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\n` escapes is accepted.
+(https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **66 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **78 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -294,6 +306,25 @@ The check sheet records every India and Asia-Pacific name checked on day 4 (37 a
 | ![CoinSpot](assets/icons/COINSPOT.png) | CoinSpot | `COINSPOT` | Australia | Read-only API key + secret (HMAC-SHA512) | Yes | [docs](https://www.coinspot.com.au/v2/api) |
 
 Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v1/positions` and `/api/v1/trades`; `LUNO` uses Basic auth on `/api/1/balance` and `/api/1/transactions`; `BITSO` signs `/api/v3/balance/` and `/api/v3/user_trades/`; `PARIBU` reads `/user/assets` and `/trades/history`; `COINDCX` posts signed JSON to `/exchange/v1/users/balances` and `/exchange/v1/orders/trade_history`; `BTCTURK` reads `/api/v1/users/balances` and `/api/v1/users/transactions/trade`; `VALR` reads `/v1/account/balances` and returns an empty transaction list because the public page does not show the account trade-history schema; `COINSPOT` posts to read-only `/my/balances` and `/my/transactions`.
+
+### Day 6 additions (12)
+
+| | Broker | Id | Region | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![Bitpanda](assets/icons/BITPANDA.png) | Bitpanda | `BITPANDA` | Austria / Europe | API key (`x-api-key`) | Yes | [docs](https://docs.public.bitpanda.com/) |
+| ![Revolut X](assets/icons/REVOLUTX.png) | Revolut X | `REVOLUTX` | UK / Europe | API key + Ed25519 key pair | Yes | [docs](https://developer.revolut.com/docs/guides/crypto-exchange/get-started/create-an-api-key) |
+| ![Robinhood Crypto](assets/icons/ROBINHOOD_CRYPTO.png) | Robinhood Crypto | `ROBINHOOD_CRYPTO` | United States | API key + Ed25519 key pair | Yes | [docs](https://docs.robinhood.com/crypto/trading) |
+| ![Mercado Bitcoin](assets/icons/MERCADO_BITCOIN.png) | Mercado Bitcoin | `MERCADO_BITCOIN` | Brazil / LatAm | API key id + secret (OAuth2 client credentials) | Yes | [docs](https://api.mercadobitcoin.net/api/v4/docs) |
+| ![Bitvavo](assets/icons/BITVAVO.png) | Bitvavo | `BITVAVO` | Netherlands / Europe | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.bitvavo.com/docs/rest-api/introduction) |
+| ![Stoxkart](assets/icons/STOXKART.png) | Stoxkart | `STOXKART` | India | API key + access token (or req token exchange) | Yes | [docs](https://developers.stoxkart.com/api-documentation) |
+| ![SMC Global](assets/icons/SMC.png) | SMC Global (ACE) | `SMC` | India | API key + access token (or req token exchange) | Yes | [docs](https://smcaceapi.smctradeonline.com/api-documentation) |
+| ![TradeSmart](assets/icons/TRADESMART.png) | TradeSmart | `TRADESMART` | India | App key + app secret + user id + OAuth access token | Yes | [docs](https://apidocs.tradesmartonline.in/v2) |
+| ![Futura Broker](assets/icons/FUTURA.png) | Futura Broker | `FUTURA` | Brazil / LatAm | Read-only bearer token | No (API is read-only) | [docs](https://developers.futurabroker.com/en/docs/api) |
+| ![HitBTC](assets/icons/HITBTC.png) | HitBTC | `HITBTC` | Global | API key + secret (Basic auth) | Yes | [docs](https://api.hitbtc.com/) |
+| ![Coinmate](assets/icons/COINMATE.png) | Coinmate | `COINMATE` | Europe (Czechia) | Client id + public key + private key (HMAC-SHA256) | Yes | [docs](https://docs.coinmate.io/) |
+| ![CoinEx](assets/icons/COINEX.png) | CoinEx | `COINEX` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+Day 6 notes: `BITPANDA` reads `/v1/portfolio` and `/v1/operations` with read scopes; `REVOLUTX` signs `X-Revx-*` headers with Ed25519 and reads `/api/1.0/balances` and `/api/1.0/transactions`; `ROBINHOOD_CRYPTO` accepts a PEM Ed25519 key or base64 seed and reads `/api/v2/crypto/trading/accounts/`, `/holdings/` and `/orders/`; `MERCADO_BITCOIN` exchanges API key credentials at `/oauth2/token` and reads `/api/v4/accounts` and `/api/v4/accounts/{id}/balances` (its public docs publish no private transaction-history schema, so `getTransactions` returns `[]`); `BITVAVO` signs `Bitvavo-Access-*` headers and reads `/v2/balance` and `/v2/account/history`; `STOXKART`, `SMC` and `TRADESMART` follow the documented Indian portal flows; `FUTURA` reads `/account/balance` and `/trades` and has no open-position endpoint; `HITBTC` reads `/api/3/wallet/balance` and `/api/3/spot/history/trade`; `COINMATE` reads `/api/balances` and `/api/transactionHistory`; `COINEX` reads `/v2/assets/spot/balance`, `/v2/assets/deposit-history` and `/v2/assets/withdraw`.
 
 ### Brokers held back
 
