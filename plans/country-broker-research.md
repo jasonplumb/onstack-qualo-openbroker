@@ -2,7 +2,7 @@
 
 This file tracks the country-by-country sweep. The connector rule is strict: an official, documented, self-serve API that a retail customer can use with their own key or OAuth, read access is enough, no scraping, no partner or approval deal, no order placement and no paid plan.
 
-The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Every row below was checked in the day 5 pass.
+The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Rows through Ethiopia were checked in the day 5 pass; the rows after Ethiopia (Falkland Islands through Madagascar) were checked in the day 6 pass.
 
 | Country | Candidates checked | Pass | Fail | Connector built | Reason on fail |
 | --- | --- | --- | --- | --- | --- |
@@ -41,6 +41,52 @@ The source file for this plan was not present in the repository when the day 5 r
 | Estonia | LHV, Swedbank, Bitstamp | 0 | 1 | No | Banks publish no retail API; Bitstamp is already built; no new provider found |
 | Eswatini | Local banks | 0 | 1 | No | No retail broker or exchange API found |
 | Ethiopia | Local banks and securities firms | 0 | 1 | No | No documented self-serve retail API found |
+| Falkland Islands | No local retail broker or exchange; international accounts only | 0 | 1 | No | No local retail broker or crypto exchange with an official self-serve API found |
+| Faroe Islands | Local banks and fund platforms | 0 | 1 | No | Banks and fund platforms publish no self-serve retail API |
+| Fiji | Kontiki Capital, BSP Financial Group, Westpac Fiji | 0 | 1 | No | Kontiki API is public market data with a partner form; no qualifying retail account API found |
+| Finland | OP Financial Group, Nordea Finland, Mandatum | 0 | 1 | No | No official self-serve retail API verified |
+| France | Paymium, Boursorama Banque, Credit Agricole | 0 | 1 | No | Paymium account API needs an approved verified account; banks publish no self-serve retail API |
+| Gabon | BGFI Bank Gabon, Airtel Money Gabon | 0 | 1 | No | No qualifying retail read-only API found |
+| Gambia | Trust Bank, GTBank Gambia, KoinKoin | 0 | 1 | No | No API verified for the local candidates; KoinKoin access for Gambian users not verified |
+| Georgia | TBC Bank, Bank of Georgia, Liberty Bank | 0 | 1 | No | TBC API is exchange rates only; Bank of Georgia API is business online only |
+| Germany | Commerzbank, DKB, Consorsbank | 0 | 1 | No | No qualifying self-serve retail API verified |
+| Ghana | KoinKoin, GCB Bank, Absa Bank Ghana | 0 | 1 | No | KoinKoin documents self-serve keys and balance reads (recorded in the day 6 global list); banks publish no retail API |
+| Greece | Eurobank, Alpha Bank, National Bank of Greece | 0 | 1 | No | No qualifying retail self-serve API verified |
+| Greenland | GronlandsBANKEN, Bankivik | 0 | 1 | No | No qualifying retail API found |
+| Guatemala | Banco Industrial, BAC Guatemala, Banrural | 0 | 1 | No | No qualifying retail read-only API found |
+| Guinea | VistaGui, Ecobank Guinea, Societe Generale Guinee | 0 | 1 | No | No qualifying retail API found |
+| Guyana | Republic Bank Guyana, Demerara Bank, GBTI | 0 | 1 | No | No qualifying retail API found |
+| Haiti | Sogebank, Unibank, Capital Bank Haiti | 0 | 1 | No | No qualifying retail API found |
+| Honduras | Ficohsa, Banco Atlantida, BAC Honduras | 0 | 1 | No | No qualifying retail API found |
+| Hong Kong | OSL, ZA Bank, HSBC Hong Kong | 0 | 1 | No | OSL documents read-only API access but retail availability without approval not verified; banks publish no retail API |
+| Hungary | OTP Bank, Erste Bank Hungary, K&H Bank | 0 | 1 | No | No qualifying retail self-serve API verified |
+| Iceland | Islandsbanki, Arion Bank, Landsbankinn | 0 | 1 | No | No qualifying retail API found |
+| India | ICICI Bank, HDFC Bank, Kotak Mahindra Bank | 0 | 1 | No | Banks publish no self-serve retail portfolio API; India broker names were covered earlier |
+| Indonesia | OSL, BCA, Bank Mandiri | 0 | 1 | No | OSL retail access without approval not verified; Indonesian exchanges failed earlier |
+| Iran | Bank Melli Iran, Bank Mellat, Bank Saderat Iran | 0 | 1 | No | No qualifying retail API found |
+| Iraq | Trade Bank of Iraq, Rafidain Bank, National Bank of Iraq | 0 | 1 | No | No qualifying retail API found |
+| Ireland | Davy, Goodbody, Interactive Brokers Ireland | 0 | 1 | No | Interactive Brokers is already built; no new local self-serve API verified |
+| Israel | IBI Trade, Meitav Trade, Excellence Trade | 0 | 1 | No | No official self-serve retail API found |
+| Italy | Fineco, Banca Sella, Banca Mediolanum | 0 | 1 | No | No official self-serve retail API found |
+| Ivory Coast | BRVM, NSIA Banque Cote d'Ivoire, Societe Generale Cote d'Ivoire | 0 | 1 | No | No official self-serve retail API found |
+| Jamaica | JMMB, NCB Capital Markets, Barita Investments | 0 | 1 | No | No official self-serve retail API found |
+| Japan | Monex, SBI Securities, Rakuten Securities | 0 | 1 | No | No new API confirmed; bitbank, GMO Coin and bitFlyer are already built |
+| Jordan | Jordan Ahli Bank, Cairo Amman Bank, Capital Bank of Jordan | 0 | 1 | No | No official self-serve retail API found |
+| Kazakhstan | Halyk Finance, Freedom Broker Kazakhstan, Bybit Kazakhstan | 0 | 1 | No | Bybit is already built; no new local self-serve API verified |
+| Kenya | NCBA Investment Bank, Dyer & Blair, KCB Bank Kenya | 0 | 1 | No | No official self-serve retail API found |
+| Kuwait | NBK, Kuwait Finance House, Boubyan Bank | 0 | 1 | No | No official self-serve retail API found |
+| Kyrgyzstan | FINCA Bank Kyrgyzstan, Optima Bank, DemirBank | 0 | 1 | No | FINCA open API covers public information only, not customer accounts |
+| Laos | BCEL, Lao Development Bank, JDB Bank | 0 | 1 | No | No official self-serve retail API found |
+| Latvia | BluOr Bank, Citadele, Swedbank Latvia | 0 | 1 | No | BluOr API needs registration and application; not verified as self-serve |
+| Lebanon | Bank Audi, BLOM Bank, Byblos Bank | 0 | 1 | No | No official self-serve retail API found |
+| Lesotho | Standard Lesotho Bank, Nedbank Lesotho, Lesotho PostBank | 0 | 1 | No | No official self-serve retail API found |
+| Liberia | Ecobank Liberia, LBDI, International Bank Liberia | 0 | 1 | No | No official self-serve retail API found |
+| Libya | Jumhouria Bank, Wahda Bank, National Commercial Bank Libya | 0 | 1 | No | No official self-serve retail API found |
+| Liechtenstein | Bank Frick, LGT, VP Bank, LCX | 0 | 1 | No | VP Bank API is PSD2 for third parties; LCX self-serve read-only access not confirmed |
+| Lithuania | LKU Group, Siauliu Bankas, Swedbank Lithuania | 0 | 1 | No | LKU API is PSD2 for third parties, not self-serve retail |
+| Luxembourg | LCX, Banque de Luxembourg, BGL BNP Paribas | 0 | 1 | No | LCX key creation exists but self-serve read-only access not confirmed; banks publish no retail API |
+| Macau | BOC Macau, Banco Nacional Ultramarino, ICBC Macau | 0 | 1 | No | No official self-serve retail API found |
+| Madagascar | BNI Madagascar, BOA Madagascar, Societe Generale Madagasikara | 0 | 1 | No | No official self-serve retail API found |
 
 ## Countries already checked on earlier days
 
