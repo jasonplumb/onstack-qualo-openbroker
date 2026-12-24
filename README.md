@@ -191,68 +191,68 @@ read-only: they never place orders.
 
 | | Broker | Id | Auth |
 | --- | --- | --- | --- |
-| ![Alpaca](assets/icons/ALPACA.png) | Alpaca | `ALPACA` | API key + secret |
-| ![Interactive Brokers](assets/icons/INTERACTIVE_BROKERS.png) | Interactive Brokers | `INTERACTIVE_BROKERS` | Flex token + query id |
-| ![moomoo](assets/icons/MOOMOO.png) | moomoo | `MOOMOO` | Access token |
-| ![Questrade](assets/icons/QUESTRADE.png) | Questrade | `QUESTRADE` | OAuth refresh token |
-| ![TradeStation](assets/icons/TRADESTATION.png) | TradeStation | `TRADESTATION` | OAuth access token |
-| ![Tradier](assets/icons/TRADIER.png) | Tradier | `TRADIER` | OAuth access token |
-| ![Webull](assets/icons/WEBULL.png) | Webull | `WEBULL` | App key + secret + access token |
-| ![Public.com](assets/icons/PUBLIC.png) | Public.com | `PUBLIC` | Personal secret token |
-| ![tastytrade](assets/icons/TASTYTRADE.png) | tastytrade | `TASTYTRADE` | OAuth2 personal app (read scope) |
-| ![NDAX](assets/icons/NDAX.png) | NDAX | `NDAX` | API key + secret + passphrase |
+<img src="assets/icons/ALPACA.png" width="64" height="64" alt="Alpaca"> Alpaca | `ALPACA` | API key + secret |
+<img src="assets/icons/INTERACTIVE_BROKERS.png" width="64" height="64" alt="Interactive Brokers"> Interactive Brokers | `INTERACTIVE_BROKERS` | Flex token + query id |
+<img src="assets/icons/MOOMOO.png" width="64" height="64" alt="moomoo"> moomoo | `MOOMOO` | Access token |
+<img src="assets/icons/QUESTRADE.png" width="64" height="64" alt="Questrade"> Questrade | `QUESTRADE` | OAuth refresh token |
+<img src="assets/icons/TRADESTATION.png" width="64" height="64" alt="TradeStation"> TradeStation | `TRADESTATION` | OAuth access token |
+<img src="assets/icons/TRADIER.png" width="64" height="64" alt="Tradier"> Tradier | `TRADIER` | OAuth access token |
+<img src="assets/icons/WEBULL.png" width="64" height="64" alt="Webull"> Webull | `WEBULL` | App key + secret + access token |
+<img src="assets/icons/PUBLIC.png" width="64" height="64" alt="Public.com"> Public.com | `PUBLIC` | Personal secret token |
+<img src="assets/icons/TASTYTRADE.png" width="64" height="64" alt="tastytrade"> tastytrade | `TASTYTRADE` | OAuth2 personal app (read scope) |
+<img src="assets/icons/NDAX.png" width="64" height="64" alt="NDAX"> NDAX | `NDAX` | API key + secret + passphrase |
 
 ### United Kingdom & Europe (7)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
-| ![eToro](assets/icons/ETORO.png) | eToro | `ETORO` | API key + user key | Yes | [docs](https://api-portal.etoro.com/) |
-| ![Trading 212](assets/icons/TRADING212.png) | Trading 212 | `TRADING212` | API key + secret | Yes | [docs](https://t212public-api-docs.redoc.ly/) |
-| ![IG](assets/icons/IG.png) | IG | `IG` | API key + login (self-serve session tokens) | Yes | [docs](https://labs.ig.com/rest-trading-api-guide.html) |
-| ![Capital.com](assets/icons/CAPITAL_COM.png) | Capital.com | `CAPITAL_COM` | API key + login (session tokens) | Yes | [docs](https://open-api.capital.com/) |
-| ![Freedom24](assets/icons/FREEDOM.png) | Freedom24 | `FREEDOM` | Public key + private key (HMAC-SHA256) | Yes | [docs](https://freedom24.com/tradernet-api) |
-| ![Fio banka](assets/icons/FIO.png) | Fio banka | `FIO` | Internetbanking API token (account monitoring) | Yes | [docs](https://www.fio.cz/bankovni-sluzby/api-bankovnictvi) |
-| ![Indexa Capital](assets/icons/INDEXA.png) | Indexa Capital | `INDEXA` | Read-only personal token (GET only) | Yes | [docs](https://indexacapital.com/en/api-rest-v1) |
+<img src="assets/icons/ETORO.png" width="64" height="64" alt="eToro"> eToro | `ETORO` | API key + user key | Yes | [docs](https://api-portal.etoro.com/) |
+<img src="assets/icons/TRADING212.png" width="64" height="64" alt="Trading 212"> Trading 212 | `TRADING212` | API key + secret | Yes | [docs](https://t212public-api-docs.redoc.ly/) |
+<img src="assets/icons/IG.png" width="64" height="64" alt="IG"> IG | `IG` | API key + login (self-serve session tokens) | Yes | [docs](https://labs.ig.com/rest-trading-api-guide.html) |
+<img src="assets/icons/CAPITAL_COM.png" width="64" height="64" alt="Capital.com"> Capital.com | `CAPITAL_COM` | API key + login (session tokens) | Yes | [docs](https://open-api.capital.com/) |
+<img src="assets/icons/FREEDOM.png" width="64" height="64" alt="Freedom24"> Freedom24 | `FREEDOM` | Public key + private key (HMAC-SHA256) | Yes | [docs](https://freedom24.com/tradernet-api) |
+<img src="assets/icons/FIO.png" width="64" height="64" alt="Fio banka"> Fio banka | `FIO` | Internetbanking API token (account monitoring) | Yes | [docs](https://www.fio.cz/bankovni-sluzby/api-bankovnictvi) |
+<img src="assets/icons/INDEXA.png" width="64" height="64" alt="Indexa Capital"> Indexa Capital | `INDEXA` | Read-only personal token (GET only) | Yes | [docs](https://indexacapital.com/en/api-rest-v1) |
 
 ### Global / multi-region (2)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
-| ![Tiger Brokers](assets/icons/TIGER.png) | Tiger Brokers | `TIGER` | OAuth client credentials + Tiger UID | Yes | [docs](https://enterprise-docs.itigerup.com/reference/overview) |
-| ![OANDA](assets/icons/OANDA.png) | OANDA | `OANDA` | Personal API token | Yes | [docs](https://developer.oanda.com/rest-live-v20/introduction/) |
+<img src="assets/icons/TIGER.png" width="64" height="64" alt="Tiger Brokers"> Tiger Brokers | `TIGER` | OAuth client credentials + Tiger UID | Yes | [docs](https://enterprise-docs.itigerup.com/reference/overview) |
+<img src="assets/icons/OANDA.png" width="64" height="64" alt="OANDA"> OANDA | `OANDA` | Personal API token | Yes | [docs](https://developer.oanda.com/rest-live-v20/introduction/) |
 
 ### Global crypto exchanges (28) — checked list in [docs/BROKER-CHECK-SHEET.md](docs/BROKER-CHECK-SHEET.md)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
-| ![Binance](assets/icons/BINANCE.png) | Binance | `BINANCE` | API key + secret | Yes | [docs](https://developers.binance.com/en/docs/products/spot/rest-api) |
-| ![Coinbase](assets/icons/COINBASE.png) | Coinbase | `COINBASE` | API key name + private key | Yes | [docs](https://docs.cdp.coinbase.com/) |
-| ![Kraken](assets/icons/KRAKEN.png) | Kraken | `KRAKEN` | API key + private key | Yes | [docs](https://docs.kraken.com/exchange/guides/rest/api-keys) |
-| ![OKX](assets/icons/OKX.png) | OKX | `OKX` | API key + secret + passphrase | Yes | [docs](https://www.okx.com/docs-v5/en/) |
-| ![Bybit](assets/icons/BYBIT.png) | Bybit | `BYBIT` | API key + secret | Yes | [docs](https://bybit-exchange.github.io/docs/v5/intro) |
-| ![bitFlyer](assets/icons/BITFLYER.png) | bitFlyer | `BITFLYER` | API key + secret | Yes | [docs](https://lightning.bitflyer.com/docs) |
-| ![Gemini](assets/icons/GEMINI.png) | Gemini | `GEMINI` | API key + secret | Yes | [docs](https://docs.gemini.com/rest-api/) |
-| ![BTC Markets](assets/icons/BTC_MARKETS.png) | BTC Markets | `BTC_MARKETS` | API key + secret | Yes | [docs](https://docs.btcmarkets.net/) |
-| ![Bitstamp](assets/icons/BITSTAMP.png) | Bitstamp | `BITSTAMP` | API key + secret | Yes | [docs](https://www.bitstamp.net/api/) |
-| ![Bitfinex](assets/icons/BITFINEX.png) | Bitfinex | `BITFINEX` | API key + secret | Yes | [docs](https://docs.bitfinex.com/docs) |
-| ![KuCoin](assets/icons/KUCOIN.png) | KuCoin | `KUCOIN` | API key + secret + passphrase | Yes | [docs](https://www.kucoin.com/docs/beginners/introduction) |
-| ![Gate.io](assets/icons/GATEIO.png) | Gate.io | `GATEIO` | API key + secret | Yes | [docs](https://www.gate.io/docs/developers/apiv4/en/) |
-| ![Crypto.com Exchange](assets/icons/CRYPTO_COM.png) | Crypto.com Exchange | `CRYPTO_COM` | API key + secret | Yes | [docs](https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html) |
-| ![Bitget](assets/icons/BITGET.png) | Bitget | `BITGET` | API key + secret + passphrase | Yes | [docs](https://www.bitget.com/api-doc/common/intro) |
-| ![MEXC](assets/icons/MEXC.png) | MEXC | `MEXC` | API key + secret | Yes | [docs](https://www.mexc.com/api-docs/spot-v3/overview) |
-| ![HTX](assets/icons/HTX.png) | HTX | `HTX` | API key + secret | Yes | [docs](https://www.htx.com/en-us/opend/newApiPages/) |
-| ![Upbit](assets/icons/UPBIT.png) | Upbit | `UPBIT` | API key + secret (JWT) | Yes | [docs](https://docs.upbit.com/) |
-| ![Bithumb](assets/icons/BITHUMB.png) | Bithumb | `BITHUMB` | API key + secret (JWT) | Yes | [docs](https://apidocs.bithumb.com/) |
-| ![Coinone](assets/icons/COINONE.png) | Coinone | `COINONE` | API key + secret | Yes | [docs](https://docs.coinone.co.kr/) |
-| ![Korbit](assets/icons/KORBIT.png) | Korbit (Digital X) | `KORBIT` | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.korbit.co.kr/) |
-| ![Coincheck](assets/icons/COINCHECK.png) | Coincheck | `COINCHECK` | API key + secret | Yes | [docs](https://coincheck.com/documents/exchange/api) |
-| ![Backpack](assets/icons/BACKPACK.png) | Backpack Exchange | `BACKPACK` | API key + Ed25519 secret | Yes | [docs](https://docs.backpack.exchange/) |
-| ![Deribit](assets/icons/DERIBIT.png) | Deribit | `DERIBIT` | OAuth2 client credentials (read scopes) | Yes | [docs](https://docs.deribit.com/) |
-| ![BitMart](assets/icons/BITMART.png) | BitMart | `BITMART` | API key + secret + optional memo | Yes | [docs](https://developer-pro.bitmart.com/en/) |
-| ![LBank](assets/icons/LBANK.png) | LBank | `LBANK` | API key + secret | Yes | [docs](https://www.lbank.com/apidocs/guides/integration) |
-| ![XT](assets/icons/XT.png) | XT | `XT` | API key + secret | Yes | [docs](https://doc.xt.com/) |
-| ![Phemex](assets/icons/PHEMEX.png) | Phemex | `PHEMEX` | API key + secret | Yes | [docs](https://phemex-docs.github.io/) |
-| ![Independent Reserve](assets/icons/INDEPENDENT_RESERVE.png) | Independent Reserve | `INDEPENDENT_RESERVE` | API key + secret | Yes | [docs](https://www.independentreserve.com/API) |
+<img src="assets/icons/BINANCE.png" width="64" height="64" alt="Binance"> Binance | `BINANCE` | API key + secret | Yes | [docs](https://developers.binance.com/en/docs/products/spot/rest-api) |
+<img src="assets/icons/COINBASE.png" width="64" height="64" alt="Coinbase"> Coinbase | `COINBASE` | API key name + private key | Yes | [docs](https://docs.cdp.coinbase.com/) |
+<img src="assets/icons/KRAKEN.png" width="64" height="64" alt="Kraken"> Kraken | `KRAKEN` | API key + private key | Yes | [docs](https://docs.kraken.com/exchange/guides/rest/api-keys) |
+<img src="assets/icons/OKX.png" width="64" height="64" alt="OKX"> OKX | `OKX` | API key + secret + passphrase | Yes | [docs](https://www.okx.com/docs-v5/en/) |
+<img src="assets/icons/BYBIT.png" width="64" height="64" alt="Bybit"> Bybit | `BYBIT` | API key + secret | Yes | [docs](https://bybit-exchange.github.io/docs/v5/intro) |
+<img src="assets/icons/BITFLYER.png" width="64" height="64" alt="bitFlyer"> bitFlyer | `BITFLYER` | API key + secret | Yes | [docs](https://lightning.bitflyer.com/docs) |
+<img src="assets/icons/GEMINI.png" width="64" height="64" alt="Gemini"> Gemini | `GEMINI` | API key + secret | Yes | [docs](https://docs.gemini.com/rest-api/) |
+<img src="assets/icons/BTC_MARKETS.png" width="64" height="64" alt="BTC Markets"> BTC Markets | `BTC_MARKETS` | API key + secret | Yes | [docs](https://docs.btcmarkets.net/) |
+<img src="assets/icons/BITSTAMP.png" width="64" height="64" alt="Bitstamp"> Bitstamp | `BITSTAMP` | API key + secret | Yes | [docs](https://www.bitstamp.net/api/) |
+<img src="assets/icons/BITFINEX.png" width="64" height="64" alt="Bitfinex"> Bitfinex | `BITFINEX` | API key + secret | Yes | [docs](https://docs.bitfinex.com/docs) |
+<img src="assets/icons/KUCOIN.png" width="64" height="64" alt="KuCoin"> KuCoin | `KUCOIN` | API key + secret + passphrase | Yes | [docs](https://www.kucoin.com/docs/beginners/introduction) |
+<img src="assets/icons/GATEIO.png" width="64" height="64" alt="Gate.io"> Gate.io | `GATEIO` | API key + secret | Yes | [docs](https://www.gate.io/docs/developers/apiv4/en/) |
+<img src="assets/icons/CRYPTO_COM.png" width="64" height="64" alt="Crypto.com Exchange"> Crypto.com Exchange | `CRYPTO_COM` | API key + secret | Yes | [docs](https://exchange-docs.crypto.com/exchange/v1/rest-ws/index.html) |
+<img src="assets/icons/BITGET.png" width="64" height="64" alt="Bitget"> Bitget | `BITGET` | API key + secret + passphrase | Yes | [docs](https://www.bitget.com/api-doc/common/intro) |
+<img src="assets/icons/MEXC.png" width="64" height="64" alt="MEXC"> MEXC | `MEXC` | API key + secret | Yes | [docs](https://www.mexc.com/api-docs/spot-v3/overview) |
+<img src="assets/icons/HTX.png" width="64" height="64" alt="HTX"> HTX | `HTX` | API key + secret | Yes | [docs](https://www.htx.com/en-us/opend/newApiPages/) |
+<img src="assets/icons/UPBIT.png" width="64" height="64" alt="Upbit"> Upbit | `UPBIT` | API key + secret (JWT) | Yes | [docs](https://docs.upbit.com/) |
+<img src="assets/icons/BITHUMB.png" width="64" height="64" alt="Bithumb"> Bithumb | `BITHUMB` | API key + secret (JWT) | Yes | [docs](https://apidocs.bithumb.com/) |
+<img src="assets/icons/COINONE.png" width="64" height="64" alt="Coinone"> Coinone | `COINONE` | API key + secret | Yes | [docs](https://docs.coinone.co.kr/) |
+<img src="assets/icons/KORBIT.png" width="64" height="64" alt="Korbit"> Korbit (Digital X) | `KORBIT` | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.korbit.co.kr/) |
+<img src="assets/icons/COINCHECK.png" width="64" height="64" alt="Coincheck"> Coincheck | `COINCHECK` | API key + secret | Yes | [docs](https://coincheck.com/documents/exchange/api) |
+<img src="assets/icons/BACKPACK.png" width="64" height="64" alt="Backpack"> Backpack Exchange | `BACKPACK` | API key + Ed25519 secret | Yes | [docs](https://docs.backpack.exchange/) |
+<img src="assets/icons/DERIBIT.png" width="64" height="64" alt="Deribit"> Deribit | `DERIBIT` | OAuth2 client credentials (read scopes) | Yes | [docs](https://docs.deribit.com/) |
+<img src="assets/icons/BITMART.png" width="64" height="64" alt="BitMart"> BitMart | `BITMART` | API key + secret + optional memo | Yes | [docs](https://developer-pro.bitmart.com/en/) |
+<img src="assets/icons/LBANK.png" width="64" height="64" alt="LBank"> LBank | `LBANK` | API key + secret | Yes | [docs](https://www.lbank.com/apidocs/guides/integration) |
+<img src="assets/icons/XT.png" width="64" height="64" alt="XT"> XT | `XT` | API key + secret | Yes | [docs](https://doc.xt.com/) |
+<img src="assets/icons/PHEMEX.png" width="64" height="64" alt="Phemex"> Phemex | `PHEMEX` | API key + secret | Yes | [docs](https://phemex-docs.github.io/) |
+<img src="assets/icons/INDEPENDENT_RESERVE.png" width="64" height="64" alt="Independent Reserve"> Independent Reserve | `INDEPENDENT_RESERVE` | API key + secret | Yes | [docs](https://www.independentreserve.com/API) |
 
 Some exchanges require a symbol or currency for history queries: MEXC, HTX, Korbit, Phemex and XT use the optional `symbol` credential, Coinone uses optional `quoteCurrency` and `targetCurrency` for completed orders, and Phemex uses optional `currency` for the contract account. Without the optional field, `getTransactions` for symbol-scoped endpoints returns an empty list. All crypto connectors are read-only and never call order endpoints. Batch 3 notes: `FREEDOM` and `INDEXA` return an empty transaction list because their official docs publish no transaction-history endpoint or schema; `FIO` is a bank-account API, so it returns no securities positions. `PUBLIC` balances use the reported portfolio `cash`, `buyingPower`, position value sum and `totalAccountValue`; `tastytrade` uses the OAuth2 `refresh_token` grant with a personal app and the `read` scope. Batch 4 notes: `DHAN` reads `/holdings`, `/positions`, `/fundlimit` and `/ledger`; `FYERS` reads `/profile`, `/funds`, `/holdings` and `/positions` and returns an empty transaction list because the ledger request shape is not stated on its public page; `TRADEJINI` reads `/api/oms/limits`, `/holdings` and `/positions` and returns an empty transaction list because trades report a time of day without a date; `BITBANK` reads `/user/assets` and `/user/spot/trade_history`; `GMOCOIN` reads `/v1/account/assets` and `/v1/latestExecutions`. Checked lists are in [docs/BROKER-CHECK-SHEET.md](docs/BROKER-CHECK-SHEET.md).
 
@@ -260,27 +260,27 @@ Some exchanges require a symbol or currency for history queries: MEXC, HTX, Korb
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
-| ![Upstox](assets/icons/UPSTOX.png) | Upstox | `UPSTOX` | OAuth access token | Yes | [docs](https://upstox.com/developer/api-documentation/) |
-| ![Zerodha](assets/icons/ZERODHA.png) | Zerodha | `ZERODHA` | API key + access token | Yes | [docs](https://kite.trade/docs/connect/v3/) |
-| ![Angel One](assets/icons/ANGEL_ONE.png) | Angel One | `ANGEL_ONE` | SmartAPI key + client login (password and TOTP) | Yes | [docs](https://smartapi.angelone.in/docs) |
-| ![Dhan](assets/icons/DHAN.png) | Dhan | `DHAN` | Self-serve access token from web.dhan.co | Yes | [docs](https://dhanhq.co/docs/v2/) |
-| ![FYERS](assets/icons/FYERS.png) | FYERS | `FYERS` | Individual app id + daily access token | Yes | [docs](https://fyers.in/api-docs/v3/api/) |
-| ![Tradejini](assets/icons/TRADEJINI.png) | Tradejini | `TRADEJINI` | Individual app key + access token (static IP whitelist) | Yes | [docs](https://developer.tradejini.com/docs) |
+<img src="assets/icons/UPSTOX.png" width="64" height="64" alt="Upstox"> Upstox | `UPSTOX` | OAuth access token | Yes | [docs](https://upstox.com/developer/api-documentation/) |
+<img src="assets/icons/ZERODHA.png" width="64" height="64" alt="Zerodha"> Zerodha | `ZERODHA` | API key + access token | Yes | [docs](https://kite.trade/docs/connect/v3/) |
+<img src="assets/icons/ANGEL_ONE.png" width="64" height="64" alt="Angel One"> Angel One | `ANGEL_ONE` | SmartAPI key + client login (password and TOTP) | Yes | [docs](https://smartapi.angelone.in/docs) |
+<img src="assets/icons/DHAN.png" width="64" height="64" alt="Dhan"> Dhan | `DHAN` | Self-serve access token from web.dhan.co | Yes | [docs](https://dhanhq.co/docs/v2/) |
+<img src="assets/icons/FYERS.png" width="64" height="64" alt="FYERS"> FYERS | `FYERS` | Individual app id + daily access token | Yes | [docs](https://fyers.in/api-docs/v3/api/) |
+<img src="assets/icons/TRADEJINI.png" width="64" height="64" alt="Tradejini"> Tradejini | `TRADEJINI` | Individual app key + access token (static IP whitelist) | Yes | [docs](https://developer.tradejini.com/docs) |
 
 ### Asia-Pacific (3)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
-| ![Kiwoom Securities](assets/icons/KIWOOM.png) | Kiwoom Securities | `KIWOOM` | App key + secret (OAuth token) | Yes | [docs](https://openapi.kiwoom.com/guide/apiguide?dummyVal=0) |
-| ![bitbank](assets/icons/BITBANK.png) | bitbank (Japan) | `BITBANK` | API key + secret (HMAC-SHA256) | Yes | [docs](https://github.com/bitbankinc/bitbank-api-docs/blob/master/rest-api.md) |
-| ![GMO Coin](assets/icons/GMOCOIN.png) | GMO Coin (Japan) | `GMOCOIN` | API key + secret (HMAC-SHA256) | Yes | [docs](https://api.coin.z.com/docs/en) |
+<img src="assets/icons/KIWOOM.png" width="64" height="64" alt="Kiwoom Securities"> Kiwoom Securities | `KIWOOM` | App key + secret (OAuth token) | Yes | [docs](https://openapi.kiwoom.com/guide/apiguide?dummyVal=0) |
+<img src="assets/icons/BITBANK.png" width="64" height="64" alt="bitbank"> bitbank (Japan) | `BITBANK` | API key + secret (HMAC-SHA256) | Yes | [docs](https://github.com/bitbankinc/bitbank-api-docs/blob/master/rest-api.md) |
+<img src="assets/icons/GMOCOIN.png" width="64" height="64" alt="GMO Coin"> GMO Coin (Japan) | `GMOCOIN` | API key + secret (HMAC-SHA256) | Yes | [docs](https://api.coin.z.com/docs/en) |
 
 ### Brazil / South America (2)
 
 | | Broker | Id | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- |
-| ![Clear (XP)](assets/icons/CLEAR.png) | Clear (XP) | `CLEAR` | API key + secret + RSA private key (request body signing) | Yes | [docs](https://devs.clear.com.br/) |
-| ![PPI](assets/icons/PPI.png) | PPI (Portfolio Personal Inversiones) | `PPI` | API key + secret + client credentials (Bearer token) | Yes | [docs](https://itatppi.github.io/ppi-official-api-docs/api/documentacionRest/) |
+<img src="assets/icons/CLEAR.png" width="64" height="64" alt="Clear (XP)"> Clear (XP) | `CLEAR` | API key + secret + RSA private key (request body signing) | Yes | [docs](https://devs.clear.com.br/) |
+<img src="assets/icons/PPI.png" width="64" height="64" alt="PPI"> PPI (Portfolio Personal Inversiones) | `PPI` | API key + secret + client credentials (Bearer token) | Yes | [docs](https://itatppi.github.io/ppi-official-api-docs/api/documentacionRest/) |
 
 The Clear connector uses the official Smart Trader API (https://devs.clear.com.br/). It reads B3
 variable income custody positions and average cost, guarantees (collateral) and order history.
@@ -295,7 +295,7 @@ customer's own keys from the Clear portal (https://portal.clear.com.br/smart-tra
 
 | | Broker | Id | Auth |
 | --- | --- | --- | --- |
-| ![Demo](assets/icons/DEMO.png) | Demo | `DEMO` | none |
+<img src="assets/icons/DEMO.png" width="64" height="64" alt="Demo"> Demo | `DEMO` | none |
 
 ### Batches 3 and 4
 
@@ -305,14 +305,14 @@ The check sheet records every India and Asia-Pacific name checked on day 4 (37 a
 
 | | Broker | Id | Region | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- | --- |
-| ![Pocketful](assets/icons/POCKETFUL.png) | Pocketful | `POCKETFUL` | India | API portal access token + client id | Yes | [docs](https://api.pocketful.in/) |
-| ![Luno](assets/icons/LUNO.png) | Luno | `LUNO` | South Africa / global | API key + secret (Basic auth) | Yes | [docs](https://www.luno.com/developers/api) |
-| ![Bitso](assets/icons/BITSO.png) | Bitso | `BITSO` | Mexico / LatAm | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.bitso.com/bitso-api/docs/get-account-balance) |
-| ![Paribu](assets/icons/PARIBU.png) | Paribu | `PARIBU` | Turkey | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.paribu.com/api/getting-started/obtaining-api-keys) |
-| ![CoinDCX](assets/icons/COINDCX.png) | CoinDCX | `COINDCX` | India | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.coindcx.com/) |
-| ![BtcTurk](assets/icons/BTCTURK.png) | BtcTurk | `BTCTURK` | Turkey | API key + base64 secret (HMAC-SHA256) | Yes | [docs](https://global.btcturk.com/apidoc/general-information) |
-| ![VALR](assets/icons/VALR.png) | VALR | `VALR` | South Africa | API key + secret (HMAC-SHA512) | Yes | [docs](https://docs.valr.com/) |
-| ![CoinSpot](assets/icons/COINSPOT.png) | CoinSpot | `COINSPOT` | Australia | Read-only API key + secret (HMAC-SHA512) | Yes | [docs](https://www.coinspot.com.au/v2/api) |
+<img src="assets/icons/POCKETFUL.png" width="64" height="64" alt="Pocketful"> Pocketful | `POCKETFUL` | India | API portal access token + client id | Yes | [docs](https://api.pocketful.in/) |
+<img src="assets/icons/LUNO.png" width="64" height="64" alt="Luno"> Luno | `LUNO` | South Africa / global | API key + secret (Basic auth) | Yes | [docs](https://www.luno.com/developers/api) |
+<img src="assets/icons/BITSO.png" width="64" height="64" alt="Bitso"> Bitso | `BITSO` | Mexico / LatAm | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.bitso.com/bitso-api/docs/get-account-balance) |
+<img src="assets/icons/PARIBU.png" width="64" height="64" alt="Paribu"> Paribu | `PARIBU` | Turkey | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.paribu.com/api/getting-started/obtaining-api-keys) |
+<img src="assets/icons/COINDCX.png" width="64" height="64" alt="CoinDCX"> CoinDCX | `COINDCX` | India | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.coindcx.com/) |
+<img src="assets/icons/BTCTURK.png" width="64" height="64" alt="BtcTurk"> BtcTurk | `BTCTURK` | Turkey | API key + base64 secret (HMAC-SHA256) | Yes | [docs](https://global.btcturk.com/apidoc/general-information) |
+<img src="assets/icons/VALR.png" width="64" height="64" alt="VALR"> VALR | `VALR` | South Africa | API key + secret (HMAC-SHA512) | Yes | [docs](https://docs.valr.com/) |
+<img src="assets/icons/COINSPOT.png" width="64" height="64" alt="CoinSpot"> CoinSpot | `COINSPOT` | Australia | Read-only API key + secret (HMAC-SHA512) | Yes | [docs](https://www.coinspot.com.au/v2/api) |
 
 Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v1/positions` and `/api/v1/trades`; `LUNO` uses Basic auth on `/api/1/balance` and `/api/1/transactions`; `BITSO` signs `/api/v3/balance/` and `/api/v3/user_trades/`; `PARIBU` reads `/user/assets` and `/trades/history`; `COINDCX` posts signed JSON to `/exchange/v1/users/balances` and `/exchange/v1/orders/trade_history`; `BTCTURK` reads `/api/v1/users/balances` and `/api/v1/users/transactions/trade`; `VALR` reads `/v1/account/balances` and returns an empty transaction list because the public page does not show the account trade-history schema; `COINSPOT` posts to read-only `/my/balances` and `/my/transactions`.
 
@@ -320,32 +320,32 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 
 | | Broker | Id | Region | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- | --- |
-| ![Bitpanda](assets/icons/BITPANDA.png) | Bitpanda | `BITPANDA` | Austria / Europe | API key (`x-api-key`) | Yes | [docs](https://docs.public.bitpanda.com/) |
-| ![Revolut X](assets/icons/REVOLUTX.png) | Revolut X | `REVOLUTX` | UK / Europe | API key + Ed25519 key pair | Yes | [docs](https://developer.revolut.com/docs/guides/crypto-exchange/get-started/create-an-api-key) |
-| ![Robinhood Crypto](assets/icons/ROBINHOOD_CRYPTO.png) | Robinhood Crypto | `ROBINHOOD_CRYPTO` | United States | API key + Ed25519 key pair | Yes | [docs](https://docs.robinhood.com/crypto/trading) |
-| ![Mercado Bitcoin](assets/icons/MERCADO_BITCOIN.png) | Mercado Bitcoin | `MERCADO_BITCOIN` | Brazil / LatAm | API key id + secret (OAuth2 client credentials) | Yes | [docs](https://api.mercadobitcoin.net/api/v4/docs) |
-| ![Bitvavo](assets/icons/BITVAVO.png) | Bitvavo | `BITVAVO` | Netherlands / Europe | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.bitvavo.com/docs/rest-api/introduction) |
-| ![Stoxkart](assets/icons/STOXKART.png) | Stoxkart | `STOXKART` | India | API key + access token (or req token exchange) | Yes | [docs](https://developers.stoxkart.com/api-documentation) |
-| ![SMC Global](assets/icons/SMC.png) | SMC Global (ACE) | `SMC` | India | API key + access token (or req token exchange) | Yes | [docs](https://smcaceapi.smctradeonline.com/api-documentation) |
-| ![TradeSmart](assets/icons/TRADESMART.png) | TradeSmart | `TRADESMART` | India | App key + app secret + user id + OAuth access token | Yes | [docs](https://apidocs.tradesmartonline.in/v2) |
-| ![Futura Broker](assets/icons/FUTURA.png) | Futura Broker | `FUTURA` | Brazil / LatAm | Read-only bearer token | No (API is read-only) | [docs](https://developers.futurabroker.com/en/docs/api) |
-| ![HitBTC](assets/icons/HITBTC.png) | HitBTC | `HITBTC` | Global | API key + secret (Basic auth) | Yes | [docs](https://api.hitbtc.com/) |
-| ![Coinmate](assets/icons/COINMATE.png) | Coinmate | `COINMATE` | Europe (Czechia) | Client id + public key + private key (HMAC-SHA256) | Yes | [docs](https://docs.coinmate.io/) |
-| ![CoinEx](assets/icons/COINEX.png) | CoinEx | `COINEX` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.coinex.com/api/v2) |
+<img src="assets/icons/BITPANDA.png" width="64" height="64" alt="Bitpanda"> Bitpanda | `BITPANDA` | Austria / Europe | API key (`x-api-key`) | Yes | [docs](https://docs.public.bitpanda.com/) |
+<img src="assets/icons/REVOLUTX.png" width="64" height="64" alt="Revolut X"> Revolut X | `REVOLUTX` | UK / Europe | API key + Ed25519 key pair | Yes | [docs](https://developer.revolut.com/docs/guides/crypto-exchange/get-started/create-an-api-key) |
+<img src="assets/icons/ROBINHOOD_CRYPTO.png" width="64" height="64" alt="Robinhood Crypto"> Robinhood Crypto | `ROBINHOOD_CRYPTO` | United States | API key + Ed25519 key pair | Yes | [docs](https://docs.robinhood.com/crypto/trading) |
+<img src="assets/icons/MERCADO_BITCOIN.png" width="64" height="64" alt="Mercado Bitcoin"> Mercado Bitcoin | `MERCADO_BITCOIN` | Brazil / LatAm | API key id + secret (OAuth2 client credentials) | Yes | [docs](https://api.mercadobitcoin.net/api/v4/docs) |
+<img src="assets/icons/BITVAVO.png" width="64" height="64" alt="Bitvavo"> Bitvavo | `BITVAVO` | Netherlands / Europe | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.bitvavo.com/docs/rest-api/introduction) |
+<img src="assets/icons/STOXKART.png" width="64" height="64" alt="Stoxkart"> Stoxkart | `STOXKART` | India | API key + access token (or req token exchange) | Yes | [docs](https://developers.stoxkart.com/api-documentation) |
+<img src="assets/icons/SMC.png" width="64" height="64" alt="SMC Global"> SMC Global (ACE) | `SMC` | India | API key + access token (or req token exchange) | Yes | [docs](https://smcaceapi.smctradeonline.com/api-documentation) |
+<img src="assets/icons/TRADESMART.png" width="64" height="64" alt="TradeSmart"> TradeSmart | `TRADESMART` | India | App key + app secret + user id + OAuth access token | Yes | [docs](https://apidocs.tradesmartonline.in/v2) |
+<img src="assets/icons/FUTURA.png" width="64" height="64" alt="Futura Broker"> Futura Broker | `FUTURA` | Brazil / LatAm | Read-only bearer token | No (API is read-only) | [docs](https://developers.futurabroker.com/en/docs/api) |
+<img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC"> HitBTC | `HITBTC` | Global | API key + secret (Basic auth) | Yes | [docs](https://api.hitbtc.com/) |
+<img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate"> Coinmate | `COINMATE` | Europe (Czechia) | Client id + public key + private key (HMAC-SHA256) | Yes | [docs](https://docs.coinmate.io/) |
+<img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx"> CoinEx | `COINEX` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.coinex.com/api/v2) |
 
 ### Day 7 additions (9)
 
 | | Broker | Id | Region | Auth | Write access | Docs |
 | --- | --- | --- | --- | --- | --- | --- |
-| ![WhiteBIT](assets/icons/WHITEBIT.png) | WhiteBIT | `WHITEBIT` | Europe / global | API key + secret (HMAC-SHA512) | Yes | [docs](https://docs.whitebit.com/api-reference/authentication) |
-| ![Bitkub](assets/icons/BITKUB.png) | Bitkub | `BITKUB` | Thailand | API key + secret (HMAC-SHA256) | Yes | [docs](https://github.com/bitkub/bitkub-official-api-docs/blob/master/rest-v4.md) |
-| ![AltCoinTrader](assets/icons/ALTCOINTRADER.png) | AltCoinTrader | `ALTCOINTRADER` | South Africa | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.altcointrader.co.za/) |
-| ![Swyftx](assets/icons/SWYFTX.png) | Swyftx | `SWYFTX` | Australia | API key exchanged for a JWT | Yes | [docs](https://docs.swyftx.com.au/) |
-| ![FiveWest](assets/icons/FIVEWEST.png) | FiveWest | `FIVEWEST` | South Africa | API key + secret exchanged for a bearer token | Yes | [docs](https://docs.fivewest.co.za/api-authentication/authentication) |
-| ![Pionex](assets/icons/PIONEX.png) | Pionex | `PIONEX` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://www.pionex.com/docs/api-docs/trade-api/general-info/authentication) |
-| ![Toobit](assets/icons/TOOBIT.png) | Toobit | `TOOBIT` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://api-docs.toobit.com/api/basic-information.html) |
-| ![HashKey Exchange](assets/icons/HASHKEY.png) | HashKey Exchange | `HASHKEY` | Hong Kong | API key + secret (HMAC-SHA256, read-only key) | Yes | [docs](https://docs.hashkey.com/glb/en/restapi/get-started) |
-| ![CEX.IO](assets/icons/CEXIO.png) | CEX.IO | `CEXIO` | Global | API key + secret + username (HMAC-SHA256) | Yes | [docs](https://cex.io/rest-api) |
+<img src="assets/icons/WHITEBIT.png" width="64" height="64" alt="WhiteBIT"> WhiteBIT | `WHITEBIT` | Europe / global | API key + secret (HMAC-SHA512) | Yes | [docs](https://docs.whitebit.com/api-reference/authentication) |
+<img src="assets/icons/BITKUB.png" width="64" height="64" alt="Bitkub"> Bitkub | `BITKUB` | Thailand | API key + secret (HMAC-SHA256) | Yes | [docs](https://github.com/bitkub/bitkub-official-api-docs/blob/master/rest-v4.md) |
+<img src="assets/icons/ALTCOINTRADER.png" width="64" height="64" alt="AltCoinTrader"> AltCoinTrader | `ALTCOINTRADER` | South Africa | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.altcointrader.co.za/) |
+<img src="assets/icons/SWYFTX.png" width="64" height="64" alt="Swyftx"> Swyftx | `SWYFTX` | Australia | API key exchanged for a JWT | Yes | [docs](https://docs.swyftx.com.au/) |
+<img src="assets/icons/FIVEWEST.png" width="64" height="64" alt="FiveWest"> FiveWest | `FIVEWEST` | South Africa | API key + secret exchanged for a bearer token | Yes | [docs](https://docs.fivewest.co.za/api-authentication/authentication) |
+<img src="assets/icons/PIONEX.png" width="64" height="64" alt="Pionex"> Pionex | `PIONEX` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://www.pionex.com/docs/api-docs/trade-api/general-info/authentication) |
+<img src="assets/icons/TOOBIT.png" width="64" height="64" alt="Toobit"> Toobit | `TOOBIT` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://api-docs.toobit.com/api/basic-information.html) |
+<img src="assets/icons/HASHKEY.png" width="64" height="64" alt="HashKey Exchange"> HashKey Exchange | `HASHKEY` | Hong Kong | API key + secret (HMAC-SHA256, read-only key) | Yes | [docs](https://docs.hashkey.com/glb/en/restapi/get-started) |
+<img src="assets/icons/CEXIO.png" width="64" height="64" alt="CEX.IO"> CEX.IO | `CEXIO` | Global | API key + secret + username (HMAC-SHA256) | Yes | [docs](https://cex.io/rest-api) |
 
 Day 7 notes: `WHITEBIT` posts signed JSON to `/api/v4/main-account/balance` and `/api/v4/main-account/history`; `BITKUB` reads `/api/v4/wallet/balances`, `/api/v4/crypto/deposits` and `/api/v4/crypto/withdraws`; `ALTCOINTRADER` reads `/balances` and `/trades` with its documented `X-API-KEY` / `X-TIMESTAMP` / `X-SIGNATURE` headers; `SWYFTX` exchanges the API key at `/auth/refresh/` for a JWT and reads `/user/balance/`, `/history/deposit/` and `/history/withdraw/` (balance rows carry a numeric assetId); `FIVEWEST` exchanges the key at `/profile/api/v1/auth/token` and reads `/wallet/api/v1/balance`, `/deposits` and `/withdrawal_request`; `PIONEX` reads `/api/v1/account/balances` and `/api/v1/trade/fills` (fills need the optional `symbol` credential); `TOOBIT` reads `/api/v1/futures/balance`, `/api/v1/futures/positions` and `/api/v2/account/balance-flow`; `HASHKEY` reads `/api/v1/account` and `/api/v1/account/trades`; `CEXIO` posts the legacy signed form to `/balance/` and `/get_my_transaction_history/`.
 
