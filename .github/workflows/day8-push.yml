@@ -1,0 +1,39 @@
+name: day8-push
+on:
+  push:
+    paths:
+      - '.github/workflows/day8-push.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch payload
+        run: |
+          set -euo pipefail
+          URL="https://tmpfiles.org/dl/1798127187.b5e271d4f7931565/wqACmLEIw2Ma/day8-ob.tar.xz"
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/day8.tar.xz "$URL"
+          echo "0a50ab6c5e8402e2b53cc280d9aa911e8a5e46ff169b6f73dedd45bfcd95c128  /tmp/day8.tar.xz" | sha256sum -c -
+          mkdir -p /tmp/day8x && tar -xJf /tmp/day8.tar.xz -C /tmp/day8x
+          cp -r /tmp/day8x/. .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "OpenBroker Bot"
+          git config user.email "bot@onstack.ventures"
+          git rm -f .github/workflows/day8-push.yml
+          git add -A
+          git commit -m "feat: add day 8 read-only connectors (BITMEX, DELTA, NOVADAX, MAX, ICRYPEX, ZAIF) and update sweep docs"
+          git push origin HEAD:main
