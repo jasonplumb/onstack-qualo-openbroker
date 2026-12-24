@@ -79,6 +79,15 @@ import { FuturaConnector } from './futura/index.js';
 import { HitbtcConnector } from './hitbtc/index.js';
 import { CoinmateConnector } from './coinmate/index.js';
 import { CoinexConnector } from './coinex/index.js';
+import { WhitebitConnector } from './whitebit/index.js';
+import { BitkubConnector } from './bitkub/index.js';
+import { AltcointraderConnector } from './altcointrader/index.js';
+import { SwyftxConnector } from './swyftx/index.js';
+import { FivewestConnector } from './fivewest/index.js';
+import { PionexConnector } from './pionex/index.js';
+import { ToobitConnector } from './toobit/index.js';
+import { HashkeyConnector } from './hashkey/index.js';
+import { CexioConnector } from './cexio/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -161,5 +170,14 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new FuturaConnector())
     .register(new HitbtcConnector())
     .register(new CoinmateConnector())
-    .register(new CoinexConnector());
+    .register(new CoinexConnector())
+    .register(new WhitebitConnector())
+    .register(new BitkubConnector())
+    .register(new AltcointraderConnector())
+    .register(new SwyftxConnector())
+    .register(new FivewestConnector())
+    .register(new PionexConnector())
+    .register(new ToobitConnector())
+    .register(new HashkeyConnector())
+    .register(new CexioConnector());
 }
