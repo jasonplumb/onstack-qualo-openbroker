@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 6)
+## Tally (end of day 7)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -22,12 +22,16 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | Old crypto / digital asset candidates (day 5) | 18 | 7 | 11 | 8 | 0 |
 | New global candidates (day 5) | 18 | 4 | 14 | 3 | 0 |
 | Latin America `IOL` recheck (day 5) | 1 | 0 | 1 | 0 | 0 |
-| New global candidates (day 6) | 30 | 19 | 11 | 5 | 14 |
-| **Total checked** | **216** | **93** | **123** | **79** | **14** |
+| New global candidates (day 6, after day 7 resolution of the queue) | 30 | 13 | 17 | 5 | 0 |
+| Day 7 queued builds (names already counted in day 6) | — | — | — | 8 | — |
+| New global candidates (day 7) | 6 | 1 | 5 | 1 | 0 |
+| **Total checked** | **222** | **88** | **134** | **88** | **0** |
 
-Built connectors now: 79 (`DEMO` + 78 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. Day 3 added 7 (US/Canada and UK/Europe). Day 4 added 5 (`DHAN`, `FYERS`, `TRADEJINI`, `BITBANK`, `GMOCOIN`). Day 5 added 8 (`POCKETFUL`, `LUNO`, `BITSO`, `PARIBU`, `COINDCX`, `BTCTURK`, `VALR`, `COINSPOT`) and moved `ALICEBLUE`, `FIRSTOCK` and `IOL` from pass to fail. Day 6 built 12: `STOXKART`, `SMC`, `TRADESMART`, `BITPANDA`, `REVOLUTX`, `ROBINHOOD_CRYPTO`, `MERCADO_BITCOIN`, `BITVAVO`, `FUTURA`, `HITBTC`, `COINMATE`, `COINEX`; moved `ZEBU`, `DEFINEDGE`, `EXNESS`, `COMDIRECT`, `QUIDAX` and `FOXBIT` to fail with reasons below.
+Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
-The tally adds up: 79 built + 14 queued = 93 pass; 93 pass + 123 fail = 216 checked. Queued passes (14): `WHITEBIT`, `BITKUB`, `ALTCOINTRADER`, `SWYFTX`, `FIVEWEST`, `COINSTASH`, `SAHI`, `KOINKOIN`, `CEXIO`, `PIONEX`, `BINGX`, `POLONIEX`, `TOOBIT`, `COINW`.
+Built connectors now: 88 (`DEMO` + 87 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. Day 3 added 7 (US/Canada and UK/Europe). Day 4 added 5 (`DHAN`, `FYERS`, `TRADEJINI`, `BITBANK`, `GMOCOIN`). Day 5 added 8 (`POCKETFUL`, `LUNO`, `BITSO`, `PARIBU`, `COINDCX`, `BTCTURK`, `VALR`, `COINSPOT`) and moved `ALICEBLUE`, `FIRSTOCK` and `IOL` from pass to fail. Day 6 built 12: `STOXKART`, `SMC`, `TRADESMART`, `BITPANDA`, `REVOLUTX`, `ROBINHOOD_CRYPTO`, `MERCADO_BITCOIN`, `BITVAVO`, `FUTURA`, `HITBTC`, `COINMATE`, `COINEX`; moved `ZEBU`, `DEFINEDGE`, `EXNESS`, `COMDIRECT`, `QUIDAX` and `FOXBIT` to fail with reasons below. Day 7 built 9: `WHITEBIT`, `BITKUB`, `ALTCOINTRADER`, `SWYFTX`, `FIVEWEST`, `CEXIO`, `PIONEX`, `TOOBIT` (8 from the day 6 queue) and `HASHKEY` (new candidate); moved `COINSTASH`, `SAHI`, `KOINKOIN`, `BINGX`, `POLONIEX` and `COINW` from pass to fail.
+
+The tally adds up: 88 built + 0 queued = 88 pass; 88 pass + 134 fail = 222 checked.
 
 ## Already built before day 1 (skip)
 
@@ -347,9 +351,60 @@ Fail (11):
 
 The plan file `plans/country-broker-research.md` continued from the next country after Ethiopia and added 46 rows: Falkland Islands, Faroe Islands, Fiji, Finland, France, Gabon, Gambia, Georgia, Germany, Ghana, Greece, Greenland, Guatemala, Guinea, Guyana, Haiti, Honduras, Hong Kong, Hungary, Iceland, India, Indonesia, Iran, Iraq, Ireland, Israel, Italy, Ivory Coast, Jamaica, Japan, Jordan, Kazakhstan, Kenya, Kuwait, Kyrgyzstan, Laos, Latvia, Lebanon, Lesotho, Liberia, Libya, Liechtenstein, Lithuania, Luxembourg, Macau and Madagascar. Each row lists real local candidates checked for brokers, banks and crypto exchanges. No new connector came from the local sweep; global providers already built serve these markets. The one pass found in the sweep was KoinKoin in Ghana, which is recorded in the new global candidate list above. Sweep tally: 0 pass, 46 fail, 0 built.
 
-## Remaining worldwide list (day 7+)
+## Day 7 — queued resolution, country sweep and new global pool (2026-12-24)
 
-- Queued passes to build: `WHITEBIT`, `BITKUB`, `ALTCOINTRADER`, `SWYFTX`, `FIVEWEST`, `COINSTASH`, `SAHI`, `KOINKOIN`, `CEXIO`, `PIONEX`, `BINGX`, `POLONIEX`, `TOOBIT`, `COINW`.
-- Country table: continue from the next country after Madagascar in `plans/country-broker-research.md`.
-- More crypto exchanges to check next: Poloniex signing, Bit2Me, CoinW, Toobit, Pionex and BingX endpoint schemas; other candidates named by the day 6 search: HashKey Exchange, Rain, CoinMENA, BitOasis, Tokocrypto, Coinhako and Longbridge.
-- Banks and neobrokers: Monzo, bunq and other bank APIs did not have a verified self-serve retail read-only path on day 6.
+### Queued names resolved (14)
+
+Built (8):
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| WhiteBIT | `WHITEBIT` | Europe / global | pass | Official v4 docs: self-created key with endpoint access restrictions; HMAC-SHA512 signing; `/api/v4/main-account/balance` fields and `/api/v4/main-account/history` fields documented | Yes | Yes | Yes | https://docs.whitebit.com/api-reference/authentication |
+| Bitkub | `BITKUB` | Thailand | pass | Official v4 docs: key created in API Management (level-1 verified account), HMAC-SHA256 signing; `/api/v4/wallet/balances`, `/api/v4/crypto/deposits` and `/api/v4/crypto/withdraws` fields documented | Yes | Yes | Yes | https://github.com/bitkub/bitkub-official-api-docs/blob/master/rest-v4.md |
+| AltCoinTrader | `ALTCOINTRADER` | South Africa | pass | Official OpenAPI: key with `read` permission, HMAC-SHA256 signing over timestamp, method, path and body; `/balances` and `/trades` fields documented | Yes | Yes | Yes | https://docs.altcointrader.co.za/ |
+| Swyftx | `SWYFTX` | Australia | pass | Official docs: API key from Profile > API keys with read scopes, exchanged at `/auth/refresh/` for a JWT; `/user/balance/`, `/history/deposit/` and `/history/withdraw/` fields documented | Yes | Yes | Yes | https://docs.swyftx.com.au/ |
+| FiveWest | `FIVEWEST` | South Africa | pass | Official docs: key and secret from the dashboard API tab (level-1 verification), bearer token from `/profile/api/v1/auth/token`; balance, deposit and withdrawal request fields documented | Yes | Yes | Yes | https://docs.fivewest.co.za/api-authentication/authentication |
+| CEX.IO | `CEXIO` | Global | pass | Official legacy REST docs and support key guide: self-created key with the Read permission; HMAC-SHA256 signing; `/balance/` fields documented and `get_my_transaction_history` path documented | Yes | Yes | Yes | https://cex.io/rest-api |
+| Pionex | `PIONEX` | Global | pass | Official Trade API docs: key with "Enable reading" permission; HMAC-SHA256 signing; `/api/v1/account/balances` and `/api/v1/trade/fills` fields documented | Yes | Yes | Yes | https://www.pionex.com/docs/api-docs/trade-api/general-info/authentication |
+| Toobit | `TOOBIT` | Global | pass | Official docs: self-created read-only key (no KYC), `X-BB-APIKEY` and HMAC-SHA256 signing; `/api/v1/futures/balance`, `/api/v1/futures/positions` and `/api/v2/account/balance-flow` fields documented | Yes | Yes | Yes | https://api-docs.toobit.com/api/basic-information.html |
+
+Moved to fail (6):
+
+| Broker | Id | Reason kind | Reason |
+| --- | --- | --- | --- |
+| Coinstash | `COINSTASH` | Unverified read-only | Official GraphQL docs show a self-created bearer token, but do not confirm that a token can be limited to read-only scopes; full response fields are not published |
+| Sahi | `SAHI` | Unverified schema | Official docs list read scopes, but key creation needs 2FA plus daily approval and the balance/history endpoint paths and full response schema are not published |
+| KoinKoin | `KOINKOIN` | Unverified read-only | Official developer page shows `X-API-Key` endpoints, but does not confirm selectable read-only permissions or publish response schemas |
+| BingX | `BINGX` | Unverified read-only | Official docs describe key creation and signing, but read-only permission settings and balance/history response fields are not confirmed in the public docs |
+| Poloniex | `POLONIEX` | Unverified schema | Official API docs list `/accounts/balances`, but self-serve key permissions and the canonical signing string are not published in the reviewed docs |
+| CoinW | `COINW` | Unverified schema | Key creation defaults to read-only, but the private request signing algorithm and deposit/withdrawal response fields are not published in the reviewed docs |
+
+### New global candidates (6 checked)
+
+Pass and built (1):
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HashKey Exchange | `HASHKEY` | Hong Kong | pass | Official REST API docs: user-created API key with READ-ONLY permission or READ/WRITE; HMAC-SHA256 signing; `/api/v1/account` balances and `/api/v1/account/trades` fields documented | Yes | Yes | Yes | https://docs.hashkey.com/glb/en/restapi/get-started |
+
+Fail (5):
+
+| Name | Region | Reason kind | Reason |
+| --- | --- | --- | --- |
+| `RAIN` | MENA | No production account API | Public docs found cover development and staging environments for a different Rain product; no production self-serve account API verified |
+| `COINMENA` | MENA | No public API | No official primary docs found for user-created read-only account credentials or OAuth |
+| `TOKOCRYPTO` | Indonesia | Unverified read-only | Official docs show signed account endpoints, but do not confirm a separate read-only key permission or publish balance/history response fields |
+| `WALLBIT` | LatAm / global | Unverified schema | Developer docs list API keys with `read` permission and a balance endpoint, but the transaction endpoint path and response fields are not published |
+| `LMAX` | Global | Partner access | Account API docs exist with API-key management, but retail self-serve access without approval or a partner relationship is not established |
+
+### Country sweep day 7 (46 more countries)
+
+The plan file `plans/country-broker-research.md` continued from the next country after Madagascar and added 46 rows: Malawi, Malaysia, Maldives, Mali, Malta, Marshall Islands, Mauritania, Mauritius, Mexico, Micronesia, Moldova, Monaco, Mongolia, Montenegro, Morocco, Mozambique, Myanmar, Namibia, Nauru, Nepal, Netherlands, New Zealand, Nicaragua, Niger, Nigeria, North Korea, North Macedonia, Norway, Oman, Pakistan, Palau, Palestine, Panama, Papua New Guinea, Paraguay, Peru, Philippines, Poland, Portugal, Puerto Rico, Qatar, Romania, Russia, Rwanda, Saint Kitts and Nevis and Saint Lucia. Each row lists real local candidates checked for brokers, banks and crypto exchanges. No new connector came from the local sweep; global providers already built serve these markets. Sweep tally: 0 pass, 46 fail, 0 built.
+
+## Remaining worldwide list (day 8+)
+
+- Queued passes to build: none. All pass names checked so far are built.
+- Country table: continue from the next country after Saint Lucia in `plans/country-broker-research.md`.
+- More crypto exchanges to check next: BitMEX, GOPAX, Zaif, Bitcoin.com Exchange, Bit2Me (sales contact), BitOasis and other exchanges with published read-only key permissions and public response schemas.
+- Banks and neobrokers: Monzo, bunq and other bank APIs did not have a verified self-serve retail read-only path yet. Wallbit needs the transaction path and response fields published.
+- Jay's target is over 150 working connectors. The checked pool is now exhausted except for new names, so day 8 needs more new exchanges and brokers with public read-only API docs.
