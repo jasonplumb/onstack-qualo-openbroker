@@ -138,7 +138,7 @@ test('Trading 212 connector fulfills the contract against mocked HTTP', async ()
 
   const connector = new Trading212Connector();
   assert.equal(connector.metadata.id, 'TRADING212');
-  assert.deepEqual(connector.metadata.capabilities, { read: true, write: false });
+  assert.deepEqual(connector.metadata.capabilities, { read: true, write: true });
 
   const connected = await connector.connect({
     userId: 'user-1',

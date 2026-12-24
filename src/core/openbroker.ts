@@ -26,6 +26,7 @@ import type {
   OAuthStart,
   Order,
   OrderQuery,
+  PlaceOrderRequest,
   Position,
   SyncAccountResult,
   SyncResult,
@@ -390,7 +391,10 @@ export class OpenBroker {
     });
   }
 
-  /** Read one order by id from a bounded order list. */
+  /**
+   * Read one order by id. Uses the connector's getOrder when it has one, otherwise searches a
+   * bounded order list through getOrders.
+   */
   async getOrder(
     userId: string,
     brokerId: string,
@@ -400,20 +404,82 @@ export class OpenBroker {
     if (typeof orderId !== 'string' || orderId.trim().length === 0) {
       throw new OpenBrokerError('INVALID_INPUT', 'orderId must be a non-empty string.');
     }
-    const orders = await this.getOrders(userId, brokerId, accountId, {
-      status: 'all',
-      limit: 500,
-      maxPages: 5,
+    const id = normalizeBrokerId(brokerId);
+    const wanted = orderId.trim();
+    return this.readThroughConnection(userId, id, async (connector, context) => {
+      if (connector.getOrder !== undefined) {
+        return connector.getOrder(context, accountId, wanted);
+      }
+      if (connector.getOrders === undefined) {
+        throw new OpenBrokerError('NOT_SUPPORTED', `${id} does not support order reads.`, {
+          brokerId: id,
+        });
+      }
+      const orders = await connector.getOrders(context, accountId, {
+        status: 'all',
+        limit: 500,
+        maxPages: 5,
+      });
+      const order = orders.find((entry) => entry.id === wanted);
+      if (order === undefined) {
+        throw new OpenBrokerError(
+          'NOT_FOUND',
+          `Order ${wanted} was not found for ${id} account ${accountId}.`,
+          { brokerId: id },
+        );
+      }
+      return order;
     });
-    const order = orders.find((entry) => entry.id === orderId);
-    if (order === undefined) {
-      throw new OpenBrokerError(
-        'NOT_FOUND',
-        `Order ${orderId} was not found for ${normalizeBrokerId(brokerId)} account ${accountId}.`,
-        { brokerId: normalizeBrokerId(brokerId) },
-      );
+  }
+
+  /**
+   * Place an order through a connector that supports writes. This call is not idempotent and is
+   * never retried here: a timeout can still mean the broker accepted the order.
+   */
+  async placeOrder(
+    userId: string,
+    brokerId: string,
+    accountId: string,
+    request: PlaceOrderRequest,
+  ): Promise<Order> {
+    assertUserId(userId);
+    if (typeof accountId !== 'string' || accountId.trim().length === 0) {
+      throw new OpenBrokerError('INVALID_INPUT', 'accountId must be a non-empty string.');
     }
-    return order;
+    if (request === null || typeof request !== 'object') {
+      throw new OpenBrokerError('INVALID_INPUT', 'Order request is required.');
+    }
+    const id = normalizeBrokerId(brokerId);
+    return this.readThroughConnection(userId, id, (connector, context) => {
+      if (connector.placeOrder === undefined) {
+        throw new OpenBrokerError('NOT_SUPPORTED', `${id} does not support placing orders.`, {
+          brokerId: id,
+        });
+      }
+      return connector.placeOrder(context, accountId, request);
+    });
+  }
+
+  /** Cancel a pending order through a connector that supports writes. */
+  async cancelOrder(
+    userId: string,
+    brokerId: string,
+    accountId: string,
+    orderId: string,
+  ): Promise<void> {
+    assertUserId(userId);
+    if (typeof orderId !== 'string' || orderId.trim().length === 0) {
+      throw new OpenBrokerError('INVALID_INPUT', 'orderId must be a non-empty string.');
+    }
+    const id = normalizeBrokerId(brokerId);
+    return this.readThroughConnection(userId, id, (connector, context) => {
+      if (connector.cancelOrder === undefined) {
+        throw new OpenBrokerError('NOT_SUPPORTED', `${id} does not support cancelling orders.`, {
+          brokerId: id,
+        });
+      }
+      return connector.cancelOrder(context, accountId, orderId.trim());
+    });
   }
 
   /** Return balances, positions and orders for one account. */

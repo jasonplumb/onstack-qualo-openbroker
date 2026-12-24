@@ -24,6 +24,7 @@ import type {
   OrderSide,
   OrderStatus,
   OrderType,
+  PlaceOrderRequest,
   Position,
   TimeInForce,
   Transaction,
@@ -411,7 +412,7 @@ interface T212OrderFields {
   accountId: string;
   symbol: string;
   name: string | null;
-  currency: string;
+  currency: string | null;
   side: OrderSide;
   type: OrderType;
   rawType: string | null;
@@ -472,6 +473,10 @@ function buildT212Order(input: T212OrderFields): Order {
       name:
         input.name === null
           ? 'Trading 212 did not return instrument.name for this order.'
+          : undefined,
+      currency:
+        input.currency === null
+          ? 'Trading 212 order response did not include a currency.'
           : undefined,
       assetClass:
         'Trading 212 orders do not classify instruments as stock, ETF or other in these endpoints.',
@@ -624,9 +629,141 @@ function mapHistoricalOrder(item: T212HistoricalOrder, accountId: string): Order
   });
 }
 
+function normalizeOrderId(orderId: string): string {
+  const text = typeof orderId === 'string' ? orderId.trim() : '';
+  if (!/^\d+$/.test(text) || text.length > 19) {
+    throw new OpenBrokerError(
+      'INVALID_INPUT',
+      'Trading 212 orderId must be a positive integer string.',
+      { brokerId: BROKER_ID },
+    );
+  }
+  return text;
+}
+
+/** Parse a positive decimal string (quantity or price) and return it as a JSON number. */
+function positiveDecimalInput(value: unknown, field: string): number {
+  const text = typeof value === 'string' ? value.trim() : '';
+  if (!/^\d+(\.\d+)?$/.test(text)) {
+    throw new OpenBrokerError(
+      'INVALID_INPUT',
+      `Trading 212 ${field} must be a positive decimal string.`,
+      { brokerId: BROKER_ID },
+    );
+  }
+  const parsed = Number(text);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    throw new OpenBrokerError('INVALID_INPUT', `Trading 212 ${field} must be greater than zero.`, {
+      brokerId: BROKER_ID,
+    });
+  }
+  return parsed;
+}
+
+/** Map the normalized timeInForce value to the Trading 212 limit order timeValidity value. */
+function timeValidityFromInput(timeInForce: TimeInForce | undefined): 'DAY' | 'GOOD_TILL_CANCEL' {
+  if (timeInForce === undefined || timeInForce === 'day') return 'DAY';
+  if (timeInForce === 'gtc') return 'GOOD_TILL_CANCEL';
+  throw new OpenBrokerError(
+    'INVALID_INPUT',
+    'Trading 212 limit orders accept timeInForce day or gtc only.',
+    { brokerId: BROKER_ID },
+  );
+}
+
+interface T212OrderFallback {
+  /** Ticker from the request, used when the response does not repeat it. */
+  ticker?: string;
+  /** Side from the request, used when the response has no side or quantity sign. */
+  side?: OrderSide;
+  /** Type from the request, used when the response omits type. */
+  type?: OrderType;
+  /** Positive quantity from the request, used when the response omits quantity. */
+  quantity?: string;
+  limitPrice?: string | null;
+  now: string;
+  description: string;
+}
+
+/** Map an order returned by a write endpoint or by GET /equity/orders/{id}. */
+function mapOrderResult(raw: unknown, accountId: string, fallback: T212OrderFallback): Order {
+  if (typeof raw !== 'object' || raw === null) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 returned an invalid order.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const order = raw as T212Order;
+  const id = decimalFromNumber(BROKER_ID, order.id, 'order.id');
+  const symbol = firstString(order.ticker, order.instrument?.ticker) ?? fallback.ticker ?? null;
+  if (symbol === null) {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 order has no ticker.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const quantityRaw = optionalNumber(order.quantity);
+  const rawSide = optionalString(order.side);
+  let side: OrderSide;
+  if (rawSide !== null) {
+    side = orderSideFromT212(rawSide, quantityRaw);
+  } else if (quantityRaw !== null) {
+    side = orderSideFromT212(null, quantityRaw);
+  } else if (fallback.side !== undefined) {
+    side = fallback.side;
+  } else {
+    throw new OpenBrokerError('INVALID_BROKER_RESPONSE', 'Trading 212 order has no side.', {
+      brokerId: BROKER_ID,
+    });
+  }
+  const rawType = optionalString(order.type);
+  const rawStatus = optionalString(order.status);
+  const rawTimeInForce = optionalString(order.timeInForce);
+  const createdAt = optionalString(order.createdAt);
+  return buildT212Order({
+    id,
+    accountId,
+    symbol,
+    name: optionalString(order.instrument?.name),
+    currency: firstString(order.currency, order.instrument?.currency),
+    side,
+    type: rawType === null ? (fallback.type ?? 'other') : orderTypeFromT212(rawType),
+    rawType,
+    status: orderStatusFromT212(rawStatus),
+    rawStatus,
+    timeInForce: timeInForceFromT212(rawTimeInForce),
+    rawTimeInForce,
+    quantity: optionalOrderAmount(quantityRaw) ?? fallback.quantity ?? null,
+    filledQuantity: optionalOrderAmount(optionalNumber(order.filledQuantity)),
+    limitPrice: optionalDecimal(order.limitPrice) ?? fallback.limitPrice ?? null,
+    stopPrice: optionalDecimal(order.stopPrice),
+    averageFillPrice: null,
+    createdAt: createdAt ?? fallback.now,
+    filledAt: null,
+    description: fallback.description,
+    extraNotes: {
+      type:
+        rawType === null
+          ? 'Trading 212 order response did not include type; used the order request type.'
+          : undefined,
+      status:
+        rawStatus === null
+          ? 'Trading 212 order response did not include status.'
+          : undefined,
+      createdAt:
+        createdAt === null
+          ? 'Trading 212 order response did not include createdAt; used the local clock.'
+          : undefined,
+      timeInForce:
+        rawTimeInForce === null
+          ? 'Trading 212 order response did not include timeInForce.'
+          : undefined,
+    },
+  });
+}
+
 /**
- * Trading 212 public API connector, read only.
- * Covers Invest and Stocks & Shares ISA. It only calls GET endpoints.
+ * Trading 212 public API connector.
+ * Read methods cover Invest and Stocks & Shares ISA. Write methods place, read and cancel equity
+ * orders through the same Basic auth (API key + secret).
  */
 export class Trading212Connector implements Connector {
   readonly metadata: ConnectorMetadata = {
@@ -634,7 +771,7 @@ export class Trading212Connector implements Connector {
     name: 'Trading 212',
     version: '1.0.0',
     authType: 'credentials',
-    capabilities: { read: true, write: false },
+    capabilities: { read: true, write: true },
     documentationUrl: 'https://docs.trading212.com/api/introduction',
   };
 
@@ -1075,6 +1212,161 @@ export class Trading212Connector implements Connector {
     for (const order of history) byId.set(order.id, order);
     for (const order of active) byId.set(order.id, order);
     return filterOrders([...byId.values()], parsed);
+  }
+
+  /**
+   * Place a market or limit order.
+   *
+   * Trading 212 limits and warnings (https://docs.trading212.com/api):
+   * - Orders execute only in the account's main currency.
+   * - Only Invest and Stocks & Shares ISA accounts can place orders; normalizeCredentials accepts
+   *   only those accountType values.
+   * - Place-order endpoints are not idempotent. Do not retry on timeout without first checking
+   *   getOrders for a matching order, or the broker can create a duplicate order.
+   * - The API key needs the orders:execute scope. A 403 response maps to PERMISSION_DENIED and
+   *   means the orders:execute scope is missing.
+   * - Market orders: 50 requests per minute. Limit orders: 1 request per 2 seconds.
+   *
+   * Trading 212 takes a signed quantity: positive buys, negative sells.
+   */
+  async placeOrder(
+    context: ConnectorContext,
+    accountId: string,
+    request: PlaceOrderRequest,
+  ): Promise<Order> {
+    const credentials = normalizeCredentials(context.credentials);
+    if (request === null || typeof request !== 'object') {
+      throw new OpenBrokerError('INVALID_INPUT', 'Trading 212 order request is required.', {
+        brokerId: BROKER_ID,
+      });
+    }
+    const ticker = typeof request.ticker === 'string' ? request.ticker.trim() : '';
+    if (ticker.length === 0) {
+      throw new OpenBrokerError('INVALID_INPUT', 'Trading 212 order ticker must not be empty.', {
+        brokerId: BROKER_ID,
+      });
+    }
+    if (request.side !== 'buy' && request.side !== 'sell') {
+      throw new OpenBrokerError('INVALID_INPUT', 'Trading 212 order side must be buy or sell.', {
+        brokerId: BROKER_ID,
+      });
+    }
+    const quantity = positiveDecimalInput(request.quantity, 'quantity');
+    const signedQuantity = request.side === 'buy' ? quantity : -quantity;
+    const base = baseUrl(credentials);
+    const headers = { ...authHeaders(credentials), 'content-type': 'application/json' };
+    const secrets = sensitiveValues(credentials);
+    const now = context.clock().toISOString();
+    const quantityText = toDecimal(quantity);
+
+    if (request.type === 'market') {
+      const body: Record<string, unknown> = { ticker, quantity: signedQuantity };
+      if (request.extendedHours === true) body.extendedHours = true;
+      const response = await requestJson<unknown>(
+        context.http,
+        {
+          method: 'POST',
+          url: `${base}/equity/orders/market`,
+          headers,
+          body,
+        },
+        BROKER_ID,
+        secrets,
+      );
+      return mapOrderResult(response, accountId, {
+        ticker,
+        side: request.side,
+        type: 'market',
+        quantity: quantityText,
+        limitPrice: null,
+        now,
+        description: `Trading 212 market ${request.side} ${quantityText} ${ticker}`,
+      });
+    }
+
+    if (request.type === 'limit') {
+      if (request.limitPrice === undefined) {
+        throw new OpenBrokerError(
+          'INVALID_INPUT',
+          'Trading 212 limit orders require limitPrice.',
+          { brokerId: BROKER_ID },
+        );
+      }
+      const limitPrice = positiveDecimalInput(request.limitPrice, 'limitPrice');
+      const timeValidity = timeValidityFromInput(request.timeInForce);
+      const response = await requestJson<unknown>(
+        context.http,
+        {
+          method: 'POST',
+          url: `${base}/equity/orders/limit`,
+          headers,
+          body: { ticker, quantity: signedQuantity, limitPrice, timeValidity },
+        },
+        BROKER_ID,
+        secrets,
+      );
+      return mapOrderResult(response, accountId, {
+        ticker,
+        side: request.side,
+        type: 'limit',
+        quantity: quantityText,
+        limitPrice: toDecimal(limitPrice),
+        now,
+        description: `Trading 212 limit ${request.side} ${quantityText} ${ticker} @ ${toDecimal(limitPrice)}`,
+      });
+    }
+
+    throw new OpenBrokerError('INVALID_INPUT', 'Trading 212 order type must be market or limit.', {
+      brokerId: BROKER_ID,
+    });
+  }
+
+  /**
+   * Read one pending order by id: GET /equity/orders/{id}.
+   * Trading 212 returns only active orders here. Filled, cancelled and expired orders are read from
+   * order history through getOrders.
+   */
+  async getOrder(context: ConnectorContext, accountId: string, orderId: string): Promise<Order> {
+    const credentials = normalizeCredentials(context.credentials);
+    const id = normalizeOrderId(orderId);
+    const response = await requestJson<unknown>(
+      context.http,
+      {
+        url: `${baseUrl(credentials)}/equity/orders/${id}`,
+        headers: authHeaders(credentials),
+      },
+      BROKER_ID,
+      sensitiveValues(credentials),
+    );
+    return mapOrderResult(response, accountId, {
+      now: context.clock().toISOString(),
+      description: `Trading 212 order ${id}`,
+    });
+  }
+
+  /**
+   * Cancel a pending order: DELETE /equity/orders/{id}.
+   * The API key needs the orders:execute scope; a 403 response maps to PERMISSION_DENIED. A 200
+   * response means the cancellation request was accepted. It is not a promise that the order did
+   * not fill first. Rate limit: 50 requests per minute.
+   */
+  async cancelOrder(
+    context: ConnectorContext,
+    _accountId: string,
+    orderId: string,
+  ): Promise<void> {
+    const credentials = normalizeCredentials(context.credentials);
+    const id = normalizeOrderId(orderId);
+    await requestJson<unknown>(
+      context.http,
+      {
+        method: 'DELETE',
+        url: `${baseUrl(credentials)}/equity/orders/${id}`,
+        headers: authHeaders(credentials),
+      },
+      BROKER_ID,
+      sensitiveValues(credentials),
+    );
   }
 
   async disconnect(_context: ConnectorContext): Promise<void> {

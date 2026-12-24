@@ -234,6 +234,24 @@ export interface OrderQuery {
   maxPages?: number;
 }
 
+/** One order request for connectors that support placing orders. */
+export interface PlaceOrderRequest {
+  /** Broker instrument ticker, for example AAPL_US_EQ for Trading 212. */
+  ticker: string;
+  /** Order direction. Connectors negate the quantity for sells when the broker uses a signed quantity. */
+  side: OrderSide;
+  /** Positive number of units as a decimal string. */
+  quantity: DecimalString;
+  /** Order type. Connectors that support only some types reject the others with NOT_SUPPORTED. */
+  type: 'market' | 'limit';
+  /** Price per unit for a limit order. Required when type is 'limit'. */
+  limitPrice?: DecimalString;
+  /** Optional validity. Connectors that support only some values reject the others with INVALID_INPUT. */
+  timeInForce?: TimeInForce;
+  /** Allow execution outside regular trading hours where the broker supports it. */
+  extendedHours?: boolean;
+}
+
 export interface AccountHoldings {
   account: Account;
   balances: Balance[];
@@ -367,11 +385,23 @@ export interface Connector {
     accountId: string,
     query?: TransactionQuery,
   ): Promise<Transaction[]>;
-  /** Optional read extension for brokers that expose orders. */
+  /** Optional read extension for brokers that expose orders. Without `status`, lists all bounded orders. */
   getOrders?(
     context: ConnectorContext,
     accountId: string,
     query?: OrderQuery,
   ): Promise<Order[]>;
+  /**
+   * Optional write extensions. A connector implements these only when metadata.capabilities.write is
+   * true. Place-order calls can be non-idempotent: do not retry a timed-out placeOrder without first
+   * checking getOrders for a matching order.
+   */
+  getOrder?(context: ConnectorContext, accountId: string, orderId: string): Promise<Order>;
+  placeOrder?(
+    context: ConnectorContext,
+    accountId: string,
+    request: PlaceOrderRequest,
+  ): Promise<Order>;
+  cancelOrder?(context: ConnectorContext, accountId: string, orderId: string): Promise<void>;
   disconnect(context: ConnectorContext): Promise<void>;
 }
