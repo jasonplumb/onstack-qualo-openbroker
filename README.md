@@ -168,13 +168,22 @@ no key values are committed to this repository. Use a secret manager in producti
 | `HITBTC` | `HITBTC_API_KEY`, `HITBTC_API_SECRET`, `HITBTC_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
 | `COINMATE` | `COINMATE_CLIENT_ID`, `COINMATE_PUBLIC_KEY`, `COINMATE_PRIVATE_KEY` | `clientId`, `publicKey`, `privateKey` |
 | `COINEX` | `COINEX_API_KEY`, `COINEX_API_SECRET` | `apiKey`, `apiSecret` |
+| `WHITEBIT` | `WHITEBIT_API_KEY`, `WHITEBIT_API_SECRET` | `apiKey`, `apiSecret` |
+| `BITKUB` | `BITKUB_API_KEY`, `BITKUB_API_SECRET` | `apiKey`, `apiSecret` |
+| `ALTCOINTRADER` | `ALTCOINTRADER_API_KEY`, `ALTCOINTRADER_API_SECRET` | `apiKey`, `apiSecret` |
+| `SWYFTX` | `SWYFTX_API_KEY` | `apiKey` (API key, exchanged for a JWT) |
+| `FIVEWEST` | `FIVEWEST_API_KEY`, `FIVEWEST_API_SECRET` | `apiKey`, `apiSecret` |
+| `PIONEX` | `PIONEX_API_KEY`, `PIONEX_API_SECRET`, `PIONEX_SYMBOL` (optional) | `apiKey`, `apiSecret`, optional `symbol` |
+| `TOOBIT` | `TOOBIT_API_KEY`, `TOOBIT_API_SECRET` | `apiKey`, `apiSecret` |
+| `HASHKEY` | `HASHKEY_API_KEY`, `HASHKEY_API_SECRET` | `apiKey`, `apiSecret` |
+| `CEXIO` | `CEXIO_API_KEY`, `CEXIO_API_SECRET`, `CEXIO_USER_ID` | `apiKey`, `apiSecret`, `userId` (CEX.IO username) |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **78 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **87 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -323,6 +332,22 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | ![HitBTC](assets/icons/HITBTC.png) | HitBTC | `HITBTC` | Global | API key + secret (Basic auth) | Yes | [docs](https://api.hitbtc.com/) |
 | ![Coinmate](assets/icons/COINMATE.png) | Coinmate | `COINMATE` | Europe (Czechia) | Client id + public key + private key (HMAC-SHA256) | Yes | [docs](https://docs.coinmate.io/) |
 | ![CoinEx](assets/icons/COINEX.png) | CoinEx | `COINEX` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 7 additions (9)
+
+| | Broker | Id | Region | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- | --- |
+| ![WhiteBIT](assets/icons/WHITEBIT.png) | WhiteBIT | `WHITEBIT` | Europe / global | API key + secret (HMAC-SHA512) | Yes | [docs](https://docs.whitebit.com/api-reference/authentication) |
+| ![Bitkub](assets/icons/BITKUB.png) | Bitkub | `BITKUB` | Thailand | API key + secret (HMAC-SHA256) | Yes | [docs](https://github.com/bitkub/bitkub-official-api-docs/blob/master/rest-v4.md) |
+| ![AltCoinTrader](assets/icons/ALTCOINTRADER.png) | AltCoinTrader | `ALTCOINTRADER` | South Africa | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.altcointrader.co.za/) |
+| ![Swyftx](assets/icons/SWYFTX.png) | Swyftx | `SWYFTX` | Australia | API key exchanged for a JWT | Yes | [docs](https://docs.swyftx.com.au/) |
+| ![FiveWest](assets/icons/FIVEWEST.png) | FiveWest | `FIVEWEST` | South Africa | API key + secret exchanged for a bearer token | Yes | [docs](https://docs.fivewest.co.za/api-authentication/authentication) |
+| ![Pionex](assets/icons/PIONEX.png) | Pionex | `PIONEX` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://www.pionex.com/docs/api-docs/trade-api/general-info/authentication) |
+| ![Toobit](assets/icons/TOOBIT.png) | Toobit | `TOOBIT` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://api-docs.toobit.com/api/basic-information.html) |
+| ![HashKey Exchange](assets/icons/HASHKEY.png) | HashKey Exchange | `HASHKEY` | Hong Kong | API key + secret (HMAC-SHA256, read-only key) | Yes | [docs](https://docs.hashkey.com/glb/en/restapi/get-started) |
+| ![CEX.IO](assets/icons/CEXIO.png) | CEX.IO | `CEXIO` | Global | API key + secret + username (HMAC-SHA256) | Yes | [docs](https://cex.io/rest-api) |
+
+Day 7 notes: `WHITEBIT` posts signed JSON to `/api/v4/main-account/balance` and `/api/v4/main-account/history`; `BITKUB` reads `/api/v4/wallet/balances`, `/api/v4/crypto/deposits` and `/api/v4/crypto/withdraws`; `ALTCOINTRADER` reads `/balances` and `/trades` with its documented `X-API-KEY` / `X-TIMESTAMP` / `X-SIGNATURE` headers; `SWYFTX` exchanges the API key at `/auth/refresh/` for a JWT and reads `/user/balance/`, `/history/deposit/` and `/history/withdraw/` (balance rows carry a numeric assetId); `FIVEWEST` exchanges the key at `/profile/api/v1/auth/token` and reads `/wallet/api/v1/balance`, `/deposits` and `/withdrawal_request`; `PIONEX` reads `/api/v1/account/balances` and `/api/v1/trade/fills` (fills need the optional `symbol` credential); `TOOBIT` reads `/api/v1/futures/balance`, `/api/v1/futures/positions` and `/api/v2/account/balance-flow`; `HASHKEY` reads `/api/v1/account` and `/api/v1/account/trades`; `CEXIO` posts the legacy signed form to `/balance/` and `/get_my_transaction_history/`.
 
 Day 6 notes: `BITPANDA` reads `/v1/portfolio` and `/v1/operations` with read scopes; `REVOLUTX` signs `X-Revx-*` headers with Ed25519 and reads `/api/1.0/balances` and `/api/1.0/transactions`; `ROBINHOOD_CRYPTO` accepts a PEM Ed25519 key or base64 seed and reads `/api/v2/crypto/trading/accounts/`, `/holdings/` and `/orders/`; `MERCADO_BITCOIN` exchanges API key credentials at `/oauth2/token` and reads `/api/v4/accounts` and `/api/v4/accounts/{id}/balances` (its public docs publish no private transaction-history schema, so `getTransactions` returns `[]`); `BITVAVO` signs `Bitvavo-Access-*` headers and reads `/v2/balance` and `/v2/account/history`; `STOXKART`, `SMC` and `TRADESMART` follow the documented Indian portal flows; `FUTURA` reads `/account/balance` and `/trades` and has no open-position endpoint; `HITBTC` reads `/api/3/wallet/balance` and `/api/3/spot/history/trade`; `COINMATE` reads `/api/balances` and `/api/transactionHistory`; `COINEX` reads `/v2/assets/spot/balance`, `/v2/assets/deposit-history` and `/v2/assets/withdraw`.
 
