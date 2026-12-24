@@ -23,10 +23,10 @@ jobs:
           p = pathlib.Path('README.md')
           s = p.read_text(encoding='utf-8')
           sp = '&nbsp;' * 16
-          pat = re.compile(r'^\| <img src="(assets/icons/[^"]+)" width="64" height="64" alt="([^"]*)"> \|')
+          pat = re.compile(r'^\| <img src="(assets/icons/[^"]+)" width="64" height="64" alt="([^"]*)"> \|', flags=re.M)
           def rep(m):
               return '| <img src="%s" width="64" height="64" alt="%s">%s |' % (m.group(1), m.group(2), sp)
-          s2, n = pat.subn(rep, s, flags=re.M)
+          s2, n = pat.subn(rep, s)
           print('updated', n)
           if n != 88:
               sys.exit('expected 88, got %d' % n)
