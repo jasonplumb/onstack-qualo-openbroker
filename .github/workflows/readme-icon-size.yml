@@ -1,0 +1,43 @@
+name: Fix README icon size
+
+on:
+  push:
+    paths:
+      - .github/workflows/readme-icon-size.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Put README image tags inside table cells
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          p = pathlib.Path('README.md')
+          lines = p.read_text(encoding='utf-8').split('\n')
+          pat = re.compile(r'^<img src="(assets/icons/[^"]+)" width="64" height="64" alt="([^"]*)"> ')
+          n = 0
+          for i, line in enumerate(lines):
+              if pat.match(line):
+                  lines[i] = pat.sub(lambda m: '| <img src="%s" width="64" height="64" alt="%s"> | ' % (m.group(1), m.group(2)), line, count=1)
+                  n += 1
+          print('fixed', n)
+          if n != 88:
+              sys.exit('expected 88, got %d' % n)
+          p.write_text('\n'.join(lines), encoding='utf-8', newline='')
+          PY
+      - name: Commit README fix and remove this workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git rm .github/workflows/readme-icon-size.yml
+          git commit -m "Keep README logo images inside broker table rows"
+          git push origin HEAD:main
