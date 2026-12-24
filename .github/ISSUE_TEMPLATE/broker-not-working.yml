@@ -1,0 +1,34 @@
+name: Broker not working
+about: Report a broker connector that fails to connect or sync (read-only)
+description: Tell us which broker failed and what happened. Do not include API keys or secrets.
+title: "Broker not working: "
+labels: ["broker", "bug"]
+body:
+  - type: input
+    id: broker
+    attributes:
+      label: Broker
+      description: Broker name and connector id (for example Trading 212 / TRADING212)
+    validations:
+      required: true
+  - type: textarea
+    id: failed
+    attributes:
+      label: What failed
+      description: What you tried and what went wrong. Include the error message but never your API key, token or password.
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country
+      description: Country of the broker account
+    validations:
+      required: true
+  - type: checkboxes
+    id: read-only
+    attributes:
+      label: Read-only
+      options:
+        - label: I confirm this report is about read-only access and contains no API keys, tokens or passwords.
+          required: true
