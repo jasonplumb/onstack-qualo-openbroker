@@ -2,7 +2,7 @@
 
 This file tracks the country-by-country sweep. The connector rule is strict: an official, documented, self-serve API that a retail customer can use with their own key or OAuth, read access is enough, no scraping, no partner or approval deal, no order placement and no paid plan.
 
-The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Rows through Ethiopia were checked in the day 5 pass; the rows after Ethiopia (Falkland Islands through Madagascar) were checked in the day 6 pass.
+The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Rows through Ethiopia were checked in the day 5 pass; the rows after Ethiopia (Falkland Islands through Madagascar) were checked in the day 6 pass; the rows after Madagascar (Malawi through Saint Lucia) were checked in the day 7 pass.
 
 | Country | Candidates checked | Pass | Fail | Connector built | Reason on fail |
 | --- | --- | --- | --- | --- | --- |
@@ -87,6 +87,52 @@ The source file for this plan was not present in the repository when the day 5 r
 | Luxembourg | LCX, Banque de Luxembourg, BGL BNP Paribas | 0 | 1 | No | LCX key creation exists but self-serve read-only access not confirmed; banks publish no retail API |
 | Macau | BOC Macau, Banco Nacional Ultramarino, ICBC Macau | 0 | 1 | No | No official self-serve retail API found |
 | Madagascar | BNI Madagascar, BOA Madagascar, Societe Generale Madagasikara | 0 | 1 | No | No official self-serve retail API found |
+| Malawi | FDH Bank, National Bank of Malawi, local forex bureaux | 0 | 1 | No | No official self-serve retail API found |
+| Malaysia | Luno Malaysia, Tokenize, Rakuten Trade, Maybank | 0 | 1 | No | Luno is already built; Tokenize and banks publish no self-serve retail API |
+| Maldives | Bank of Maldives, Maldives Islamic Bank | 0 | 1 | No | No official self-serve retail API found |
+| Mali | BRVM member brokers, local banks | 0 | 1 | No | Regional brokers publish no self-serve retail API |
+| Malta | MeDirect, Calamatta Cuschieri, local crypto exchanges | 0 | 1 | No | No official self-serve retail API verified |
+| Marshall Islands | Local banks and trusts | 0 | 1 | No | No retail broker or exchange API found |
+| Mauritania | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Mauritius | MCB, SBM, local fund platforms | 0 | 1 | No | Banks and fund platforms publish no self-serve retail API |
+| Mexico | Bitso, Actinver, GBM, Kuspit | 0 | 1 | No | Bitso is already built; local brokers publish no self-serve retail API |
+| Micronesia | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Moldova | MAIB, Moldindconbank, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Monaco | CFM Indosuez, local private banks | 0 | 1 | No | Private banks publish no self-serve retail API |
+| Mongolia | Khan Bank, Golomt Bank, local securities firms | 0 | 1 | No | No official self-serve retail API found |
+| Montenegro | Crnogorska Komercijalna Banka, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Morocco | BMCE, Attijariwafa Bank, Valoris Securities | 0 | 1 | No | No official self-serve retail API found |
+| Mozambique | BCI, Millennium bim, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Myanmar | KBZ Bank, AYA Bank, local securities firms | 0 | 1 | No | No official self-serve retail API found |
+| Namibia | Standard Bank Namibia, FNB Namibia, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Nauru | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Nepal | Nabil Bank, NEPSE brokers, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Netherlands | Bitvavo, DEGIRO, bunq, ABN AMRO | 0 | 1 | No | Bitvavo is already built; DEGIRO offers no API; banks publish no retail API |
+| New Zealand | Sharesies, Hatch, Easy Crypto | 0 | 1 | No | No official self-serve retail API verified |
+| Nicaragua | BAC Nicaragua, Banco Lafise, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Niger | BRVM member brokers, local banks | 0 | 1 | No | Regional brokers publish no self-serve retail API |
+| Nigeria | KoinKoin, Quidax, Busha, NGX brokers | 0 | 1 | No | KoinKoin read-only permission and Quidax retail access were not confirmed; Busha needs a business account |
+| North Korea | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| North Macedonia | Komercijalna Banka, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Norway | Nordnet, DNB, local brokers | 0 | 1 | No | Nordnet is not onboarding new API customers; banks publish no retail API |
+| Oman | Bank Muscat, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Pakistan | JS Global, AKD Securities, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Palau | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Palestine | Bank of Palestine, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Panama | Banco General, local brokers, crypto exchanges | 0 | 1 | No | No official self-serve retail API found |
+| Papua New Guinea | BSP Financial Group, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Paraguay | Sudameris Bank, local brokers, crypto exchanges | 0 | 1 | No | No official self-serve retail API found |
+| Peru | BTG Pactual Peru, Credicorp, Buda | 0 | 1 | No | No official self-serve retail API found |
+| Philippines | Coins.ph, PDAX, COL Financial | 0 | 1 | No | Coins.ph self-serve access was not confirmed earlier; PDAX and COL publish no self-serve retail API |
+| Poland | XTB, mBank, zondacrypto | 0 | 1 | No | No official self-serve retail API verified |
+| Portugal | Banco Invest, Millennium bcp, local crypto exchanges | 0 | 1 | No | Banco Invest live PSD2 needs an eIDAS certificate and TPP status; banks publish no retail API |
+| Puerto Rico | Popular, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Qatar | QNB, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Romania | BVB brokers, TradeVille, local banks | 0 | 1 | No | TradeVille needs a signed contract addendum; no other self-serve retail API found |
+| Russia | Tinkoff, Finam, local crypto exchanges | 0 | 1 | No | No official self-serve retail API verified for retail customers |
+| Rwanda | Bank of Kigali, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Saint Kitts and Nevis | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Saint Lucia | Local banks | 0 | 1 | No | No retail broker or exchange API found |
 
 ## Countries already checked on earlier days
 
