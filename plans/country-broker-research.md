@@ -134,6 +134,50 @@ The source file for this plan was not present in the repository when the day 5 r
 | Saint Kitts and Nevis | Local banks | 0 | 1 | No | No retail broker or exchange API found |
 | Saint Lucia | Local banks | 0 | 1 | No | No retail broker or exchange API found |
 
+| Saint Vincent and the Grenadines | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Samoa | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| San Marino | Local banks, Italian brokers | 0 | 1 | No | No official self-serve retail API found |
+| Sao Tome and Principe | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Saudi Arabia | SNB, Al Rajhi, local brokers, Rain | 0 | 1 | No | Local banks and brokers publish no self-serve retail API; Rain needs a business account |
+| Senegal | BRVM member brokers, local banks | 0 | 1 | No | Regional brokers publish no self-serve retail API |
+| Serbia | Local brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Seychelles | Local brokers, crypto exchanges | 0 | 1 | No | No official self-serve retail API found |
+| Sierra Leone | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Sint Maarten | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Slovakia | Local brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Slovenia | Local brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Solomon Islands | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Somalia | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| South Sudan | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Sri Lanka | CSE brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Sudan | Local banks, Khartoum brokers | 0 | 1 | No | No official self-serve retail API found |
+| Suriname | Local banks, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Syria | Local banks, Damascus brokers | 0 | 1 | No | No official self-serve retail API found |
+| Tajikistan | Local banks, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Tanzania | DSE brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Timor-Leste | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Togo | BRVM member brokers, local banks | 0 | 1 | No | Regional brokers publish no self-serve retail API |
+| Tonga | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Trinidad and Tobago | Local brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Tunisia | BVMT brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Turkmenistan | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Turks and Caicos Islands | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Tuvalu | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Uganda | USE brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Ukraine | Local brokers, local banks, crypto exchanges | 0 | 1 | No | Local banks and brokers publish no self-serve retail API; no other self-serve exchange API verified |
+| United Arab Emirates | Local brokers, local banks, BitOasis, Rain | 0 | 1 | No | Local banks and brokers publish no self-serve retail API; Rain needs a business account and BitOasis publishes no self-serve API |
+| Uruguay | Local brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Uzbekistan | Local banks, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Vanuatu | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Vatican City | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Venezuela | Local brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Vietnam | SSI, VNDIRECT, TCBS, local crypto exchanges | 0 | 1 | No | Local brokers publish no self-serve retail API; no self-serve exchange API verified |
+| British Virgin Islands | Local banks, offshore brokers | 0 | 1 | No | No official self-serve retail API found |
+| U.S. Virgin Islands | Local banks, US brokers | 0 | 1 | No | No local broker or exchange API; US brokers are already covered in the US list |
+| Yemen | Local banks, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Zambia | LuSE brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Zimbabwe | ZSE brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+
 ## Countries already checked on earlier days
 
 United States, Canada, United Kingdom and Europe (including Germany, France, Italy, Spain, Portugal, Ireland, Netherlands, Switzerland, Nordics), India, Japan, South Korea, Taiwan, Hong Kong, Singapore, Australia, New Zealand and Brazil were covered on days 1 to 4 in `docs/BROKER-CHECK-SHEET.md`.

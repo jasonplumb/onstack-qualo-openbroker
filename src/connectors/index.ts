@@ -88,6 +88,12 @@ import { PionexConnector } from './pionex/index.js';
 import { ToobitConnector } from './toobit/index.js';
 import { HashkeyConnector } from './hashkey/index.js';
 import { CexioConnector } from './cexio/index.js';
+import { BitmexConnector } from './bitmex/index.js';
+import { DeltaConnector } from './delta/index.js';
+import { NovadaxConnector } from './novadax/index.js';
+import { MaxConnector } from './max/index.js';
+import { IcrypexConnector } from './icrypex/index.js';
+import { ZaifConnector } from './zaif/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -179,5 +185,11 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new PionexConnector())
     .register(new ToobitConnector())
     .register(new HashkeyConnector())
-    .register(new CexioConnector());
+    .register(new CexioConnector())
+    .register(new BitmexConnector())
+    .register(new DeltaConnector())
+    .register(new NovadaxConnector())
+    .register(new MaxConnector())
+    .register(new IcrypexConnector())
+    .register(new ZaifConnector());
 }

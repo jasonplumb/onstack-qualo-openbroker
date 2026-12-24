@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 7)
+## Tally (end of day 8)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -25,13 +25,16 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 6, after day 7 resolution of the queue) | 30 | 13 | 17 | 5 | 0 |
 | Day 7 queued builds (names already counted in day 6) | — | — | — | 8 | — |
 | New global candidates (day 7) | 6 | 1 | 5 | 1 | 0 |
-| **Total checked** | **222** | **88** | **134** | **88** | **0** |
+| New global candidates (day 8) | 10 | 6 | 4 | 6 | 0 |
+| **Total checked** | **232** | **94** | **138** | **94** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
 Built connectors now: 88 (`DEMO` + 87 live read-only connectors). Day 1 added 11 connectors (6 chosen brokers and 5 crypto exchanges). Day 2 added the other 20 crypto exchanges. Day 3 added 7 (US/Canada and UK/Europe). Day 4 added 5 (`DHAN`, `FYERS`, `TRADEJINI`, `BITBANK`, `GMOCOIN`). Day 5 added 8 (`POCKETFUL`, `LUNO`, `BITSO`, `PARIBU`, `COINDCX`, `BTCTURK`, `VALR`, `COINSPOT`) and moved `ALICEBLUE`, `FIRSTOCK` and `IOL` from pass to fail. Day 6 built 12: `STOXKART`, `SMC`, `TRADESMART`, `BITPANDA`, `REVOLUTX`, `ROBINHOOD_CRYPTO`, `MERCADO_BITCOIN`, `BITVAVO`, `FUTURA`, `HITBTC`, `COINMATE`, `COINEX`; moved `ZEBU`, `DEFINEDGE`, `EXNESS`, `COMDIRECT`, `QUIDAX` and `FOXBIT` to fail with reasons below. Day 7 built 9: `WHITEBIT`, `BITKUB`, `ALTCOINTRADER`, `SWYFTX`, `FIVEWEST`, `CEXIO`, `PIONEX`, `TOOBIT` (8 from the day 6 queue) and `HASHKEY` (new candidate); moved `COINSTASH`, `SAHI`, `KOINKOIN`, `BINGX`, `POLONIEX` and `COINW` from pass to fail.
 
-The tally adds up: 88 built + 0 queued = 88 pass; 88 pass + 134 fail = 222 checked.
+Day 8 added 6 built connectors (`BITMEX`, `DELTA`, `NOVADAX`, `MAX`, `ICRYPEX`, `ZAIF`) and recorded 4 new failures (`ASCENDEX`, `WISE`, `FXCM`, `BITCOIN_DE`). Built connectors now: 94 (`DEMO` + 93 live read-only connectors).
+
+The tally adds up: 94 built + 0 queued = 94 pass; 94 pass + 138 fail = 232 checked.
 
 ## Already built before day 1 (skip)
 
@@ -408,3 +411,31 @@ The plan file `plans/country-broker-research.md` continued from the next country
 - More crypto exchanges to check next: BitMEX, GOPAX, Zaif, Bitcoin.com Exchange, Bit2Me (sales contact), BitOasis and other exchanges with published read-only key permissions and public response schemas.
 - Banks and neobrokers: Monzo, bunq and other bank APIs did not have a verified self-serve retail read-only path yet. Wallbit needs the transaction path and response fields published.
 - Jay's target is over 150 working connectors. The checked pool is now exhausted except for new names, so day 8 needs more new exchanges and brokers with public read-only API docs.
+
+## Day 8 — country sweep and new global pool (2026-12-24)
+
+Country sweep continued from Saint Vincent and the Grenadines onward in `plans/country-broker-research.md`: 43 countries were added, each with candidates checked and a pass/fail result. All 43 failed: no local retail broker, bank or crypto exchange with an official, documented, self-serve read-only API was found beyond already-built global providers. Sweep tally for day 8: 0 pass, 43 fail, 0 built.
+
+Blocked today and why:
+
+| Broker | Id | Reason kind | Reason |
+| --- | --- | --- | --- |
+| AscendEX | `ASCENDEX` | Service closed | Exchange shut down in July 2026 and the API is closed |
+| Wise | `WISE` | Not self-serve read-only | Personal API tokens are limited to business accounts and specific endpoints; balance statements are only for US/CA/AU/NZ/SG/MY business accounts |
+| FXCM | `FXCM` | Unverified self-serve path | Public REST docs cover the legacy socket.io API; the FCLite key/OAuth path is not confirmed as self-serve read-only |
+| Bitcoin.de | `BITCOIN_DE` | Not built / unverified | Official read-only key docs were not confirmed this run, so no connector was built; recorded as fail until verified |
+
+### New global candidates (10 checked)
+
+Pass and built (6):
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BitMEX | `BITMEX` | Global (Seychelles) | pass | Official REST API docs: user-created API keys, HMAC-SHA256 signing; `/user/margin`, `/position` and `/user/walletHistory` fields documented | Yes | Yes | Yes | https://docs.bitmex.com/api-explorer/bitmex-api |
+| Delta Exchange | `DELTA` | India / global | pass | Official REST API v2 docs: self-serve API key with Read Data permission, HMAC-SHA256 signing; `/v2/wallet/balances`, `/v2/positions/margined` and `/v2/wallet/transactions` documented | Yes | Yes | Yes | https://docs.delta.exchange/ |
+| NovaDAX | `NOVADAX` | Brazil | pass | Official API docs: self-serve key with Leitura e Consulta (read) permission, HMAC-SHA256 signing; `/v1/account/getBalance` and `/v1/orders/fills` documented | Yes | Yes | Yes | https://doc.novadax.com/en-US |
+| MAX Exchange | `MAX` | Taiwan | pass | Official API v3 docs: self-serve API token after KYC, HMAC-SHA256 payload signing; `/api/v3/wallet/spot/accounts`, `/trades`, `/deposits` and `/withdrawals` documented | Yes | Yes | Yes | https://max.maicoin.com/documents/api |
+| ICRYPEX | `ICRYPEX` | Turkey | pass | Official API docs: self-serve key at account API management, HMAC-SHA256 base64 signature; `/sapi/v1/wallet` and `/sapi/v1/trades` documented | Yes | Yes | Yes | https://github.com/icrypex-com/apidoc |
+| Zaif | `ZAIF` | Japan | pass | Official Trading API docs: self-serve API key, HMAC-SHA512 signing; `get_info` and `trade_history` documented | Yes | Yes | Yes | https://zaif-api-document.readthedocs.io/ja/latest/TradingAPI.html |
+
+Fail (4): see the blocked table above (`ASCENDEX`, `WISE`, `FXCM`, `BITCOIN_DE`).

@@ -177,13 +177,19 @@ no key values are committed to this repository. Use a secret manager in producti
 | `TOOBIT` | `TOOBIT_API_KEY`, `TOOBIT_API_SECRET` | `apiKey`, `apiSecret` |
 | `HASHKEY` | `HASHKEY_API_KEY`, `HASHKEY_API_SECRET` | `apiKey`, `apiSecret` |
 | `CEXIO` | `CEXIO_API_KEY`, `CEXIO_API_SECRET`, `CEXIO_USER_ID` | `apiKey`, `apiSecret`, `userId` (CEX.IO username) |
+| `BITMEX` | `BITMEX_API_KEY`, `BITMEX_API_SECRET` | `apiKey`, `apiSecret` |
+| `DELTA` | `DELTA_API_KEY`, `DELTA_API_SECRET` | `apiKey`, `apiSecret` |
+| `NOVADAX` | `NOVADAX_API_KEY`, `NOVADAX_API_SECRET` | `apiKey`, `apiSecret` |
+| `MAX` | `MAX_API_KEY`, `MAX_API_SECRET` | `apiKey`, `apiSecret` |
+| `ICRYPEX` | `ICRYPEX_API_KEY`, `ICRYPEX_API_SECRET` | `apiKey`, `apiSecret` (base64 secret) |
+| `ZAIF` | `ZAIF_API_KEY`, `ZAIF_API_SECRET` | `apiKey`, `apiSecret` |
 
 `CLEAR_PRIVATE_KEY` is the RSA private key generated in the Clear portal
 (https://portal.clear.com.br/smart-trader-api). A PEM value with literal `\\n` escapes is accepted.
 
 ## Supported brokers
 
-OpenBroker ships **87 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **93 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -332,6 +338,19 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | HitBTC | `HITBTC` | Global | API key + secret (Basic auth) | Yes | [docs](https://api.hitbtc.com/) |
 | <img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Coinmate | `COINMATE` | Europe (Czechia) | Client id + public key + private key (HMAC-SHA256) | Yes | [docs](https://docs.coinmate.io/) |
 | <img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | CoinEx | `COINEX` | Global | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 8 additions (6)
+
+| | Broker | Id | Region | Auth | Write access | Docs |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/BITMEX.png" width="64" height="64" alt="BitMEX">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | BitMEX | `BITMEX` | Global (Seychelles) | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.bitmex.com/api-explorer/bitmex-api) |
+| <img src="assets/icons/DELTA.png" width="64" height="64" alt="Delta Exchange">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Delta Exchange | `DELTA` | India / global | API key + secret (HMAC-SHA256) | Yes | [docs](https://docs.delta.exchange/) |
+| <img src="assets/icons/NOVADAX.png" width="64" height="64" alt="NovaDAX">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | NovaDAX | `NOVADAX` | Brazil | API key + secret (HMAC-SHA256) | Yes | [docs](https://doc.novadax.com/en-US) |
+| <img src="assets/icons/MAX.png" width="64" height="64" alt="MAX Exchange">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | MAX Exchange | `MAX` | Taiwan | API key + secret (HMAC-SHA256) | Yes | [docs](https://max.maicoin.com/documents/api) |
+| <img src="assets/icons/ICRYPEX.png" width="64" height="64" alt="ICRYPEX">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | ICRYPEX | `ICRYPEX` | Turkey | API key + secret (HMAC-SHA256) | Yes | [docs](https://github.com/icrypex-com/apidoc) |
+| <img src="assets/icons/ZAIF.png" width="64" height="64" alt="Zaif">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Zaif | `ZAIF` | Japan | API key + secret (HMAC-SHA512) | Yes | [docs](https://zaif-api-document.readthedocs.io/ja/latest/TradingAPI.html) |
+
+Day 8 notes: `BITMEX` signs `api-key` / `api-expires` / `api-signature` and reads `/api/v1/user/margin`, `/api/v1/position` and `/api/v1/user/walletHistory` (XBt satoshis are converted to BTC); `DELTA` signs `api-key` / `timestamp` / `signature` and reads `/v2/wallet/balances`, `/v2/positions/margined` and `/v2/wallet/transactions`; `NOVADAX` signs `X-Nova-*` headers and reads `/v1/account/getBalance` and `/v1/orders/fills`; `MAX` signs base64 `X-MAX-PAYLOAD` with `X-MAX-SIGNATURE` and reads `/api/v3/wallet/spot/accounts`, `/trades`, `/deposits` and `/withdrawals`; `ICRYPEX` signs base64 `ICX-SIGN` with `ICX-TS` and reads `/sapi/v1/wallet` and `/sapi/v1/trades`; `ZAIF` posts the signed form (`key` / `sign` headers) to `/tapi` with `get_info` and `trade_history`.
 
 ### Day 7 additions (9)
 
