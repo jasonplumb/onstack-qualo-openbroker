@@ -49,7 +49,6 @@ export { QuestradeConnector } from './connectors/questrade/index.js';
 export { TradeStationConnector } from './connectors/tradestation/index.js';
 export { TradierConnector } from './connectors/tradier/index.js';
 export { TigerConnector } from './connectors/tiger/index.js';
-export { TastytradeConnector } from './connectors/tastytrade/index.js';
 export { Trading212Connector } from './connectors/trading212/index.js';
 export { UpbitConnector } from './connectors/upbit/index.js';
 export { UpstoxConnector } from './connectors/upstox/index.js';
