@@ -22,11 +22,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jasonplumb/onstack-qualo-openbroker.git"
+    "url": "git+https://github.com/onstack-ventures/qualo-openbroker.git"
   },
-  "homepage": "https://github.com/jasonplumb/onstack-qualo-openbroker#readme",
+  "homepage": "https://github.com/onstack-ventures/qualo-openbroker#readme",
   "bugs": {
-    "url": "https://github.com/jasonplumb/onstack-qualo-openbroker/issues"
+    "url": "https://github.com/onstack-ventures/qualo-openbroker/issues"
   },
   "engines": {
     "node": ">=20"
