@@ -191,7 +191,7 @@ no key values are committed to this repository. Use a secret manager in producti
 
 Every connector is read-only and never places orders, except where write is implemented (shown as `Yes` in the Write column).
 
-OpenBroker ships **93 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **101 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -340,6 +340,21 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC"> | HitBTC | `HITBTC` | API key + secret (Basic auth) | Yes | Yes | [docs](https://api.hitbtc.com/) |
 | <img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate"> | Coinmate | `COINMATE` | Client id + public key + private key (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinmate.io/) |
 | <img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx"> | CoinEx | `COINEX` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 9 additions (8)
+
+| | Broker | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/BITOPRO.png" width="64" height="64" alt="BitoPro"> | BitoPro | `BITOPRO` | API key + secret + account email (HMAC-SHA384) | Yes | Yes | [docs](https://github.com/bitoex/bitopro-official-api-docs) |
+| <img src="assets/icons/BTSE.png" width="64" height="64" alt="BTSE"> | BTSE | `BTSE` | API key + secret (HMAC-SHA384) | Yes | Yes | [docs](https://docs.btse.com/authentication) |
+| <img src="assets/icons/BLOFIN.png" width="64" height="64" alt="BloFin"> | BloFin | `BLOFIN` | API key + secret + passphrase (HMAC-SHA256) | Yes | Yes | [docs](https://docs.blofin.com/) |
+| <img src="assets/icons/ZEBPAY.png" width="64" height="64" alt="ZebPay"> | ZebPay | `ZEBPAY` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://github.com/zebpay/zebpay-api-references) |
+| <img src="assets/icons/RIPIO.png" width="64" height="64" alt="Ripio"> | Ripio | `RIPIO` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://apidocs.ripio.com/static/api/overview) |
+| <img src="assets/icons/BUDA.png" width="64" height="64" alt="Buda"> | Buda | `BUDA` | API key + secret (HMAC-SHA384) | Yes | Yes | [docs](http://api.buda.com/en) |
+| <img src="assets/icons/DEEPCOIN.png" width="64" height="64" alt="DeepCoin"> | DeepCoin | `DEEPCOIN` | API key + secret + passphrase (HMAC-SHA256) | Yes | Yes | [docs](https://www.deepcoin.com/docs/authentication) |
+| <img src="assets/icons/OKJ.png" width="64" height="64" alt="OKJ"> | OKJ | `OKJ` | API key + secret + passphrase (HMAC-SHA256) | Yes | Yes | [docs](https://dev.okj.com/apidoc/v5) |
+
+Day 9 notes: `BITOPRO` signs a base64 `{identity, nonce}` payload with `X-BITOPRO-SIGNATURE` and reads `/accounts/balance` and `/orders/trades/{pair}` (trade history needs the optional `pair` credential); `BTSE` signs `request-nonce` / `request-sign` with HMAC-SHA384 and reads `/public-api/wallet/v1/user/assets`, `/public-api/wallet/v1/user/walletHistory` and `/futures/api/v3/trade/positions`; `BLOFIN` signs `ACCESS-KEY` / `ACCESS-SIGN` / `ACCESS-TIMESTAMP` / `ACCESS-NONCE` / `ACCESS-PASSPHRASE` and reads `/api/v1/asset/balances`, `/api/v1/account/balance`, `/api/v1/account/positions` and `/api/v1/asset/bills`; `ZEBPAY` signs the timestamped query string with `x-auth-signature` and reads `/api/v2/account/balance` and `/api/v2/ex/orders` (order history needs the optional `symbol` credential); `RIPIO` signs `timestamp` / `signature` headers and reads `/wallet/balance/` and `/wallet/transactions/`; `BUDA` signs `X-SBTC-*` headers with HMAC-SHA384 and reads `/api/v2/balances` and `/api/v2/markets/<market>/orders` (order history needs the optional `market` credential); `DEEPCOIN` signs `DC-ACCESS-*` headers and reads `/deepcoin/account/balances`, `/deepcoin/account/positions` and `/deepcoin/trade/orders-history`; `OKJ` (formerly OKCoin Japan) signs `OK-ACCESS-*` headers and reads `/api/v5/account/balance`, `/api/v5/account/positions` and `/api/v5/account/bills-archive`.
 
 ### Day 8 additions (6)
 

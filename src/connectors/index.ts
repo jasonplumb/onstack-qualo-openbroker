@@ -94,6 +94,14 @@ import { NovadaxConnector } from './novadax/index.js';
 import { MaxConnector } from './max/index.js';
 import { IcrypexConnector } from './icrypex/index.js';
 import { ZaifConnector } from './zaif/index.js';
+import { BitoproConnector } from './bitopro/index.js';
+import { BtseConnector } from './btse/index.js';
+import { BlofinConnector } from './blofin/index.js';
+import { ZebpayConnector } from './zebpay/index.js';
+import { RipioConnector } from './ripio/index.js';
+import { BudaConnector } from './buda/index.js';
+import { DeepcoinConnector } from './deepcoin/index.js';
+import { OkjConnector } from './okj/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -191,5 +199,13 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new NovadaxConnector())
     .register(new MaxConnector())
     .register(new IcrypexConnector())
-    .register(new ZaifConnector());
+    .register(new ZaifConnector())
+    .register(new BitoproConnector())
+    .register(new BtseConnector())
+    .register(new BlofinConnector())
+    .register(new ZebpayConnector())
+    .register(new RipioConnector())
+    .register(new BudaConnector())
+    .register(new DeepcoinConnector())
+    .register(new OkjConnector());
 }

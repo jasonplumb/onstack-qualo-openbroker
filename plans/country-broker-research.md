@@ -2,10 +2,38 @@
 
 This file tracks the country-by-country sweep. The connector rule is strict: an official, documented, self-serve API that a retail customer can use with their own key or OAuth, read access is enough, no scraping, no partner or approval deal, no order placement and no paid plan.
 
-The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Rows through Ethiopia were checked in the day 5 pass; the rows after Ethiopia (Falkland Islands through Madagascar) were checked in the day 6 pass; the rows after Madagascar (Malawi through Saint Lucia) were checked in the day 7 pass.
+The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Rows through Ethiopia were checked in the day 5 pass; the rows after Ethiopia (Falkland Islands through Madagascar) were checked in the day 6 pass; the rows after Madagascar (Malawi through Saint Lucia) were checked in the day 7 pass; the rows from Saint Vincent and the Grenadines through Zimbabwe were checked in the day 8 pass; the A–B block before British Indian Ocean Territory (Afghanistan through British Virgin Islands) was checked in the day 9 pass.
 
 | Country | Candidates checked | Pass | Fail | Connector built | Reason on fail |
 | --- | --- | --- | --- | --- | --- |
+| Afghanistan | Afghanistan Stock Exchange brokers, local banks, local crypto services | 0 | 1 | No | No local broker or exchange publishes a self-serve retail API |
+| Albania | Albanian Securities Exchange brokers, local banks | 0 | 1 | No | No local broker or bank publishes a self-serve retail API |
+| Algeria | Algerie Bourse brokers, local banks | 0 | 1 | No | No local broker or bank publishes a self-serve retail API |
+| American Samoa | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Andorra | Andbank, MoraBanc, local brokers | 0 | 1 | No | Banks and brokers publish no self-serve retail API |
+| Angola | BODIVA brokers, local banks, local crypto services | 0 | 1 | No | No local broker or exchange publishes a self-serve retail API |
+| Anguilla | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Antarctica | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Antigua and Barbuda | Local banks, regional brokers | 0 | 1 | No | No retail broker or exchange API found |
+| Argentina | Ripio, Buenbit, Lemon, Cocos Capital, Balanz | 1 | 0 | Yes (`RIPIO`) | Ripio passes with official self-serve read-only API credentials (recorded in the day 9 global list); other local brokers publish no self-serve retail API |
+| Armenia | Armenia Securities Exchange brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Aruba | Local banks, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Azerbaijan | Baku Stock Exchange brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Bahamas | BISX brokers, local banks, local crypto firms | 0 | 1 | No | No official self-serve retail API found |
+| Bahrain | Bahrain Bourse brokers, Rain, CoinMENA | 0 | 1 | No | Rain publishes staging docs only; CoinMENA publishes no retail API; banks and brokers publish no retail API |
+| Bangladesh | Dhaka Stock Exchange brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Barbados | Barbados Stock Exchange brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Belarus | BCSE brokers, local banks, local crypto services | 0 | 1 | No | No official self-serve retail API verified |
+| Belize | Local banks, local brokers | 0 | 1 | No | No official self-serve retail API found |
+| Benin | BRVM member brokers, local banks | 0 | 1 | No | Regional brokers publish no self-serve retail API |
+| Bermuda | BSX brokers, local banks, local crypto firms | 0 | 1 | No | No official self-serve retail API found |
+| Bhutan | Royal Securities Exchange brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Bolivia | Bolsa Boliviana de Valores brokers, local banks, local crypto exchanges | 0 | 1 | No | No official self-serve retail API found |
+| Bonaire | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Bosnia and Herzegovina | SASE and BLSE brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Botswana | Botswana Stock Exchange brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Bouvet Island | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| British Virgin Islands | Local banks, offshore brokers | 0 | 1 | No | Offshore brands publish no verified self-serve read-only API |
 | British Indian Ocean Territory | No local retail broker or exchange; international accounts only | 0 | 1 | No | No local retail broker or crypto exchange with an official self-serve API found |
 | Brunei | BIBD, Baiduri Bank, local unit trusts | 0 | 1 | No | Banks and unit trusts publish no self-serve retail portfolio API |
 | Bulgaria | BenchMark, Karoll, ELANA, Bulgarian crypto exchanges | 0 | 1 | No | No official self-serve retail API found for brokers or local exchanges |

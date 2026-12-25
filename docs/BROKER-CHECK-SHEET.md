@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 8)
+## Tally (end of day 9)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -26,7 +26,8 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | Day 7 queued builds (names already counted in day 6) | — | — | — | 8 | — |
 | New global candidates (day 7) | 6 | 1 | 5 | 1 | 0 |
 | New global candidates (day 8) | 10 | 6 | 4 | 6 | 0 |
-| **Total checked** | **232** | **94** | **138** | **94** | **0** |
+| New global candidates (day 9) | 8 | 8 | 0 | 8 | 0 |
+| **Total checked** | **240** | **102** | **138** | **102** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -34,7 +35,9 @@ Built connectors now: 88 (`DEMO` + 87 live read-only connectors). Day 1 added 11
 
 Day 8 added 6 built connectors (`BITMEX`, `DELTA`, `NOVADAX`, `MAX`, `ICRYPEX`, `ZAIF`) and recorded 4 new failures (`ASCENDEX`, `WISE`, `FXCM`, `BITCOIN_DE`). Built connectors now: 94 (`DEMO` + 93 live read-only connectors).
 
-The tally adds up: 94 built + 0 queued = 94 pass; 94 pass + 138 fail = 232 checked.
+Day 9 added 8 built connectors (`BITOPRO`, `BTSE`, `BLOFIN`, `ZEBPAY`, `RIPIO`, `BUDA`, `DEEPCOIN`, `OKJ`), re-checked the day 8 blocked names (all stay blocked) and swept 28 more countries (A–B block before British Indian Ocean Territory; only Argentina passed, through Ripio, already counted above). Built connectors now: 102 (`DEMO` + 101 live read-only connectors).
+
+The tally adds up: 102 built + 0 queued = 102 pass; 102 pass + 138 fail = 240 checked.
 
 ## Already built before day 1 (skip)
 
@@ -439,3 +442,35 @@ Pass and built (6):
 | Zaif | `ZAIF` | Japan | pass | Official Trading API docs: self-serve API key, HMAC-SHA512 signing; `get_info` and `trade_history` documented | Yes | Yes | Yes | https://zaif-api-document.readthedocs.io/ja/latest/TradingAPI.html |
 
 Fail (4): see the blocked table above (`ASCENDEX`, `WISE`, `FXCM`, `BITCOIN_DE`).
+
+## Day 9 — country sweep and new global pool (2026-12-26)
+
+Queued passes to build: none. The four names blocked on day 8 were re-checked (`ASCENDEX`, `WISE`, `FXCM`, `BITCOIN_DE`) and stay blocked for the same reasons: AscendEX is closed, Wise personal tokens are business-only or limited to specific endpoints, FXCM publishes no confirmed self-serve read-only key or OAuth path, and Bitcoin.de read-only key docs are still not confirmed.
+
+Blocked today and why:
+
+| Broker | Id | Reason kind | Reason |
+| --- | --- | --- | --- |
+| AscendEX | `ASCENDEX` | Service closed | Exchange shut down in July 2026 and the API is closed |
+| Wise | `WISE` | Not self-serve read-only | Personal API tokens are limited to business accounts and specific endpoints; balance statements are only for US/CA/AU/NZ/SG/MY business accounts |
+| FXCM | `FXCM` | Unverified self-serve path | Public REST docs cover the legacy socket.io API; the FCLite key/OAuth path is not confirmed as self-serve read-only |
+| Bitcoin.de | `BITCOIN_DE` | Unverified | Official read-only key docs could not be confirmed this run; recorded as fail until verified |
+
+Country sweep continued with the unswept A–B block before British Indian Ocean Territory in `plans/country-broker-research.md`: 28 countries were added (Afghanistan through British Virgin Islands, skipping Australia, Austria, Belgium and Brazil already covered on earlier days). Argentina passed through Ripio, which is counted in the day 9 global list below; the other 27 failed because no local retail broker, bank or crypto exchange with an official self-serve read-only API was found. Sweep tally for day 9: 1 pass (already counted), 27 fail, 1 built.
+
+### New global candidates (8 checked)
+
+Pass and built (8):
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BitoPro | `BITOPRO` | Taiwan | pass | Official API v3 docs: self-serve key created in API Management with selectable read permission, HMAC-SHA384 payload signature; `/accounts/balance` and `/orders/trades/{pair}` fields documented | Yes | Yes | Yes | https://github.com/bitoex/bitopro-official-api-docs |
+| BTSE | `BTSE` | Global | pass | Official REST and OpenAPI docs: self-created API key with a separate Read permission, HMAC-SHA384 signing; `/public-api/wallet/v1/user/assets`, `/user/walletHistory` and `/futures/api/v3/trade/positions` fields documented | Yes | Yes | Yes | https://docs.btse.com/authentication |
+| BloFin | `BLOFIN` | Global | pass | Official API docs: self-created key with a separate READ permission, HMAC-SHA256 signing; `/api/v1/asset/balances`, `/api/v1/account/balance`, `/api/v1/account/positions` and `/api/v1/asset/bills` fields documented | Yes | Yes | Yes | https://docs.blofin.com/ |
+| ZebPay | `ZEBPAY` | India | pass | Official API docs and client: API key created in API Trading with Read permission, HMAC-SHA256 query signing; `/api/v2/account/balance` and `/api/v2/ex/orders` fields documented | Yes | Yes | Yes | https://github.com/zebpay/zebpay-api-references |
+| Ripio | `RIPIO` | Argentina / LatAm | pass | Official Retail API docs: self-created API credentials in the profile API tab with read scopes (`balance_read`, `general_data_read`, `trading_read`), HMAC-SHA256 signing; `/wallet/balance/` and `/wallet/transactions/` fields documented | Yes | Yes | Yes | https://apidocs.ripio.com/static/api/overview |
+| Buda | `BUDA` | Chile / Colombia / Peru | pass | Official REST API v2 docs: self-created API key in account settings with selectable permission levels, HMAC-SHA384 signing; `/api/v2/balances` and `/api/v2/markets/<market>/orders` fields documented | Yes | Yes | Yes | http://api.buda.com/en |
+| DeepCoin | `DEEPCOIN` | Global | pass | Official API docs: self-created API key with a Read Only permission, HMAC-SHA256 signing; `/deepcoin/account/balances`, `/deepcoin/account/positions` and `/deepcoin/trade/orders-history` fields documented | Yes | Yes | Yes | https://www.deepcoin.com/docs/authentication |
+| OKJ | `OKJ` | Japan | pass | Official v5 API docs: self-created key in My API with a Read permission, HMAC-SHA256 signing; `/api/v5/account/balance`, `/api/v5/account/positions` and `/api/v5/account/bills-archive` fields documented | Yes | Yes | Yes | https://dev.okj.com/apidoc/v5 |
+
+Fail (0) on the global list. Other names checked and not built: Tapbit (`TAPBIT`, API key requested by email to api@tapbit.com, not self-serve).
