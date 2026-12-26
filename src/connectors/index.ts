@@ -102,6 +102,12 @@ import { RipioConnector } from './ripio/index.js';
 import { BudaConnector } from './buda/index.js';
 import { DeepcoinConnector } from './deepcoin/index.js';
 import { OkjConnector } from './okj/index.js';
+import { BitrueConnector } from './bitrue/index.js';
+import { CryptoMktConnector } from './cryptomkt/index.js';
+import { GopaxConnector } from './gopax/index.js';
+import { WooxConnector } from './woox/index.js';
+import { BitunixConnector } from './bitunix/index.js';
+import { CointrConnector } from './cointr/index.js';
 
 /** Registry with the connectors shipped in this package. Adding a broker adds one folder and one line here. */
 export function createDefaultRegistry(): ConnectorRegistry {
@@ -207,5 +213,11 @@ export function createDefaultRegistry(): ConnectorRegistry {
     .register(new RipioConnector())
     .register(new BudaConnector())
     .register(new DeepcoinConnector())
-    .register(new OkjConnector());
+    .register(new OkjConnector())
+    .register(new BitrueConnector())
+    .register(new CryptoMktConnector())
+    .register(new GopaxConnector())
+    .register(new WooxConnector())
+    .register(new BitunixConnector())
+    .register(new CointrConnector());
 }

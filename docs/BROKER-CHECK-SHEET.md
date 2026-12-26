@@ -8,7 +8,7 @@ Running sheet for the daily connector check. The rule is strict:
 
 A broker that cannot be confirmed as self-serve and safe is recorded as blocked with the reason. No stubs are added.
 
-## Tally (end of day 9)
+## Tally (end of day 10)
 
 | Group | Checked | Pass | Fail | Built | Still queued to build |
 | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,8 @@ A broker that cannot be confirmed as self-serve and safe is recorded as blocked 
 | New global candidates (day 7) | 6 | 1 | 5 | 1 | 0 |
 | New global candidates (day 8) | 10 | 6 | 4 | 6 | 0 |
 | New global candidates (day 9) | 8 | 8 | 0 | 8 | 0 |
-| **Total checked** | **240** | **102** | **138** | **102** | **0** |
+| New global candidates (day 10) | 6 | 6 | 0 | 6 | 0 |
+| **Total checked** | **246** | **108** | **138** | **108** | **0** |
 
 Note on the day 6 row: the 14 queued passes from day 6 were resolved on day 7. 8 are built and 6 moved to fail, so the day 6 row now shows 13 pass and 17 fail (19 pass minus 6, 11 fail plus 6). The 8 builds show in the next row and do not add to the checked count. The total is 216 checked after day 6 plus 6 new global candidates on day 7 = 222 checked; pass = 88 built, fail = 134, built = 88 (`DEMO` + 87 live read-only connectors), queued = 0.
 
@@ -37,7 +38,9 @@ Day 8 added 6 built connectors (`BITMEX`, `DELTA`, `NOVADAX`, `MAX`, `ICRYPEX`, 
 
 Day 9 added 8 built connectors (`BITOPRO`, `BTSE`, `BLOFIN`, `ZEBPAY`, `RIPIO`, `BUDA`, `DEEPCOIN`, `OKJ`), re-checked the day 8 blocked names (all stay blocked) and swept 28 more countries (A–B block before British Indian Ocean Territory; only Argentina passed, through Ripio, already counted above). Built connectors now: 102 (`DEMO` + 101 live read-only connectors).
 
-The tally adds up: 102 built + 0 queued = 102 pass; 102 pass + 138 fail = 240 checked.
+Day 10 added 6 built connectors (`BITRUE`, `CRYPTOMKT`, `GOPAX`, `WOOX`, `BITUNIX`, `COINTR`), re-checked the day 8 blocked names (all stay blocked) and swept 30 remaining territories and special regions (all failed). Built connectors now: 108 (`DEMO` + 107 live read-only connectors).
+
+The tally adds up: 108 built + 0 queued = 108 pass; 108 pass + 138 fail = 246 checked. The country sweep count is tracked in `plans/country-broker-research.md` and is reported separately from the global candidate tally.
 
 ## Already built before day 1 (skip)
 
@@ -474,3 +477,33 @@ Pass and built (8):
 | OKJ | `OKJ` | Japan | pass | Official v5 API docs: self-created key in My API with a Read permission, HMAC-SHA256 signing; `/api/v5/account/balance`, `/api/v5/account/positions` and `/api/v5/account/bills-archive` fields documented | Yes | Yes | Yes | https://dev.okj.com/apidoc/v5 |
 
 Fail (0) on the global list. Other names checked and not built: Tapbit (`TAPBIT`, API key requested by email to api@tapbit.com, not self-serve).
+
+## Day 10 — blocked recheck, country sweep and new global pool (2026-12-27)
+
+### Day 8 blocked names rechecked
+
+| Name | Status | Reason |
+| --- | --- | --- |
+| `ASCENDEX` | fail | AscendEX ceased operations on 1 July 2026 and the API service is closed; no new keys can be created. |
+| `WISE` | fail | Official docs limit personal API tokens to business accounts and payouts endpoints; personal balance statements are blocked by PSD2 for EU/UK users. Not a self-serve read-only portfolio API. |
+| `FXCM` | fail | Official API page still lists FIX, Java and ForexConnect only; no self-serve REST read-only key path. |
+| `BITCOIN_DE` | fail | Official docs still do not confirm a self-serve read-only account API key with published read endpoints. |
+
+### Country sweep day 10 (30 territories and special regions)
+
+`plans/country-broker-research.md` now includes the last unswept block: 30 remaining territories and special regions (Kosovo, Aland Islands, Ashmore and Cartier Islands, Baker Island, Christmas Island, Clipperton Island, Cocos (Keeling) Islands, Coral Sea Islands, French Guiana, French Polynesia, Gibraltar, Guadeloupe, Guernsey, Heard Island and McDonald Islands, Howland Island, Isle of Man, Jarvis Island, Jersey, Johnston Atoll, Kingman Reef, Martinique, Mayotte, Midway Islands, New Caledonia, Niue, Norfolk Island, Northern Mariana Islands, Palmyra Atoll, Pitcairn Islands and Reunion). Each row lists candidates checked for brokers, banks and crypto exchanges. All 30 failed: no local retail broker, bank or crypto exchange with an official, documented, self-serve read-only API was found. Sweep tally for day 10: 0 pass, 30 fail, 0 built.
+
+### New global candidates (6 checked)
+
+Pass and built (6):
+
+| Broker | Id | Region | Result | Why | Self-serve auth | Write (docs) | Built | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Bitrue | `BITRUE` | Global | pass | Official Spot API docs and key guide: user-created API key with read-only option, `X-MBX-APIKEY` and HMAC-SHA256 query signing; `/api/v1/account` and `/api/v2/myTrades` fields documented | Yes | Yes | Yes | https://github.com/Bitrue-exchange/Spot-official-api-docs |
+| CryptoMarket (Notbank) | `CRYPTOMKT` | Chile / LatAm | pass | Official API v3 docs: API keys created in API Settings with read scopes, `HS256` HMAC-SHA256 authorization; `/wallet/balance`, `/spot/balance`, `/spot/history/trade` and `/wallet/transactions` fields documented | Yes | Yes | Yes | https://api.exchange.cryptomkt.com/ |
+| Gopax | `GOPAX` | South Korea | pass | Official REST API docs: API key issued in the Gopax account, base64 HMAC-SHA512 signing; `/balances`, `/trades` and `/deposit-withdrawal-status` fields documented | Yes | Yes | Yes | https://gopax.github.io/API/index.en.html |
+| WOO X | `WOOX` | Global | pass | Official v3 API docs: API key created in the WOO X console with READ permission, HMAC-SHA256 signing; `/v3/asset/balances`, `/v3/positions` and `/v3/trade/transactionHistory` fields documented | Yes | Yes | Yes | https://developer.woox.io/api-reference/guide |
+| Bitunix | `BITUNIX` | Global | pass | Official OpenAPI docs: API key created in API management, double SHA-256 signing with nonce and timestamp; `/api/v1/futures/account`, pending positions and history trades fields documented | Yes | Yes | Yes | https://www.bitunix.com/api-docs |
+| CoinTR | `COINTR` | Turkey | pass | Official Spot API v2 docs: API key with Read-Only permission created in API Key Management, base64 HMAC-SHA256 signing; `/api/v2/spot/account/info`, `/api/v2/spot/account/assets` and `/api/v2/spot/trade/fills` fields documented | Yes | Yes | Yes | https://www.cointr.com/api-doc/common/quick-start |
+
+Fail (0) on the global list.

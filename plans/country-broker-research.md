@@ -2,7 +2,7 @@
 
 This file tracks the country-by-country sweep. The connector rule is strict: an official, documented, self-serve API that a retail customer can use with their own key or OAuth, read access is enough, no scraping, no partner or approval deal, no order placement and no paid plan.
 
-The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Rows through Ethiopia were checked in the day 5 pass; the rows after Ethiopia (Falkland Islands through Madagascar) were checked in the day 6 pass; the rows after Madagascar (Malawi through Saint Lucia) were checked in the day 7 pass; the rows from Saint Vincent and the Grenadines through Zimbabwe were checked in the day 8 pass; the A–B block before British Indian Ocean Territory (Afghanistan through British Virgin Islands) was checked in the day 9 pass.
+The source file for this plan was not present in the repository when the day 5 run started. This table starts at British Indian Ocean Territory, the first todo row named for day 5, and continues in alphabetical country order. Rows through Ethiopia were checked in the day 5 pass; the rows after Ethiopia (Falkland Islands through Madagascar) were checked in the day 6 pass; the rows after Madagascar (Malawi through Saint Lucia) were checked in the day 7 pass; the rows from Saint Vincent and the Grenadines through Zimbabwe were checked in the day 8 pass; the A–B block before British Indian Ocean Territory (Afghanistan through British Virgin Islands) was checked in the day 9 pass; the remaining territories and special regions block was checked in the day 10 pass.
 
 | Country | Candidates checked | Pass | Fail | Connector built | Reason on fail |
 | --- | --- | --- | --- | --- | --- |
@@ -205,6 +205,37 @@ The source file for this plan was not present in the repository when the day 5 r
 | Yemen | Local banks, local brokers | 0 | 1 | No | No official self-serve retail API found |
 | Zambia | LuSE brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
 | Zimbabwe | ZSE brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+
+| Kosovo | Local brokers, local banks | 0 | 1 | No | No official self-serve retail API found |
+| Aland Islands | Local banks and fund platforms | 0 | 1 | No | No official self-serve retail API found |
+| Ashmore and Cartier Islands | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Baker Island | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Christmas Island | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Clipperton Island | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Cocos (Keeling) Islands | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Coral Sea Islands | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| French Guiana | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| French Polynesia | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Gibraltar | Local brokers, local crypto firms | 0 | 1 | No | Offshore brands publish no verified self-serve read-only API |
+| Guadeloupe | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Guernsey | Local banks, offshore brokers | 0 | 1 | No | Offshore brands publish no verified self-serve read-only API |
+| Heard Island and McDonald Islands | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Howland Island | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Isle of Man | Local banks, offshore brokers | 0 | 1 | No | Offshore brands publish no verified self-serve read-only API |
+| Jarvis Island | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Jersey | Local banks, offshore brokers | 0 | 1 | No | Offshore brands publish no verified self-serve read-only API |
+| Johnston Atoll | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Kingman Reef | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Martinique | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Mayotte | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Midway Islands | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| New Caledonia | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Niue | Local banks | 0 | 1 | No | No retail broker or exchange API found |
+| Norfolk Island | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Northern Mariana Islands | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
+| Palmyra Atoll | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Pitcairn Islands | No retail brokers or exchanges | 0 | 1 | No | No qualifying retail API found |
+| Reunion | Local banks, regional brokers | 0 | 1 | No | No official self-serve retail API found |
 
 ## Countries already checked on earlier days
 

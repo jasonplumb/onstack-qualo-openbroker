@@ -191,7 +191,7 @@ no key values are committed to this repository. Use a secret manager in producti
 
 Every connector is read-only and never places orders, except where write is implemented (shown as `Yes` in the Write column).
 
-OpenBroker ships **101 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
+OpenBroker ships **107 read-only broker connectors plus a key-free `DEMO` connector**. Each broker
 has one folder in `src/connectors/` and a 64x64 PNG logo in `assets/icons/`. Connectors are
 read-only: they never place orders.
 
@@ -340,6 +340,19 @@ Day 5 notes: `POCKETFUL` reads `/api/v2/funds/view`, `/api/v1/holdings`, `/api/v
 | <img src="assets/icons/HITBTC.png" width="64" height="64" alt="HitBTC"> | HitBTC | `HITBTC` | API key + secret (Basic auth) | Yes | Yes | [docs](https://api.hitbtc.com/) |
 | <img src="assets/icons/COINMATE.png" width="64" height="64" alt="Coinmate"> | Coinmate | `COINMATE` | Client id + public key + private key (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinmate.io/) |
 | <img src="assets/icons/COINEX.png" width="64" height="64" alt="CoinEx"> | CoinEx | `COINEX` | API key + secret (HMAC-SHA256) | Yes | Yes | [docs](https://docs.coinex.com/api/v2) |
+
+### Day 10 additions (6)
+
+| | Broker | Region | Id | Auth | Read | Write | Docs |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <img src="assets/icons/BITRUE.png" width="64" height="64" alt="Bitrue"> | Bitrue | Global crypto exchanges | `BITRUE` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://github.com/Bitrue-exchange/Spot-official-api-docs) |
+| <img src="assets/icons/CRYPTOMKT.png" width="64" height="64" alt="CryptoMarket (Notbank)"> | CryptoMarket (Notbank) | Latin America | `CRYPTOMKT` | API key + secret (HS256 HMAC-SHA256) | Yes | No | [docs](https://api.exchange.cryptomkt.com/) |
+| <img src="assets/icons/GOPAX.png" width="64" height="64" alt="Gopax"> | Gopax | Asia-Pacific | `GOPAX` | API key + base64 secret (HMAC-SHA512) | Yes | No | [docs](https://gopax.github.io/API/index.en.html) |
+| <img src="assets/icons/WOOX.png" width="64" height="64" alt="WOO X"> | WOO X | Global crypto exchanges | `WOOX` | API key + secret (HMAC-SHA256) | Yes | No | [docs](https://developer.woox.io/api-reference/guide) |
+| <img src="assets/icons/BITUNIX.png" width="64" height="64" alt="Bitunix"> | Bitunix | Global crypto exchanges | `BITUNIX` | API key + secret + nonce (double SHA-256) | Yes | No | [docs](https://www.bitunix.com/api-docs) |
+| <img src="assets/icons/COINTR.png" width="64" height="64" alt="CoinTR"> | CoinTR | Turkey | `COINTR` | API key + secret + passphrase (HMAC-SHA256) | Yes | No | [docs](https://www.cointr.com/api-doc/common/quick-start) |
+
+Day 10 notes: `BITRUE` signs `recvWindow` / `timestamp` query strings with HMAC-SHA256 and reads `/api/v1/account` and `/api/v2/myTrades` (trade history needs the optional `symbol` credential); `CRYPTOMKT` uses an `HS256` bearer header over the full `/api/3` path and reads `/wallet/balance`, `/spot/balance`, `/spot/history/trade` and `/wallet/transactions`; `GOPAX` signs `t` + timestamp + method + path with base64 HMAC-SHA512 and reads `/balances`, `/trades` and `/deposit-withdrawal-status`; `WOOX` signs `x-api-timestamp` + method + path + query with HMAC-SHA256 and reads `/v3/asset/balances`, `/v3/positions` and `/v3/trade/transactionHistory`; `BITUNIX` sorts query keys, hashes twice with SHA-256 and reads `/api/v1/futures/account`, `/api/v1/futures/position/get_pending_positions` and `/api/v1/futures/trade/get_history_trades`; `COINTR` signs the sorted query string with base64 HMAC-SHA256 and reads `/api/v2/spot/account/info`, `/api/v2/spot/account/assets` and `/api/v2/spot/trade/fills` (fills need the optional `symbol` credential).
 
 ### Day 9 additions (8)
 
